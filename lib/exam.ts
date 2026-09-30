@@ -8,7 +8,8 @@ export const questionTypes = [
 ] as const;
 export type QuestionType = typeof questionTypes[number]['id'];
 export type Question = { id: string; type: QuestionType; prompt: string; passage: string; choices: string[]; answer: string; explanation: string; evidence: string; reviewed: boolean };
-export type Exam = { id: string; title: string; passage: string; difficulty: string; questions: Question[]; createdAt: string; sample: boolean };
+export type QualityWarning = { id: string; questionId: string; reason: string; evidence: string; acknowledgedAt: string | null };
+export type Exam = { id: string; title: string; passage: string; difficulty: string; questions: Question[]; createdAt: string; sample: boolean; generation?: { model: string; generatedAt: string; references: { documentId: string; page: number | null }[] }; qualityWarnings?: QualityWarning[] };
 export const typeLabel = (type: string) => questionTypes.find(t => t.id === type)?.label || type;
 export function validQuestion(q: Question): boolean {
  if (!q || !questionTypes.some(t=>t.id===q.type)) return false;
@@ -25,4 +26,4 @@ export function parseQuestions(content: string, expectedCount: number, requested
  if (!result.every(q=>validQuestion(q)&&requestedTypes.includes(q.type))||!requestedTypes.every(t=>result.some(q=>q.type===t))) throw new Error('문항 형식 검사를 통과하지 못했습니다. 다시 생성해 주세요.');
  return result;
 }
-export function canExport(exam: Exam): boolean { return !!exam.title.trim() && exam.questions.length>0 && exam.questions.every(q=>q.reviewed&&validQuestion(q)); }
+export function canExport(exam: Exam): boolean { return !!exam.title.trim() && exam.questions.length>0 && exam.questions.every(q=>q.reviewed&&validQuestion(q)) && !(exam.qualityWarnings || []).some(w=>!w.acknowledgedAt); }

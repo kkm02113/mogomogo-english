@@ -14,6 +14,8 @@ const examSchema = z.object({
   id: z.string().uuid(), title: z.string().trim().min(1).max(100), passage: z.string().max(12000),
   difficulty: z.enum(['기본', '보통', '심화']), createdAt: z.string().datetime(), sample: z.boolean(),
   questions: z.array(question).min(1).max(10),
+  generation: z.object({ model: z.string().max(120), generatedAt: z.string().datetime(), references: z.array(z.object({ documentId: z.string().uuid(), page: z.number().int().positive().nullable() })).max(5) }).optional(),
+  qualityWarnings: z.array(z.object({ id: z.string().uuid(), questionId: z.string().uuid(), reason: z.string().max(1000), evidence: z.string().max(3000), acknowledgedAt: z.string().datetime().nullable() })).max(50).optional(),
 });
 
 export async function GET() {
