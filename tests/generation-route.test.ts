@@ -1,0 +1,50 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createGenerationHandler } from '../lib/generation/handler.ts';
+import { ApiError } from '../lib/http.ts';
+import type { Exam } from '../lib/exam.ts';
+
+const passage = 'Students compare evidence and revise their explanations before reaching a conclusion. '.repeat(8);
+const body = { passage, title: 'New mock exam', types: ['topic'], difficulty: '보통', count: 3 };
+const request = (input: unknown = body) => new Request('https://example.test/api/generate', { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'https://example.test' }, body: JSON.stringify(input) });
+const questions = Array.from({ length: 3 }, () => ({ type: 'topic', prompt: 'What is the main idea?', passage, choices: ['The importance of evidence', 'The history of cities', 'The price of books', 'The speed of machines', 'The shape of buildings'], answer: '1', explanation: 'The text is about evidence.', evidence: 'Students compare evidence' }));
+
+function fake(overrides: Record<string, unknown> = {}) {
+  const calls: string[] = [];
+  const deps = {
+    authenticate: async () => { calls.push('auth'); return { client: {} as never, userId: 'teacher-a' }; },
+    getSettings: () => ({ keyPresent: true, model: 'test/model', dailyLimit: 30 }),
+    getContext: async () => { calls.push('context'); return [{ documentId: '11111111-1111-4111-8111-111111111111', filename: 'source.pdf', page: 2, text: 'Example style' }]; },
+    reserveAttempt: async () => { calls.push('quota'); },
+    callModel: async () => { calls.push('model'); return JSON.stringify({ questions }); },
+    critique: async (exam: Exam) => { calls.push('critique'); return [{ id: crypto.randomUUID(), questionId: exam.questions[0].id, reason: 'Check answer', evidence: 'Teacher review required', acknowledgedAt: null }]; },
+    ...overrides,
+  };
+  return { handler: createGenerationHandler(deps as never), calls };
+}
+
+test('generation route authenticates before checking AI availability', async () => {
+  const { handler, calls } = fake({ authenticate: async () => { throw new ApiError('로그인이 필요합니다.', 401); }, getSettings: () => ({ keyPresent: false, model: '', dailyLimit: 30 }) });
+  assert.equal((await handler(request())).status, 401);
+  assert.deepEqual(calls, []);
+});
+
+test('generation route reserves quota, validates output, and returns review metadata', async () => {
+  const { handler, calls } = fake();
+  const response = await handler(request());
+  assert.equal(response.status, 200);
+  const { exam } = await response.json() as { exam: Exam };
+  assert.equal(exam.generation?.model, 'test/model');
+  assert.deepEqual(exam.generation?.references, [{ documentId: '11111111-1111-4111-8111-111111111111', page: 2 }]);
+  assert.equal(exam.qualityWarnings?.length, 1);
+  assert.ok(exam.questions.every(question => !question.reviewed));
+  assert.deepEqual(calls, ['auth', 'context', 'quota', 'model', 'critique']);
+});
+
+test('generation route refuses malformed output and never skips critique failure', async () => {
+  const malformed = fake({ callModel: async () => JSON.stringify({ questions: [] }) });
+  assert.equal((await malformed.handler(request())).status, 502);
+  assert.ok(!malformed.calls.includes('critique'));
+  const failedCritique = fake({ critique: async () => { throw new ApiError('Review failed', 502); } });
+  assert.equal((await failedCritique.handler(request())).status, 502);
+});

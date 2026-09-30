@@ -84,7 +84,9 @@ export async function extractReference(bytes: Uint8Array, format: ReferenceForma
           else lines[lines.length - 1] += ` ${item.text}`;
           lastY = item.y;
         }
-        paragraphs.push(...paragraphsFromText(lines.join('\n\n'), pageNo));
+        // PDF text items expose lines, not paragraph boundaries. Keep a page's
+        // reading order together and let paragraphsFromText make bounded chunks.
+        paragraphs.push(...paragraphsFromText(lines.join(' '), pageNo));
       }
     } finally { await task.destroy(); }
   }

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { zipSync, strToU8 } from 'fflate';
 import { PDFDocument } from 'pdf-lib';
 import { detectReferenceFormat, extractReference } from '../lib/references/extract.ts';
+import { prepareApproval } from '../lib/references/workflow.ts';
 
 const docx = zipSync({
   '[Content_Types].xml': strToU8('<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'),
@@ -50,6 +51,21 @@ test('two-column PDF warns about reading order before approval', async () => {
   }
   const result = await extractReference(new Uint8Array(await pdf.save()), 'pdf');
   assert.ok(result.warnings.some(warning => warning.includes('다단')));
+});
+
+test('a normal seven-page PDF remains approvable without deleting lines', async () => {
+  const pdf = await PDFDocument.create();
+  for (let pageNo = 0; pageNo < 7; pageNo++) {
+    const page = pdf.addPage([600, 800]);
+    for (let lineNo = 0; lineNo < 30; lineNo++) {
+      page.drawText(`Page ${pageNo + 1} line ${lineNo + 1} explains how students evaluate evidence and revise claims.`, { x: 40, y: 760 - lineNo * 23, size: 10 });
+    }
+  }
+  const extracted = await extractReference(new Uint8Array(await pdf.save()), 'pdf');
+  const fullText = extracted.paragraphs.map(item => item.text).join(' ');
+  assert.match(fullText, /Page 1 line 1/);
+  assert.match(fullText, /Page 7 line 30/);
+  assert.doesNotThrow(() => prepareApproval({ paragraphs: extracted.paragraphs, rightsConfirmed: true, questionTypes: ['content'] }));
 });
 
 test('ZIP expansion and stored text are bounded', async () => {
