@@ -4,6 +4,7 @@ import { parseQuestions, type Exam } from '@/lib/exam';
 import { getGenerationContext } from '@/lib/generation/context';
 import { buildGenerationMessages } from '@/lib/generation/prompt';
 import { generateQuestions, reserveGenerationAttempt } from '@/lib/generation/provider';
+import { critiqueExam } from '@/lib/generation/quality';
 import { readBody, jsonResponse, failure, ApiError } from '@/lib/http';
 
 const schema = z.object({
@@ -33,6 +34,7 @@ export async function POST(request: Request) {
       difficulty: input.difficulty, questions, createdAt: generatedAt, sample: false,
       generation: { model, generatedAt, references: references.map(hit => ({ documentId: hit.documentId, page: hit.page })) },
     };
+    exam.qualityWarnings = await critiqueExam(exam, input.passage, messages => generateQuestions(messages, model));
     return jsonResponse({ exam });
   } catch (error) { return failure(error); }
 }
