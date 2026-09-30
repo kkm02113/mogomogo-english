@@ -16,7 +16,7 @@
 
 공식 문제지에는 영어 지문의 원서·논문 출처가 문항별로 표시되지 않는다. 문구 대조로 2024년 6월의 일부 지문에 대해 Bruce Hood의 *The Self Illusion*, Carl Sagan의 *Pale Blue Dot*, Charles Wheelan의 *Naked Economics* 같은 원저서 후보를 찾았으나, 교육청이 사용한 판본·편집 범위까지 확인한 것은 아니다. 이 후보를 확정 출처나 재사용 허가로 취급하지 않는다. 저작물의 문장 자체는 생성 프롬프트나 공유 자료함에 자동 수집하지 않는다.
 
-새 지문을 만들 때는 교사가 사용 권한을 가진 자작 지문, 공개 사용 조건을 확인한 자료, 정부·학술기관의 1차 자료에 있는 **사실과 논리 구조**를 우선한다. 자료의 문장을 길게 베끼지 않고 새 영어 지문을 작성한 뒤 출처 URL과 작성자, 참고 범위를 남긴다. 이번 시범 문항의 사실 확인용 자료는 [미국 EPA 도시 열섬 설명](https://www.epa.gov/heatislands/what-are-heat-islands), [NASA의 빛 이동 설명](https://science.nasa.gov/mission/webb/science-overview/science-explainers/how-does-webb-see-back-in-time/), [NOAA의 산호 백화 설명](https://www.fisheries.noaa.gov/pacific-islands/ecosystems/coral-health-and-threats-pacific-islands), [W3C 접근성 개요](https://www.w3.org/WAI/fundamentals/accessibility-intro/), [간격 학습 실험 초록](https://pubmed.ncbi.nlm.nih.gov/27805865/)이다.
+새 지문을 만들 때는 교사가 사용 권한을 가진 자작 지문, 공개 사용 조건을 확인한 자료, 정부·학술기관의 1차 자료에 있는 **사실과 논리 구조**를 우선한다. 자료의 문장을 길게 베끼지 않고 새 영어 지문을 작성한 뒤 출처 URL과 작성자, 참고 범위를 남긴다. 이번 시범 문항의 사실 확인용 자료는 [미국 EPA 나무와 식생 보고서](https://www.epa.gov/sites/default/files/2017-05/documents/reducing_urban_heat_islands_ch_2.pdf), [NASA의 빛 이동 설명](https://science.nasa.gov/mission/webb/science-overview/science-explainers/how-does-webb-see-back-in-time/), [NOAA의 산호 백화 설명](https://www.fisheries.noaa.gov/pacific-islands/ecosystems/coral-health-and-threats-pacific-islands), [W3C 접근성 개요](https://www.w3.org/WAI/fundamentals/accessibility-intro/), [간격 학습 실험 초록](https://pubmed.ncbi.nlm.nih.gov/27805865/), [OECD의 인적 자본 분석](https://www.oecd.org/en/publications/2022/11/value-for-money-in-school-education_baf1876f/full-report/component-5.html)이다.
 
 ## 지문 채택 규칙
 
