@@ -1,0 +1,9 @@
+# 모고모고 Vercel 배포
+
+1. Supabase 프로젝트를 만든 뒤 SQL Editor에서 `supabase/migrations/` 파일을 파일명 순서대로 실행한다. `teacher-references` Storage 버킷은 migration에서 비공개로 만든다.
+2. Supabase Authentication의 Site URL을 최종 Vercel 주소로 설정하고 Redirect URL에 `https://<project>.vercel.app/auth/callback`을 추가한다. 이메일 OTP와 PKCE를 켠다.
+3. Vercel에 이 저장소의 `web` 앱을 Next.js 프로젝트로 연결한다. `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`를 넣는다. `OPENROUTER_API_KEY`는 준비될 때까지 비워 둔다. 연결 후에는 서버 전용 환경 변수로만 넣는다.
+4. 새 주소에서 예시 시험지 편집, 학생용/교사용 PDF, 이메일 링크 로그인, 저장·재접속·삭제, 자료 업로드·승인·삭제를 두 교사 계정으로 확인한다. 360/390/430px에서 가로 넘침과 버튼 접근을 확인한다.
+5. 새 주소가 모두 통과한 뒤 교사 공유 링크를 교체한다. 문제가 생기면 이전 Sites 주소 `https://mogomogo-english.kkm02113.chatgpt.site/`를 다시 공유한다.
+
+예전 Sites의 익명 쿠키 시험지는 새 계정으로 자동 이전되지 않는다. 전환 전에 이전 주소에서 PDF를 다운로드한다.
