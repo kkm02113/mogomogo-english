@@ -1,5 +1,15 @@
 # 모고모고 Vercel 배포
 
+## 현재 연결 (2026-10-01)
+
+- VS Code 작업 폴더: `/Users/kkangmay/Project/mogomogo/web`
+- 비공개 GitHub 저장소: `kkm02113/mogomogo-english`의 `main`
+- Vercel 프로젝트와 공유 주소: `mogomogo-english`, `https://mogomogo-english.vercel.app/`
+- Supabase 프로젝트: `ytrynnjvmohiexbouyzs` (Seoul). 아래 7개 migration을 적용했고, Auth Site URL과 콜백 주소를 위 Vercel 도메인으로 설정했다.
+- Vercel Production 환경 변수: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, 서버 전용 Secret `OPENROUTER_API_KEY`, `OPENROUTER_MODEL=google/gemini-3.1-flash-lite`. 키 값은 저장소나 문서에 기록하지 않는다.
+
+이 저장소는 Vercel 프로젝트의 Git 설정에 연결돼 있다. `web` 폴더에서 `main`에 커밋하고 푸시하면 새 배포가 시작된다. 환경 변수를 바꾼 경우에는 새 배포가 완료되어야 사이트에 반영된다. 첫 공개 모델은 사용자의 선택에 따른 비용 우선 후보이며, 모의고사 문항 품질 평가 결과로 선정된 모델은 아니다.
+
 1. Supabase 프로젝트를 만든 뒤 SQL Editor에서 `supabase/migrations/` 파일을 파일명 순서대로 한 번씩 실행한다. 마지막 `20261001_04_hardening.sql`까지 적용해야 시험지 직접 쓰기 차단과 자료 승인·삭제 잠금이 유효하다. `teacher-references` Storage 버킷은 migration에서 비공개로 만든다.
 2. Supabase Authentication의 Site URL을 최종 Vercel 주소로 설정하고 Redirect URL에 `https://<project>.vercel.app/auth/callback`을 추가한다. 이메일 OTP와 PKCE를 켠다.
 3. Vercel에 `package.json`이 있는 앱 디렉터리를 Next.js 프로젝트로 연결한다. `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`를 넣는다. `OPENROUTER_API_KEY`는 준비될 때까지 비워 둔다. 연결 후에는 서버 전용 환경 변수로만 넣는다.
