@@ -63,7 +63,7 @@ begin
     raise exception 'invalid reference file';
   end if;
   perform pg_advisory_xact_lock(hashtextextended('reference:' || v_uid::text, 0));
-  if (select count(*) from public.reference_documents where user_id = v_uid and status <> 'failed') >= 30 then
+  if (select count(*) from public.reference_documents where user_id = v_uid) >= 30 then
     raise exception 'reference quota exceeded';
   end if;
   insert into public.reference_documents(id, user_id, filename, mime, size, storage_path)

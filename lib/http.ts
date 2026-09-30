@@ -21,11 +21,11 @@ export function checkOrigin(request: Request) {
   if (origin && origin !== new URL(request.url).origin) throw new ApiError('허용되지 않은 요청입니다.', 403);
 }
 
-export async function readBody(request: Request): Promise<unknown> {
+export async function readBody(request: Request, maxBytes = 200_000): Promise<unknown> {
   checkOrigin(request);
   if (!request.headers.get('content-type')?.includes('application/json')) throw new ApiError('JSON 입력이 필요합니다.', 415);
-  if (Number(request.headers.get('content-length') || 0) > 200_000) throw new ApiError('입력 내용이 너무 큽니다.', 413);
+  if (Number(request.headers.get('content-length') || 0) > maxBytes) throw new ApiError('입력 내용이 너무 큽니다.', 413);
   const text = await request.text();
-  if (new TextEncoder().encode(text).length > 200_000) throw new ApiError('입력 내용이 너무 큽니다.', 413);
+  if (new TextEncoder().encode(text).length > maxBytes) throw new ApiError('입력 내용이 너무 큽니다.', 413);
   try { return JSON.parse(text) as unknown; } catch { throw new ApiError('입력 형식이 올바르지 않습니다.'); }
 }
