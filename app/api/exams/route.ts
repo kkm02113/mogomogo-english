@@ -1,9 +1,6 @@
-import { z } from 'zod';
-import { getDb } from '@/db';
-import { validQuestion, type Exam } from '@/lib/exam';
-import { owner, checkOrigin, readBody, jsonResponse, failure, ApiError } from '@/lib/server';
-const nonempty=z.string().trim().min(1).max(16000);
-const schema=z.object({id:z.string().uuid(),title:z.string().trim().min(1).max(100),passage:z.string().max(12000),difficulty:z.enum(['기본','보통','심화']),createdAt:z.string().datetime(),sample:z.boolean(),questions:z.array(z.object({id:z.string().uuid(),type:z.enum(['order','grammar','topic','content','bracket','writing']),prompt:nonempty,passage:nonempty,choices:z.array(z.string().max(2000)).max(5),answer:nonempty,explanation:nonempty,evidence:nonempty,reviewed:z.boolean()})).min(1).max(10)});
-export async function GET(request:Request){try{const rows=await getDb().prepare('SELECT data FROM exams WHERE owner = ? ORDER BY updated_at DESC LIMIT 30').bind(owner(request)).all<{data:string}>();return jsonResponse({exams:rows.results.map(row=>JSON.parse(row.data))});}catch(e){return failure(e);}}
-export async function POST(request:Request){try{const id=owner(request);const {exam:input}=await readBody(request);const exam=schema.parse(input) as Exam;if(!exam.questions.every(validQuestion))throw new ApiError('빈 항목과 정답 번호를 확인한 뒤 저장해 주세요.');const db=getDb();const result=await db.prepare('INSERT INTO exams (owner,id,data,updated_at) SELECT ?,?,?,? WHERE (SELECT COUNT(*) FROM exams WHERE owner = ?) < 30 OR EXISTS (SELECT 1 FROM exams WHERE owner = ? AND id = ?) ON CONFLICT(owner,id) DO UPDATE SET data=excluded.data, updated_at=excluded.updated_at').bind(id,exam.id,JSON.stringify(exam),new Date().toISOString(),id,id,exam.id).run();if(result.meta.changes===0)throw new ApiError('시험지는 최대 30개까지 저장할 수 있어요. 이전 시험지를 삭제해 주세요.');return jsonResponse({saved:true});}catch(e){return failure(e);}}
-export async function DELETE(request:Request){try{checkOrigin(request);const id=z.string().uuid().parse(new URL(request.url).searchParams.get('id'));const result=await getDb().prepare('DELETE FROM exams WHERE owner = ? AND id = ?').bind(owner(request),id).run();if(!result.meta.changes)throw new ApiError('시험지를 찾을 수 없습니다.',404);return jsonResponse({deleted:true});}catch(e){return failure(e);}}
+import { jsonResponse } from '@/lib/http';
+
+const unavailable = () => jsonResponse({ error: '계정 저장 기능을 연결하는 중입니다.' }, 503);
+export const GET = unavailable;
+export const POST = unavailable;
+export const DELETE = unavailable;

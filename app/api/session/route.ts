@@ -1,2 +1,5 @@
-import { jsonResponse, owner, settings } from '@/lib/server';
-export async function GET(request:Request){let id:string;try{id=owner(request);}catch{id=crypto.randomUUID()+'.'+crypto.randomUUID();}const secure=new URL(request.url).protocol==='https:'?'; Secure':'';const config=settings();return jsonResponse({aiReady:!!config.OPENROUTER_API_KEY&&!!config.ACCESS_CODE},200,{'Set-Cookie':`mogo_session=${id}; Path=/; HttpOnly; SameSite=Strict; Max-Age=7776000${secure}`});}
+import { jsonResponse } from '@/lib/http';
+
+export async function GET() {
+  return jsonResponse({ aiReady: false, signedIn: false });
+}
