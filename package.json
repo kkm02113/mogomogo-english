@@ -12,7 +12,8 @@
     "start": "next start",
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",
     "db:generate": "drizzle-kit generate",
-    "test": "node --experimental-strip-types --test tests/*.test.ts"
+    "test": "node --experimental-strip-types --test tests/*.test.ts",
+    "evaluate:models": "node --experimental-strip-types scripts/evaluate-models.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",

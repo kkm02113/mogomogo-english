@@ -32,6 +32,6 @@
 | --- | --- | --- | --- |
 | 품질 우선 첫 후보 | [Claude Sonnet 5](https://openrouter.ai/anthropic/claude-sonnet-5) | $2 / $10 | 구조화 출력 지원. 고2 문항의 정답 유일성은 별도 검증 필요 |
 | 대조 후보 | [GPT-6 Sol](https://openrouter.ai/openai/gpt-6-sol) | $2 / $10 | 구조화 출력 지원. 같은 지문·조건으로 블라인드 비교 |
-| 비용 기준선 | [Gemini 3.1 Flash Lite Preview](https://openrouter.ai/google/gemini-3.1-flash-lite-preview) | $0.25 / $1.50 | 현재 프로토타입의 저비용 계열. 품질 기준선으로 유지 |
+| 비용 기준선 | [Gemini 3.1 Flash Lite](https://openrouter.ai/google/gemini-3.1-flash-lite) | $0.25 / $1.50 | GA 모델 ID로 업데이트해 품질 기준선으로 유지 |
 
 모델 소개 페이지의 일반 벤치마크는 한국 고2 모의고사 문항 품질을 증명하지 않는다. 운영 기본값은 최소 20개 지문과 주요 유형으로 세 모델을 블라인드 비교하고, 정답 오류·복수 정답·교사 수정 시간·문항 채택률을 기록한 뒤 결정한다. 출력 토큰 6,000개 기준 표시 가격만 적용하면 Sonnet 5와 GPT-6 Sol의 출력 비용은 약 $0.06, Flash Lite는 약 $0.009다. 실제 청구액은 입력·추론·캐시·공급자 설정에 따라 달라진다.
