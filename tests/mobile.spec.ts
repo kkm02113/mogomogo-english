@@ -60,7 +60,7 @@ test('photo chooser and extracted-text review fit a 360px phone', async ({ page 
   await page.route('**/api/exams', route => route.fulfill({ json: { exams: [] } }));
   await page.setViewportSize({ width: 360, height: 780 });
   await page.goto('http://127.0.0.1:3001');
-  await expect(page.getByLabel('추출한 지문 검토 및 수정')).toHaveCount(0);
+  await expect(page.getByLabel('지문 텍스트 직접 입력 또는 추출 결과 수정')).toBeVisible();
   await page.getByLabel('지문 사진 찍기').setInputFiles({ name: 'classroom.jpg', mimeType: 'image/jpeg', buffer: Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 1]) });
   await expect(page.getByText(/선택: classroom.jpg/)).toBeVisible();
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
@@ -81,9 +81,28 @@ test('teacher can select text extracted from a photo and discard its temporary o
   await page.getByRole('button', { name: '파일에서 지문 추출' }).click();
   await expect(page.getByRole('button', { name: '선택한 문단을 지문으로 사용' })).toBeVisible();
   await page.getByRole('button', { name: '선택한 문단을 지문으로 사용' }).click();
-  await expect(page.getByLabel('추출한 지문 검토 및 수정')).toHaveValue(samplePassage);
+  await expect(page.getByLabel('지문 텍스트 직접 입력 또는 추출 결과 수정')).toHaveValue(samplePassage);
   expect(deleted).toBe(true);
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
+
+test('teacher can paste a passage and request a sourced new passage on a phone', async ({ page }) => {
+  await page.route('**/api/session', route => route.fulfill({ json: { aiReady: true, signedIn: true, email: 'teacher@example.com' } }));
+  await page.route('**/api/exams', route => route.fulfill({ json: { exams: [] } }));
+  await page.route('**/api/passages/draft', route => route.fulfill({ json: {
+    title: 'A New Passage', passage: samplePassage, researchSummary: '고2 기출의 개념 설명 구조를 참고했습니다.',
+    sources: [{ title: 'EBSi 고2 기출', url: 'https://cloud.ebsi.co.kr/ebs/xip/xipc/previousPaperList.ebs?targetCd=D200' }],
+  } }));
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.goto('http://127.0.0.1:3001');
+  const editor = page.getByLabel('지문 텍스트 직접 입력 또는 추출 결과 수정');
+  await editor.fill('A teacher can paste an English passage here.');
+  await expect(editor).toHaveValue('A teacher can paste an English passage here.');
+  await page.getByLabel('새 지문 주제').fill('community spaces');
+  await page.getByRole('button', { name: '기출 조사해 새 지문 만들기' }).click();
+  await expect(editor).toHaveValue(samplePassage);
+  await expect(page.getByRole('link', { name: 'EBSi 고2 기출' })).toHaveAttribute('href', /ebsi\.co\.kr/);
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
 
 test('reference library entry and guest sign-in fit a 360px phone', async ({ page }) => {

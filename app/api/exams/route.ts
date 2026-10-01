@@ -3,6 +3,7 @@ import { requireUser } from '@/lib/auth';
 import { checkOrigin, readBody, jsonResponse, failure, ApiError } from '@/lib/http';
 import { listExams, saveExam, deleteExam } from '@/lib/exam-store';
 import { validQuestion, type Exam } from '@/lib/exam';
+import { isOfficialEbsiUrl } from '@/lib/generation/official-sources';
 
 const nonempty = z.string().trim().min(1).max(16000);
 const question = z.object({
@@ -14,7 +15,7 @@ const examSchema = z.object({
   id: z.string().uuid(), title: z.string().trim().min(1).max(100), passage: z.string().max(12000),
   difficulty: z.enum(['기본', '보통', '심화']), createdAt: z.string().datetime(), sample: z.boolean(),
   questions: z.array(question).min(1).max(10),
-  generation: z.object({ model: z.string().max(120), generatedAt: z.string().datetime(), references: z.array(z.object({ documentId: z.string().uuid(), page: z.number().int().positive().nullable() })).max(5) }).optional(),
+  generation: z.object({ model: z.string().max(120), generatedAt: z.string().datetime(), references: z.array(z.object({ documentId: z.string().uuid(), page: z.number().int().positive().nullable() })).max(5), webSources: z.array(z.object({ title: z.string().trim().min(1).max(180), url: z.string().url().refine(isOfficialEbsiUrl) })).max(4).optional() }).optional(),
   qualityWarnings: z.array(z.object({ id: z.string().uuid(), questionId: z.string().uuid(), reason: z.string().max(1000), evidence: z.string().max(3000), acknowledgedAt: z.string().datetime().nullable() })).max(50).optional(),
 });
 
