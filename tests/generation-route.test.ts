@@ -48,3 +48,15 @@ test('generation route refuses malformed output and never skips critique failure
   const failedCritique = fake({ critique: async () => { throw new ApiError('Review failed', 502); } });
   assert.equal((await failedCritique.handler(request())).status, 502);
 });
+
+test('generation retries one malformed draft without charging another quota attempt', async () => {
+  let attempts = 0;
+  const run = fake({ callModel: async () => {
+    attempts++;
+    return JSON.stringify({ questions: attempts === 1 ? questions.slice(0, 2) : questions });
+  } });
+  const response = await run.handler(request());
+  assert.equal(response.status, 200);
+  assert.equal(attempts, 2);
+  assert.equal(run.calls.filter(call => call === 'quota').length, 1);
+});

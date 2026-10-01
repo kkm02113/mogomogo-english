@@ -23,3 +23,11 @@ test('export is blocked for unreviewed, empty or invalid questions', () => {
  assert.equal(canExport({...exam,questions:[{...exam.questions[0],reviewed:true,answer:'6'}]}),false);
  assert.equal(canExport({...exam,questions:[{...exam.questions[0],reviewed:true}]}),true);
 });
+
+test('normalizes duplicate choice numbers and grammar markers', () => {
+ const grammar={...item,type:'grammar',passage:'She ①walked and ②placed pots. He ③read, ④noticed, and ⑤bringing plants.',choices:['1','2','3','4','5'],answer:'5'};
+ const [question]=parseQuestions(JSON.stringify({questions:[grammar]}),1,['grammar']);
+ assert.deepEqual(question.choices,['walked','placed','read','noticed','bringing']);
+ const [topic]=parseQuestions(JSON.stringify({questions:[{...item,choices:['1. First','2. Second','3. Third','4. Fourth','5. Fifth']}]}),1,['topic']);
+ assert.deepEqual(topic.choices,['First','Second','Third','Fourth','Fifth']);
+});

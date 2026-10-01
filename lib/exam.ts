@@ -22,7 +22,15 @@ export function parseQuestions(content: string, expectedCount: number, requested
  let data;
  try { data=JSON.parse(content.trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'')); } catch { throw new Error('AI 응답 형식이 올바르지 않습니다. 다시 생성해 주세요.'); }
  if (!Array.isArray(data.questions)||data.questions.length!==expectedCount) throw new Error('요청한 문항 수를 모두 생성하지 못했습니다. 다시 시도해 주세요.');
- const result: Question[]=data.questions.map((q: Question)=>({id:crypto.randomUUID(),type:q.type,prompt:q.prompt,passage:q.passage,choices:q.choices,answer:String(q.answer),explanation:q.explanation,evidence:q.evidence,reviewed:false}));
+ const result: Question[]=data.questions.map((q: Question)=>{
+  const passage = typeof q.passage === 'string' ? q.passage.replace(/\(([1-5])\)(?=\S)/g,(_, n: string)=>'①②③④⑤'[Number(n)-1]) : q.passage;
+  let choices = Array.isArray(q.choices) ? q.choices.map(choice => typeof choice === 'string' ? choice.replace(/^\s*(?:[1-5][.)]|[①②③④⑤])\s*/u,'').trim() : choice) : q.choices;
+  if (q.type === 'grammar' && Array.isArray(choices) && choices.length === 5 && choices.every((choice, index) => choice === String(index+1))) {
+   const marked = typeof passage === 'string' ? [...passage.matchAll(/[①②③④⑤]\s*([A-Za-z][A-Za-z'-]*)/g)].map(match => match[1]) : [];
+   if (marked.length === 5) choices = marked;
+  }
+  return {id:crypto.randomUUID(),type:q.type,prompt:q.prompt,passage,choices,answer:String(q.answer),explanation:q.explanation,evidence:q.evidence,reviewed:false};
+ });
  if (!result.every(q=>validQuestion(q)&&requestedTypes.includes(q.type))||!requestedTypes.every(t=>result.some(q=>q.type===t))) throw new Error('문항 형식 검사를 통과하지 못했습니다. 다시 생성해 주세요.');
  return result;
 }

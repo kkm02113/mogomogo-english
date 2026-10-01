@@ -32,10 +32,19 @@ export function createGenerationHandler(deps: Dependencies) {
       const references = await deps.getContext(client, userId, input.passage, types);
       const messages = buildGenerationMessages({ ...input, types, references });
       await deps.reserveAttempt(client, dailyLimit);
-      const content = await deps.callModel(messages, model);
       let questions;
-      try { questions = parseQuestions(content, input.count, types); }
-      catch (error) { throw new ApiError((error as Error).message, 502); }
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          const retryMessages = attempt ? [...messages, { role: 'system' as const, content: 'The previous draft did not pass the required JSON structure or question format. Regenerate the entire requested set. Check the exact count, each requested type, five distinct choices for objective items, and a single answer before responding.' }] : messages;
+          const content = await deps.callModel(retryMessages, model);
+          questions = parseQuestions(content, input.count, types);
+          break;
+        } catch (error) {
+          const generationError = error instanceof ApiError ? error : new ApiError((error as Error).message, 502);
+          if (attempt || generationError.status !== 502) throw generationError;
+        }
+      }
+      if (!questions) throw new ApiError('문항을 만들지 못했습니다. 다시 시도해 주세요.', 502);
       const generatedAt = new Date().toISOString();
       const exam: Exam = {
         id: crypto.randomUUID(), title: input.title || '고2 영어 독해 연습', passage: input.passage,
