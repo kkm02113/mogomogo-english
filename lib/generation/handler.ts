@@ -35,21 +35,31 @@ export function createGenerationHandler(deps: Dependencies) {
       const messages = buildGenerationMessages({ ...input, types, references });
       phase = 'quota';
       await deps.reserveAttempt(client, dailyLimit);
-      let questions;
-      for (let attempt = 0; attempt < 2; attempt++) {
-        try {
-          phase = attempt ? 'draft-retry-provider' : 'draft-provider';
-          const retryMessages = attempt ? [...messages, { role: 'system' as const, content: 'The previous draft did not pass the required JSON structure or question format. Regenerate the entire requested set. Check the exact count, each requested type, five distinct choices for objective items, and a single answer before responding.' }] : messages;
-          const content = await deps.callModel(retryMessages, model);
-          phase = attempt ? 'draft-retry-validation' : 'draft-validation';
-          questions = parseQuestions(content, input.count, types);
-          break;
-        } catch (error) {
-          const generationError = error instanceof ApiError ? error : new ApiError((error as Error).message, 502);
-          if (attempt || generationError.status !== 502) throw generationError;
+      const batchSizes = input.count === 10 ? [3, 3, 2, 2] : input.count === 5 ? [3, 2] : [3];
+      const questions: Exam['questions'] = [];
+      let typeCursor = 0;
+      for (const [batchIndex, batchSize] of batchSizes.entries()) {
+        const freshTypes = types.slice(typeCursor, typeCursor + batchSize);
+        typeCursor += freshTypes.length;
+        const batchTypes = freshTypes.length ? freshTypes : types.slice(0, Math.min(batchSize, types.length));
+        const batchMessages = buildGenerationMessages({ ...input, count: batchSize, types: batchTypes, references });
+        let batchQuestions: Exam['questions'] | undefined;
+        for (let attempt = 0; attempt < 2; attempt++) {
+          try {
+            phase = `draft-provider-${batchIndex + 1}-${attempt + 1}`;
+            const retryMessages = attempt ? [...batchMessages, { role: 'system' as const, content: 'The previous draft did not pass the required JSON structure or question format. Regenerate the entire requested set. Check the exact count, each requested type, five distinct choices for objective items, and a single answer before responding.' }] : batchMessages;
+            const content = await deps.callModel(retryMessages, model);
+            phase = `draft-validation-${batchIndex + 1}-${attempt + 1}`;
+            batchQuestions = parseQuestions(content, batchSize, batchTypes);
+            break;
+          } catch (error) {
+            const generationError = error instanceof ApiError ? error : new ApiError((error as Error).message, 502);
+            if (attempt || generationError.status !== 502) throw generationError;
+          }
         }
+        if (!batchQuestions) throw new ApiError('문항을 만들지 못했습니다. 다시 시도해 주세요.', 502);
+        questions.push(...batchQuestions);
       }
-      if (!questions) throw new ApiError('문항을 만들지 못했습니다. 다시 시도해 주세요.', 502);
       const generatedAt = new Date().toISOString();
       const exam: Exam = {
         id: crypto.randomUUID(), title: input.title || '고2 영어 독해 연습', passage: input.passage,

@@ -60,3 +60,17 @@ test('generation retries one malformed draft without charging another quota atte
   assert.equal(attempts, 2);
   assert.equal(run.calls.filter(call => call === 'quota').length, 1);
 });
+
+test('five requested questions are generated in smaller complete batches', async () => {
+  const batches: number[] = [];
+  const run = fake({ callModel: async (messages: { role: string; content: string }[]) => {
+    const input = JSON.parse(messages.find(message => message.role === 'user')!.content);
+    batches.push(input.count);
+    return JSON.stringify({ questions: Array.from({ length: input.count }, (_, index) => ({ ...questions[0], type: input.requested_types[index % input.requested_types.length] })) });
+  } });
+  const response = await run.handler(request({ ...body, types: ['order', 'grammar', 'topic'], count: 5 }));
+  assert.equal(response.status, 200);
+  assert.deepEqual(batches, [3, 2]);
+  assert.equal((await response.json() as { exam: Exam }).exam.questions.length, 5);
+  assert.equal(run.calls.filter(call => call === 'quota').length, 1);
+});
