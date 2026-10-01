@@ -34,9 +34,9 @@ On a hot afternoon, two streets can feel surprisingly different even when a weat
 5. Passengers prefer waiting in direct sunlight on hot days.
 정답: 1
 해설: 나무의 목표 수보다 실제 이용 장소의 그늘과 관리가 중요하므로 1이 타당하다. 나머지는 지문에서 뒷받침되지 않거나 반대다.
-근거: They must consider where shade falls at the hours when a space is used.
+근거: They must consider where shade falls at the hours when a space is used
 
-### 4. 밑줄 친 portable의 문맥상 의미로 가장 적절한 것은? 지문에서 a tree is not a portable air conditioner를 참조하시오.
+### 4. 지문 속 portable의 문맥상 의미로 가장 적절한 것은? a tree is not a portable air conditioner를 참조하시오.
 1. expensive
 2. silent
 3. movable
@@ -144,7 +144,7 @@ After studying a new word list, a student may feel confident because every word 
 해설: 적절한 간격과 선인출 후확인이라는 두 원칙을 함께 적용한다. 나머지는 글이 경계한 방식이다.
 근거: Practice tests can help because they ask learners to produce an answer before checking it.
 
-### 14. 밑줄 친 retrieve의 문맥상 의미로 가장 적절한 것은? 지문에서 retrieve a meaning from memory를 참조하시오.
+### 14. 지문 속 retrieve의 문맥상 의미로 가장 적절한 것은? retrieve a meaning from memory를 참조하시오.
 1. hide
 2. copy
 3. forget
@@ -252,7 +252,7 @@ When we look at a distant star, we do not see it exactly as it is at the moment 
 해설: 관측한 빛과 모델을 비교해 현재 변화를 추정할 수 있으나, 이는 현재 상태의 직접 촬영이 아니라 추론이다.
 근거: that suggestion is an inference rather than a new photograph of its present state
 
-### 24. 밑줄 친 emitted의 문맥상 의미로 가장 적절한 것은? 지문에서 when it was emitted를 참조하시오.
+### 24. 지문 속 emitted의 문맥상 의미로 가장 적절한 것은? when it was emitted를 참조하시오.
 1. measured
 2. sent out
 3. forgotten
@@ -306,7 +306,7 @@ At a neighborhood repair event, volunteers help visitors examine broken lamps, b
 해설: 수리하지 못한 물건을 들고 가더라도 전문가에게 더 나은 질문을 할 수 있다고 했으므로 학습 성과는 남는다.
 근거: Some leave with an unrepaired item yet a better question for a professional technician.
 
-### 29. 밑줄 친 extends의 문맥상 의미로 가장 적절한 것은? 지문에서 repair extends a product's useful life를 참조하시오.
+### 29. 지문 속 extends의 문맥상 의미로 가장 적절한 것은? repair extends a product's useful life를 참조하시오.
 1. measures
 2. hides
 3. shortens
@@ -360,7 +360,7 @@ A dictionary records how a word is used, but it cannot freeze that use. Consider
 해설: 한 단어에 여러 의미가 있어도 공유된 문맥이 충분하면 정밀한 소통이 가능하다.
 근거: Precision depends on whether speakers share enough context, not on whether a word has only one meaning.
 
-### 34. 밑줄 친 compact의 문맥상 의미로 가장 적절한 것은? 지문에서 a compact way to express a familiar experience를 참조하시오.
+### 34. 지문 속 compact의 문맥상 의미로 가장 적절한 것은? a compact way to express a familiar experience를 참조하시오.
 1. confusing
 2. traditional
 3. lengthy
@@ -468,7 +468,7 @@ A teacher writes “explain your evidence” on a student's essay. The student m
 해설: 수정 전후 문장을 비교하고 근거가 주장을 지지하는지 묻는 것이 학생의 역할로 제시된다.
 근거: they can compare the new sentence with the earlier one and ask whether the evidence now supports the claim
 
-### 44. 밑줄 친 focused의 문맥상 의미로 가장 적절한 것은? 지문에서 A focused comment names a change the student can attempt를 참조하시오.
+### 44. 지문 속 focused의 문맥상 의미로 가장 적절한 것은? A focused comment names a change the student can attempt를 참조하시오.
 1. public
 2. difficult to recognize
 3. directed at a specific issue
@@ -522,7 +522,7 @@ In a community garden, ten volunteers may work harder than five, yet their harve
 해설: 추가 인원 자체가 비효율적인 것은 아니며 역할이 명확하고 정보가 공유되면 유용한 기술과 회복력을 더할 수 있다.
 근거: When tasks are clear and information is shared, additional volunteers can bring useful skills
 
-### 49. 밑줄 친 resilient의 문맥상 의미로 가장 적절한 것은? 지문에서 make the garden more resilient when someone is absent를 참조하시오.
+### 49. 지문 속 resilient의 문맥상 의미로 가장 적절한 것은? make the garden more resilient when someone is absent를 참조하시오.
 1. more expensive
 2. better able to continue despite disruption
 3. more dependent on one person
