@@ -2,8 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { zipSync, strToU8 } from 'fflate';
 import { PDFDocument } from 'pdf-lib';
+import { createCanvas } from '@napi-rs/canvas';
 import { detectReferenceFormat, extractReference } from '../lib/references/extract.ts';
 import { prepareApproval } from '../lib/references/workflow.ts';
+import { transcribeImage } from '../lib/references/ocr.ts';
 
 const docx = zipSync({
   '[Content_Types].xml': strToU8('<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'),
@@ -23,6 +25,43 @@ test('format detection checks bytes and inner ZIP members, not extension alone',
   assert.throws(() => detectReferenceFormat(strToU8('not a pdf'), 'unit.pdf'));
 });
 
+test('photo signatures must match their extension', () => {
+  const jpeg = Uint8Array.from([0xff, 0xd8, 0xff, 0xe0, 0, 1]);
+  const png = Uint8Array.from([137, 80, 78, 71, 13, 10, 26, 10, 0]);
+  const webp = strToU8('RIFF1234WEBP');
+  assert.equal(detectReferenceFormat(jpeg, 'camera.jpg'), 'jpg');
+  assert.equal(detectReferenceFormat(jpeg, 'camera.jpeg'), 'jpeg');
+  assert.equal(detectReferenceFormat(png, 'scan.png'), 'png');
+  assert.equal(detectReferenceFormat(webp, 'scan.webp'), 'webp');
+  assert.throws(() => detectReferenceFormat(jpeg, 'camera.png'), /형식/);
+  assert.throws(() => detectReferenceFormat(strToU8('not an image'), 'camera.jpg'), /형식/);
+});
+
+test('photo transcription sends image bytes to vision model and yields reviewable paragraphs', async () => {
+  const jpeg = Uint8Array.from([0xff, 0xd8, 0xff, 0xe0, 0, 1]);
+  const calls: unknown[] = [];
+  const fetchImpl = async (_url: string | URL | Request, init?: RequestInit) => {
+    calls.push(JSON.parse(String(init?.body)));
+    return new Response(JSON.stringify({ choices: [{ message: { content: 'Learning improves when students explain their reasoning.\n\nThey compare evidence before choosing an answer.' }, finish_reason: 'stop' }] }), { status: 200 });
+  };
+  const result = await extractReference(jpeg, 'jpg', bytes => transcribeImage(bytes, 'image/jpeg', { key: 'test-key', model: 'google/gemini-3.1-flash-lite', fetchImpl }));
+  assert.equal(result.paragraphs.length, 2);
+  assert.match(result.paragraphs[0].text, /Learning improves/);
+  const content = (calls[0] as { messages: { content: { type: string; image_url?: { url: string } }[] }[] }).messages[0].content;
+  assert.equal(content[1].image_url?.url, 'data:image/jpeg;base64,/9j/4AAB');
+  assert.ok(result.warnings.some(warning => warning.includes('OCR')));
+});
+
+test('photo transcription rejects empty or cut-off OCR results', async () => {
+  const bytes = Uint8Array.from([0xff, 0xd8, 0xff, 0xe0, 0, 1]);
+  for (const choice of [
+    { message: { content: '' }, finish_reason: 'stop' },
+    { message: { content: 'partial' }, finish_reason: 'length' },
+  ]) {
+    await assert.rejects(transcribeImage(bytes, 'image/jpeg', { key: 'test-key', model: 'google/gemini-3.1-flash-lite', fetchImpl: async () => new Response(JSON.stringify({ choices: [choice] }), { status: 200 }) }), /OCR|텍스트/);
+  }
+});
+
 test('TXT, DOCX, and HWPX extraction preserve teacher-reviewable text', async () => {
   const txt = await extractReference(strToU8('First English paragraph about learning.\n\nSecond paragraph about feedback.'), 'txt');
   assert.equal(txt.paragraphs.length, 2);
@@ -32,14 +71,29 @@ test('TXT, DOCX, and HWPX extraction preserve teacher-reviewable text', async ()
   assert.match(hwp.paragraphs[0].text, /Students compare two ideas/);
 });
 
-test('text-layer PDF works; scanned PDF is rejected', async () => {
+test('text-layer PDF works; scanned PDF pages are rendered for OCR', async () => {
   const pdf = await PDFDocument.create();
   const page = pdf.addPage([500, 700]);
   page.drawText('Learning improves when students explain their reasoning.', { x: 40, y: 600 });
   const extracted = await extractReference(new Uint8Array(await pdf.save()), 'pdf');
   assert.match(extracted.paragraphs[0].text, /Learning improves/);
+  const canvas = createCanvas(500, 200);
+  canvas.getContext('2d').fillText('Visible text in a photo', 20, 50);
+  const scanned = await PDFDocument.create();
+  const image = await scanned.embedPng(canvas.toBuffer('image/png'));
+  scanned.addPage([500, 700]).drawImage(image, { x: 0, y: 400, width: 500, height: 200 });
+  let ocrCalls = 0;
+  const result = await extractReference(new Uint8Array(await scanned.save()), 'pdf', async (bytes, mime) => {
+    ocrCalls++;
+    assert.equal(mime, 'image/png');
+    assert.deepEqual(Array.from(bytes.subarray(0, 8)), [137, 80, 78, 71, 13, 10, 26, 10]);
+    return 'Learning improves when students explain their reasoning.';
+  });
+  assert.equal(ocrCalls, 1);
+  assert.equal(result.paragraphs[0].page, 1);
+  assert.ok(result.warnings.some(warning => warning.includes('OCR')));
   const blank = await PDFDocument.create(); blank.addPage([500, 700]);
-  await assert.rejects(extractReference(new Uint8Array(await blank.save()), 'pdf'), /텍스트|스캔/);
+  await assert.rejects(extractReference(new Uint8Array(await blank.save()), 'pdf', async () => ''), /텍스트|사진/);
 });
 
 test('two-column PDF warns about reading order before approval', async () => {

@@ -1,6 +1,6 @@
 import { unzipSync } from 'fflate';
 import { ApiError } from '../http.ts';
-import type { ReferenceFormat } from './store';
+import { allowedExtensions, type ReferenceFormat } from './store.ts';
 
 const MAX_UNPACKED_BYTES = 60 * 1024 * 1024;
 const decoder = new TextDecoder('utf-8', { fatal: true });
@@ -28,9 +28,21 @@ export function decodeUtf8(bytes: Uint8Array): string {
 
 export function detectReferenceFormat(bytes: Uint8Array, filename: string): ReferenceFormat {
   const extension = filename.split('.').at(-1)?.toLowerCase();
-  if (!['pdf', 'docx', 'txt', 'hwpx'].includes(extension || '')) throw new ApiError('PDF, DOCX, TXT, HWPX 파일만 지원합니다.');
+  if (!allowedExtensions.includes(extension as ReferenceFormat)) throw new ApiError('PDF, DOCX, TXT, HWPX, JPG, PNG, WebP 파일만 지원합니다.');
   if (bytes.length < 4) throw new ApiError('파일이 비어 있거나 손상되었습니다.');
   const header = new TextDecoder().decode(bytes.subarray(0, 5));
+  if (extension === 'jpg' || extension === 'jpeg') {
+    if (bytes[0] !== 0xff || bytes[1] !== 0xd8 || bytes[2] !== 0xff) throw new ApiError('사진 파일 형식이 일치하지 않습니다.');
+    return extension;
+  }
+  if (extension === 'png') {
+    if (![137, 80, 78, 71, 13, 10, 26, 10].every((byte, index) => bytes[index] === byte)) throw new ApiError('사진 파일 형식이 일치하지 않습니다.');
+    return 'png';
+  }
+  if (extension === 'webp') {
+    if (new TextDecoder().decode(bytes.subarray(0, 4)) !== 'RIFF' || new TextDecoder().decode(bytes.subarray(8, 12)) !== 'WEBP') throw new ApiError('사진 파일 형식이 일치하지 않습니다.');
+    return 'webp';
+  }
   if (extension === 'pdf') {
     if (!header.startsWith('%PDF-')) throw new ApiError('PDF 파일 형식이 일치하지 않습니다.');
     return 'pdf';
