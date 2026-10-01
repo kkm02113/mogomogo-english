@@ -22,6 +22,7 @@ type Dependencies = {
 
 export function createGenerationHandler(deps: Dependencies) {
   return async function POST(request: Request) {
+    let phase = 'authentication';
     try {
       const { client, userId } = await deps.authenticate();
       const { keyPresent, model, dailyLimit } = deps.getSettings();
@@ -29,14 +30,18 @@ export function createGenerationHandler(deps: Dependencies) {
       const input = schema.parse(await readBody(request));
       const types = [...new Set(input.types)];
       if (types.length > input.count || input.passage.split(/\s+/).length < 50) throw new ApiError('50단어 이상의 지문과 문항 수 이하의 유형을 선택해 주세요.');
+      phase = 'references';
       const references = await deps.getContext(client, userId, input.passage, types);
       const messages = buildGenerationMessages({ ...input, types, references });
+      phase = 'quota';
       await deps.reserveAttempt(client, dailyLimit);
       let questions;
       for (let attempt = 0; attempt < 2; attempt++) {
         try {
+          phase = attempt ? 'draft-retry-provider' : 'draft-provider';
           const retryMessages = attempt ? [...messages, { role: 'system' as const, content: 'The previous draft did not pass the required JSON structure or question format. Regenerate the entire requested set. Check the exact count, each requested type, five distinct choices for objective items, and a single answer before responding.' }] : messages;
           const content = await deps.callModel(retryMessages, model);
+          phase = attempt ? 'draft-retry-validation' : 'draft-validation';
           questions = parseQuestions(content, input.count, types);
           break;
         } catch (error) {
@@ -51,8 +56,12 @@ export function createGenerationHandler(deps: Dependencies) {
         difficulty: input.difficulty, questions, createdAt: generatedAt, sample: false,
         generation: { model, generatedAt, references: references.map(hit => ({ documentId: hit.documentId, page: hit.page })) },
       };
+      phase = 'critique';
       exam.qualityWarnings = await deps.critique(exam, input.passage, messages => deps.callModel(messages, model));
       return jsonResponse({ exam });
-    } catch (error) { return failure(error); }
+    } catch (error) {
+      if (error instanceof ApiError && error.status >= 500) console.error('Generation phase failed:', phase, error.message);
+      return failure(error);
+    }
   };
 }
