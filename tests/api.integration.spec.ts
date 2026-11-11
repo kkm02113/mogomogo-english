@@ -11,6 +11,14 @@ test('public session reports guest mode and private APIs reject guests', async (
   expect(exams.status()).toBe(401);
   const references = await request.get(`${base}/api/references`);
   expect(references.status()).toBe(401);
-  const generated = await request.post(`${base}/api/generate`, { data: { passage: 'word '.repeat(60), title: '', types: ['topic'], difficulty: '보통', count: 3 } });
+  const generated = await request.post(`${base}/api/generate`, {
+    data: {
+      passage: 'word '.repeat(60),
+      title: '',
+      types: ['topic'],
+      difficulty: '보통',
+      count: 3,
+    },
+  });
   expect(generated.status()).toBe(401);
 });
