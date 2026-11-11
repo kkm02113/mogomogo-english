@@ -1,10 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { createSampleExam } from '../lib/sample';
 
-test.use({
-  launchOptions: { executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' },
-});
-
 test('logout removes private exam, input, preview, and pending drafts', async ({ page }) => {
   const exam = {
     ...createSampleExam(),

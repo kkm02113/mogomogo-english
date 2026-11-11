@@ -1,9 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
 
-test.use({
-  launchOptions: { executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' },
-});
-
 const editorName = '지문 텍스트 직접 입력 또는 추출 결과 수정';
 const documentId = '11111111-1111-4111-8111-111111111111';
 const extractionUrl = `**/api/references/${documentId}/extract`;

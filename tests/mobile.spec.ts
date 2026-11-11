@@ -1,10 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { createSampleExam, samplePassage } from '../lib/sample';
 
-test.use({
-  launchOptions: { executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' },
-});
-
 for (const width of [360, 390, 430]) {
   test(`guest sample and PDF controls fit ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
