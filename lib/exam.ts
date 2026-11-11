@@ -9,7 +9,7 @@ export const questionTypes = [
 export type QuestionType = typeof questionTypes[number]['id'];
 export type Question = { id: string; type: QuestionType; prompt: string; passage: string; choices: string[]; answer: string; explanation: string; evidence: string; reviewed: boolean };
 export type QualityWarning = { id: string; questionId: string; reason: string; evidence: string; acknowledgedAt: string | null };
-export type Exam = { id: string; title: string; passage: string; difficulty: string; questions: Question[]; createdAt: string; sample: boolean; generation?: { model: string; generatedAt: string; references: { documentId: string; page: number | null }[] }; qualityWarnings?: QualityWarning[] };
+export type Exam = { id: string; title: string; passage: string; difficulty: string; questions: Question[]; createdAt: string; sample: boolean; generation?: { model: string; generatedAt: string; references: { documentId: string; page: number | null }[]; webSources?: { title: string; url: string }[] }; qualityWarnings?: QualityWarning[] };
 export const typeLabel = (type: string) => questionTypes.find(t => t.id === type)?.label || type;
 export function validQuestion(q: Question): boolean {
  if (!q || !questionTypes.some(t=>t.id===q.type)) return false;

@@ -4,11 +4,13 @@ import { parseQuestions, type Exam, type QualityWarning } from '../exam.ts';
 import { readBody, jsonResponse, failure, ApiError } from '../http.ts';
 import type { ReferenceHit } from '../references/types';
 import { buildGenerationMessages, type ChatMessage } from './prompt.ts';
+import { isOfficialEbsiUrl } from './official-sources.ts';
 
 const schema = z.object({
   passage: z.string().trim().min(100).max(12000), title: z.string().trim().max(100).default(''),
   types: z.array(z.enum(['order','grammar','topic','content','bracket','writing'])).min(1).max(6),
   difficulty: z.enum(['기본','보통','심화']), count: z.union([z.literal(3),z.literal(5),z.literal(10)]),
+  webSources: z.array(z.object({ title: z.string().trim().min(1).max(180), url: z.string().url().refine(isOfficialEbsiUrl) })).max(4).default([]),
 });
 
 type Dependencies = {
@@ -32,7 +34,6 @@ export function createGenerationHandler(deps: Dependencies) {
       if (types.length > input.count || input.passage.split(/\s+/).length < 50) throw new ApiError('50단어 이상의 지문과 문항 수 이하의 유형을 선택해 주세요.');
       phase = 'references';
       const references = await deps.getContext(client, userId, input.passage, types);
-      const messages = buildGenerationMessages({ ...input, types, references });
       phase = 'quota';
       await deps.reserveAttempt(client, dailyLimit);
       const batchSizes = input.count === 10 ? [3, 3, 2, 2] : input.count === 5 ? [3, 2] : [3];
@@ -64,7 +65,7 @@ export function createGenerationHandler(deps: Dependencies) {
       const exam: Exam = {
         id: crypto.randomUUID(), title: input.title || '고2 영어 독해 연습', passage: input.passage,
         difficulty: input.difficulty, questions, createdAt: generatedAt, sample: false,
-        generation: { model, generatedAt, references: references.map(hit => ({ documentId: hit.documentId, page: hit.page })) },
+        generation: { model, generatedAt, references: references.map(hit => ({ documentId: hit.documentId, page: hit.page })), webSources: input.webSources },
       };
       phase = 'critique';
       exam.qualityWarnings = await deps.critique(exam, input.passage, messages => deps.callModel(messages, model));

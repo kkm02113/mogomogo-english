@@ -8,6 +8,14 @@ test('reservation rejects oversize and unsupported files before database access'
   await assert.rejects(reserveReferenceUpload(client as never, { filename: 'old.hwp', mime: 'application/octet-stream', size: 100 }), /PDF|DOCX|TXT|HWPX/);
 });
 
+test('photo upload uses the same private reservation boundary', async () => {
+  const client = { rpc: async (_name: string, args: Record<string, unknown>) => {
+    assert.equal(args.p_filename, 'worksheet.jpg');
+    return { data: [{ id: 'photo-id', storage_path: 'owner/photo-id.jpg' }], error: null };
+  } };
+  assert.deepEqual(await reserveReferenceUpload(client as never, { filename: 'worksheet.jpg', mime: 'image/jpeg', size: 1024 }), { id: 'photo-id', storagePath: 'owner/photo-id.jpg' });
+});
+
 test('reservation uses one caller-scoped RPC and returns its private path', async () => {
   let calls = 0;
   const client = { rpc: async (name: string, args: Record<string, unknown>) => {

@@ -40,7 +40,7 @@ test('a generation response arriving after logout cannot restore private materia
     });
   });
   await page.goto('http://127.0.0.1:3001');
-  await page.getByLabel('영어 지문').fill('Students compare evidence carefully in a classroom. '.repeat(12));
+  await page.getByLabel('지문 텍스트 직접 입력 또는 추출 결과 수정').fill('Students compare evidence carefully in a classroom. '.repeat(12));
   await page.getByRole('button', { name: /AI 문제 만들기/ }).click();
   await requested;
   await page.getByRole('button', { name: '로그아웃' }).click();
@@ -48,5 +48,5 @@ test('a generation response arriving after logout cannot restore private materia
   await finishRequest();
   await expect(page.getByText('LATE_PRIVATE_EXAM_7341')).toHaveCount(0);
   await expect(page.getByRole('button', { name: /PDF 미리보기/ })).toHaveCount(0);
-  await expect(page.getByLabel('영어 지문')).toHaveValue('');
+  await expect(page.getByLabel('지문 텍스트 직접 입력 또는 추출 결과 수정')).toHaveValue('');
 });

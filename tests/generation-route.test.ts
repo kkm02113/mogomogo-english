@@ -41,6 +41,22 @@ test('generation route reserves quota, validates output, and returns review meta
   assert.deepEqual(calls, ['auth', 'context', 'quota', 'model', 'critique']);
 });
 
+test('generated exam keeps verified EBSi source links with its provenance', async () => {
+  const sources = [{ title: '2025 고2 영어 정답 및 해설', url: 'https://wdown.ebsi.co.kr/W61001/01exam/20250604/go2/eng_main_hsj_4A53HZ97_1.pdf' }];
+  const { handler } = fake();
+  const response = await handler(request({ ...body, webSources: sources }));
+  assert.equal(response.status, 200);
+  const { exam } = await response.json() as { exam: Exam };
+  assert.deepEqual(exam.generation?.webSources, sources);
+});
+
+test('generation refuses a non-EBSi source link before consuming quota', async () => {
+  const { handler, calls } = fake();
+  const response = await handler(request({ ...body, webSources: [{ title: 'Fake', url: 'https://evil.example/exam' }] }));
+  assert.equal(response.status, 400);
+  assert.deepEqual(calls, ['auth']);
+});
+
 test('generation route refuses malformed output and never skips critique failure', async () => {
   const malformed = fake({ callModel: async () => JSON.stringify({ questions: [] }) });
   assert.equal((await malformed.handler(request())).status, 502);

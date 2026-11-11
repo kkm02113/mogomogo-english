@@ -1,7 +1,8 @@
 import { XMLParser } from 'fast-xml-parser';
 import { ApiError } from '../http.ts';
 import { boundedZip, decodeUtf8 } from './format.ts';
-import type { ReferenceFormat } from './store';
+import { imageFormats, referenceMime, type ReferenceFormat } from './store.ts';
+import { transcribeImage } from './ocr.ts';
 import type { ReferenceParagraph } from './types';
 
 export { detectReferenceFormat } from './format.ts';
@@ -47,10 +48,13 @@ function extractHwpxParagraphs(xml: string): string[] {
   return out;
 }
 
-export async function extractReference(bytes: Uint8Array, format: ReferenceFormat): Promise<ExtractedReference> {
+export async function extractReference(bytes: Uint8Array, format: ReferenceFormat, transcribe: (bytes: Uint8Array, mime: 'image/jpeg' | 'image/png' | 'image/webp') => Promise<string> = transcribeImage): Promise<ExtractedReference> {
   let paragraphs: ReferenceParagraph[] = [];
   const warnings: string[] = [];
-  if (format === 'txt') {
+  if (imageFormats.includes(format)) {
+    paragraphs = paragraphsFromText(await transcribe(bytes, referenceMime(format)), null);
+    warnings.push('사진 OCR 결과를 원본과 대조해 주세요. 글자가 빠지거나 순서가 바뀌었을 수 있습니다.');
+  } else if (format === 'txt') {
     paragraphs = paragraphsFromText(decodeUtf8(bytes), null);
   } else if (format === 'docx') {
     boundedZip(bytes);
@@ -68,11 +72,30 @@ export async function extractReference(bytes: Uint8Array, format: ReferenceForma
     const pdf = await task.promise;
     try {
       if (pdf.numPages > 100) throw new ApiError('PDF는 100쪽 이하만 추출할 수 있습니다.');
+      let scannedPages = 0;
       for (let pageNo = 1; pageNo <= pdf.numPages; pageNo++) {
         const page = await pdf.getPage(pageNo);
         const content = await page.getTextContent();
         const items = content.items.filter((item): item is typeof item & { str: string; transform: number[] } => 'str' in item && !!item.str.trim());
         const positions = items.map(item => ({ x: item.transform[4], y: item.transform[5], text: item.str }));
+        if (positions.map(item => item.text).join(' ').trim().length < 30) {
+          const operators = await page.getOperatorList();
+          const imageOperations = [pdfjs.OPS.paintImageXObject, pdfjs.OPS.paintInlineImageXObject, pdfjs.OPS.paintImageMaskXObject];
+          if (operators.fnArray.some(operation => imageOperations.includes(operation))) {
+            scannedPages++;
+            if (scannedPages > 10) throw new ApiError('스캔 PDF OCR은 10쪽까지 지원합니다. 파일을 나누어 올려 주세요.');
+            const { createCanvas } = await import('@napi-rs/canvas');
+            const original = page.getViewport({ scale: 1 });
+            const scale = Math.min(1.8, Math.sqrt(2_000_000 / (original.width * original.height)));
+            const viewport = page.getViewport({ scale });
+            const canvas = createCanvas(Math.ceil(viewport.width), Math.ceil(viewport.height));
+            await page.render({ canvasContext: canvas.getContext('2d') as unknown as CanvasRenderingContext2D, viewport, canvas: canvas as unknown as HTMLCanvasElement }).promise;
+            const text = await transcribe(new Uint8Array(canvas.toBuffer('image/png')), 'image/png');
+            paragraphs.push(...paragraphsFromText(text, pageNo));
+            warnings.push(`${pageNo}쪽은 스캔 PDF OCR로 읽었습니다. 원본과 대조해 주세요.`);
+            continue;
+          }
+        }
         const width = page.getViewport({ scale: 1 }).width;
         const left = positions.filter(item => item.x < width * .44);
         const right = positions.filter(item => item.x > width * .56);
@@ -92,7 +115,7 @@ export async function extractReference(bytes: Uint8Array, format: ReferenceForma
   }
   const total = paragraphs.reduce((sum, item) => sum + item.text.length, 0);
   if (total > MAX_TEXT) throw new ApiError('추출 텍스트는 200,000자를 넘을 수 없습니다.');
-  if (!paragraphs.length || total < 10) throw new ApiError('텍스트를 찾지 못했습니다. 스캔 PDF라면 텍스트가 있는 원본을 사용해 주세요.');
+  if (!paragraphs.length || total < 10) throw new ApiError('텍스트를 찾지 못했습니다. 사진이 선명한지 확인하고, 스캔 PDF라면 사진 파일을 사용해 주세요.');
   paragraphs = paragraphs.map((item, ordinal) => ({ ...item, ordinal }));
   return { paragraphs, warnings };
 }
