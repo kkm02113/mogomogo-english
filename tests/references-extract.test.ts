@@ -96,6 +96,30 @@ test('text-layer PDF works; scanned PDF pages are rendered for OCR', async () =>
   await assert.rejects(extractReference(new Uint8Array(await blank.save()), 'pdf', async () => ''), /텍스트|사진/);
 });
 
+test('a short text-only PDF page is extracted without OCR', async () => {
+  const pdf = await PDFDocument.create();
+  pdf.addPage([500, 700]).drawText('Learning requires practice.', { x: 40, y: 600, size: 12 });
+  const result = await extractReference(await pdf.save(), 'pdf', async () => {
+    assert.fail('A text-only page must not use OCR');
+  });
+  assert.deepEqual(result.paragraphs, [
+    { ordinal: 0, page: 1, text: 'Learning requires practice.' },
+  ]);
+});
+
+test('short text pages keep their text and original page number beside longer pages', async () => {
+  const pdf = await PDFDocument.create();
+  pdf.addPage([500, 700]).drawText('Learning requires practice.', { x: 40, y: 600, size: 12 });
+  pdf.addPage([500, 700]).drawText('Students compare evidence before explaining their choices.', { x: 40, y: 600, size: 12 });
+  const result = await extractReference(await pdf.save(), 'pdf', async () => {
+    assert.fail('Text-only pages must not use OCR');
+  });
+  assert.deepEqual(result.paragraphs.map(({ page, text }) => ({ page, text })), [
+    { page: 1, text: 'Learning requires practice.' },
+    { page: 2, text: 'Students compare evidence before explaining their choices.' },
+  ]);
+});
+
 test('two-column PDF warns about reading order before approval', async () => {
   const pdf = await PDFDocument.create();
   const page = pdf.addPage([600, 700]);

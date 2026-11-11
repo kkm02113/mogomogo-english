@@ -61,6 +61,7 @@ test('photo chooser and extracted-text review fit a 360px phone', async ({ page 
   await page.setViewportSize({ width: 360, height: 780 });
   await page.goto('http://127.0.0.1:3001');
   await expect(page.getByLabel('지문 텍스트 직접 입력 또는 추출 결과 수정')).toBeVisible();
+  await expect(page.getByRole('button', { name: '로그아웃', exact: true })).toBeVisible();
   await page.getByLabel('지문 사진 찍기').setInputFiles({ name: 'classroom.jpg', mimeType: 'image/jpeg', buffer: Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 1]) });
   await expect(page.getByText(/선택: classroom.jpg/)).toBeVisible();
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
@@ -76,6 +77,7 @@ test('teacher can select text extracted from a photo and discard its temporary o
   await page.route('**/api/references?id=11111111-1111-4111-8111-111111111111', route => { deleted = true; return route.fulfill({ json: { deleted: true } }); });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('http://127.0.0.1:3001');
+  await expect(page.getByRole('button', { name: '로그아웃', exact: true })).toBeVisible();
   await page.getByLabel('지문 또는 시험 파일 선택').setInputFiles({ name: 'photo.jpg', mimeType: 'image/jpeg', buffer: Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 1]) });
   await page.getByText('자료의 보관과 AI 전송 권한이 있으며 학생 개인정보를 제거했습니다.').click();
   await page.getByRole('button', { name: '파일에서 지문 추출' }).click();

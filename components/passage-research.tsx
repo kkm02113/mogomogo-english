@@ -4,13 +4,14 @@ import Link from 'next/link';
 
 type DraftResult = { title: string; passage: string; researchSummary: string; sources: { title: string; url: string }[] };
 
-export function PassageResearch({ signedIn, ready, seedText, difficulty, types, onPassage }: {
+export function PassageResearch({ signedIn, ready, seedText, difficulty, types, getAccountEpoch, onPassage }: {
   signedIn: boolean;
   ready: boolean;
   seedText: string;
   difficulty: string;
   types: string[];
-  onPassage: (result: DraftResult) => void;
+  getAccountEpoch: () => number;
+  onPassage: (result: DraftResult, epoch: number) => void;
 }) {
   const [topic, setTopic] = useState('');
   const [busy, setBusy] = useState(false);
@@ -18,7 +19,9 @@ export function PassageResearch({ signedIn, ready, seedText, difficulty, types, 
   const [result, setResult] = useState<DraftResult | null>(null);
 
   async function draft() {
+    if (!signedIn) return;
     if (topic.trim().length < 3) { setStatus('새 지문의 주제를 3자 이상 입력해 주세요.'); return; }
+    const epoch = getAccountEpoch();
     setBusy(true); setStatus('고2 기출을 조사하고 새 지문을 쓰고 있어요…'); setResult(null);
     try {
       const response = await fetch('/api/passages/draft', {
@@ -26,13 +29,17 @@ export function PassageResearch({ signedIn, ready, seedText, difficulty, types, 
         body: JSON.stringify({ topic: topic.trim(), difficulty, types, seedText }),
       });
       const data = await response.json() as DraftResult & { error?: string };
+      if (epoch !== getAccountEpoch()) return;
       if (!response.ok) throw new Error(data.error || '새 지문을 만들지 못했습니다.');
       if (!data.passage || !Array.isArray(data.sources) || !data.sources.length) throw new Error('출처와 지문을 확인할 수 없습니다.');
       setResult(data);
-      onPassage(data);
+      onPassage(data, epoch);
       setStatus('새 지문을 입력란에 적용했습니다. 출처와 문장을 확인한 뒤 문제를 만들어 주세요.');
-    } catch (error) { setStatus((error as Error).message); }
-    finally { setBusy(false); }
+    } catch (error) {
+      if (epoch === getAccountEpoch()) setStatus((error as Error).message);
+    } finally {
+      if (epoch === getAccountEpoch()) setBusy(false);
+    }
   }
 
   return <div className="passage-research">

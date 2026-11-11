@@ -6,7 +6,13 @@ import { discardReferenceFile, uploadReferenceFile } from '@/lib/references/clie
 
 const accepted = '.pdf,.docx,.txt,.hwpx,.jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp';
 
-export function PassageUpload({ signedIn, onPassage, onClear, onOpenLibrary }: { signedIn: boolean; onPassage: (text: string, filename: string) => void; onClear: () => void; onOpenLibrary: () => void }) {
+export function PassageUpload({ signedIn, getAccountEpoch, onPassage, onClear, onOpenLibrary }: {
+  signedIn: boolean;
+  getAccountEpoch: () => number;
+  onPassage: (text: string, filename: string, epoch: number) => void;
+  onClear: () => void;
+  onOpenLibrary: () => void;
+}) {
   const [file, setFile] = useState<File | null>(null);
   const [rights, setRights] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -14,30 +20,39 @@ export function PassageUpload({ signedIn, onPassage, onClear, onOpenLibrary }: {
   const [paragraphs, setParagraphs] = useState<ReferenceParagraph[]>([]);
   const [selected, setSelected] = useState<number[]>([]);
   const [warnings, setWarnings] = useState<string[]>([]);
+  const [extractionEpoch, setExtractionEpoch] = useState<number | null>(null);
 
   async function extract() {
-    if (!file || !rights) { setStatus('자료의 보관·AI 전송 권한을 확인해 주세요.'); return; }
+    if (!signedIn || !file || !rights) { setStatus('자료의 보관·AI 전송 권한을 확인해 주세요.'); return; }
+    const epoch = getAccountEpoch();
     setBusy(true); setParagraphs([]); setSelected([]); setWarnings([]);
+    setExtractionEpoch(null);
     try {
       const result = await uploadReferenceFile(file, setStatus);
+      if (epoch !== getAccountEpoch()) return;
       setParagraphs(result.paragraphs);
       setWarnings(result.warnings);
       setSelected(result.paragraphs.length === 1 ? [0] : []);
+      setExtractionEpoch(epoch);
       try {
         await discardReferenceFile(result.id);
-        setStatus('추출했습니다. 사용할 지문 문단을 선택해 주세요.');
+        if (epoch === getAccountEpoch()) setStatus('추출했습니다. 사용할 지문 문단을 선택해 주세요.');
       } catch {
-        setStatus('추출했습니다. 임시 원본을 자동 삭제하지 못했습니다. 교사 자료함에서 삭제해 주세요.');
+        if (epoch === getAccountEpoch()) setStatus('추출했습니다. 임시 원본을 자동 삭제하지 못했습니다. 교사 자료함에서 삭제해 주세요.');
       }
-    } catch (error) { setStatus((error as Error).message); }
-    finally { setBusy(false); }
+    } catch (error) {
+      if (epoch === getAccountEpoch()) setStatus((error as Error).message);
+    } finally {
+      if (epoch === getAccountEpoch()) setBusy(false);
+    }
   }
 
   function choose() {
+    if (!signedIn || extractionEpoch === null || extractionEpoch !== getAccountEpoch()) return;
     const text = [...selected].sort((a, b) => a - b).map(index => paragraphs[index]?.text || '').join('\n\n').trim();
     if (text.length > 12000) { setStatus('선택한 지문이 12,000자를 넘습니다. 문단을 줄여 주세요.'); return; }
     if (text.split(/\s+/).filter(Boolean).length < 50) { setStatus('50단어 이상인 지문을 선택해 주세요.'); return; }
-    onPassage(text, file?.name || '업로드 자료');
+    onPassage(text, file?.name || '업로드 자료', extractionEpoch);
     setStatus('지문을 적용했습니다. 아래에서 OCR 결과를 확인하고 문제를 만드세요.');
   }
 

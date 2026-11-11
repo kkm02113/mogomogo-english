@@ -81,19 +81,20 @@ export async function extractReference(bytes: Uint8Array, format: ReferenceForma
         if (positions.map(item => item.text).join(' ').trim().length < 30) {
           const operators = await page.getOperatorList();
           const imageOperations = [pdfjs.OPS.paintImageXObject, pdfjs.OPS.paintInlineImageXObject, pdfjs.OPS.paintImageMaskXObject];
-          if (!operators.fnArray.some(operation => imageOperations.includes(operation))) continue;
-          scannedPages++;
-          if (scannedPages > 10) throw new ApiError('스캔 PDF OCR은 10쪽까지 지원합니다. 파일을 나누어 올려 주세요.');
-          const { createCanvas } = await import('@napi-rs/canvas');
-          const original = page.getViewport({ scale: 1 });
-          const scale = Math.min(1.8, Math.sqrt(2_000_000 / (original.width * original.height)));
-          const viewport = page.getViewport({ scale });
-          const canvas = createCanvas(Math.ceil(viewport.width), Math.ceil(viewport.height));
-          await page.render({ canvasContext: canvas.getContext('2d') as unknown as CanvasRenderingContext2D, viewport, canvas: canvas as unknown as HTMLCanvasElement }).promise;
-          const text = await transcribe(new Uint8Array(canvas.toBuffer('image/png')), 'image/png');
-          paragraphs.push(...paragraphsFromText(text, pageNo));
-          warnings.push(`${pageNo}쪽은 스캔 PDF OCR로 읽었습니다. 원본과 대조해 주세요.`);
-          continue;
+          if (operators.fnArray.some(operation => imageOperations.includes(operation))) {
+            scannedPages++;
+            if (scannedPages > 10) throw new ApiError('스캔 PDF OCR은 10쪽까지 지원합니다. 파일을 나누어 올려 주세요.');
+            const { createCanvas } = await import('@napi-rs/canvas');
+            const original = page.getViewport({ scale: 1 });
+            const scale = Math.min(1.8, Math.sqrt(2_000_000 / (original.width * original.height)));
+            const viewport = page.getViewport({ scale });
+            const canvas = createCanvas(Math.ceil(viewport.width), Math.ceil(viewport.height));
+            await page.render({ canvasContext: canvas.getContext('2d') as unknown as CanvasRenderingContext2D, viewport, canvas: canvas as unknown as HTMLCanvasElement }).promise;
+            const text = await transcribe(new Uint8Array(canvas.toBuffer('image/png')), 'image/png');
+            paragraphs.push(...paragraphsFromText(text, pageNo));
+            warnings.push(`${pageNo}쪽은 스캔 PDF OCR로 읽었습니다. 원본과 대조해 주세요.`);
+            continue;
+          }
         }
         const width = page.getViewport({ scale: 1 }).width;
         const left = positions.filter(item => item.x < width * .44);
