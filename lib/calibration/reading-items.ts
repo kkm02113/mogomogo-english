@@ -1,4 +1,5 @@
 import type { PdfLine, TextPdfDocument } from '../format-import/text-pdf.ts';
+import { countGlossEntries } from '../format-import/gloss.ts';
 
 const types = [
   'purpose',
@@ -51,7 +52,7 @@ const inlineNumbers = new Set([25, 29, 30, 35, 38, 39, 42, 44]);
 
 function bodyText(lines: PdfLine[]) {
   return lines
-    .filter((line) => !/^\*+\s*\S+\s*[:：]/.test(line.text) && !/[가-힣]/.test(line.text))
+    .filter((line) => !countGlossEntries(line.text) && !/[가-힣]/.test(line.text))
     .map((line) =>
       line.text
         .replace(/\([A-Ea-e]\)/g, '')
@@ -75,7 +76,7 @@ export function readReadingItems(
   let shared: { key: string; lines: PdfLine[]; first: number; last: number } | null = null;
   let collectShared = false;
   for (const page of document.pages) {
-    if (page.rotation !== 0) continue;
+    if (page.rotation !== 0 || page.hasNonHorizontalText) continue;
     const lines = page.lines
       .filter(
         (line) =>
@@ -119,6 +120,7 @@ export function readReadingItems(
     let choice: number | null = null;
     let summary = false;
     for (const line of block.lines) {
+      if (countGlossEntries(line.text)) continue;
       if (
         block.number === 40 &&
         passageLines.some((line) => /[A-Za-z]{2}/.test(line.text) && !/[가-힣]/.test(line.text)) &&
@@ -149,7 +151,10 @@ export function readReadingItems(
       passage: bodyText(source),
       choices: validChoices,
       answer: validChoices.length ? answerKey.get(block.number) : undefined,
-      glossCount: source.filter((line) => /^\*+\s*\S+\s*[:：]/.test(line.text)).length,
+      glossCount: (block.shared?.lines || block.lines).reduce(
+        (sum, line) => sum + countGlossEntries(line.text),
+        0,
+      ),
       sharedPassageKey: block.shared?.key || String(block.number),
       visualOnly: block.number === 25,
     };

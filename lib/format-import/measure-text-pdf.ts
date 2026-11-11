@@ -6,11 +6,12 @@ import {
 } from '../calibration/schema.ts';
 import { percentile, round } from '../calibration/statistics.ts';
 import { mm, mode } from './geometry.ts';
+import { countGlossEntries } from './gloss.ts';
 import { readTextPdf, type PdfLine, type TextPdfDocument } from './text-pdf.ts';
 
 const median = (values: number[]) => percentile(values, 50);
 const numberOf = (line: PdfLine) => Number(line.text.match(/^\s*(\d{1,2})\./)?.[1]) || null;
-const isGloss = (line: PdfLine) => /^\*+\s*\S+\s*[:：]/.test(line.text);
+const isGloss = (line: PdfLine) => countGlossEntries(line.text) > 0;
 const hasEnglish = (line: PdfLine) =>
   /[A-Za-z]{2}/.test(line.text) && !/[가-힣]/.test(line.text) && !isGloss(line);
 const groupHeader = (line: PdfLine) => line.text.match(/^\[\s*(\d{1,2})\s*[~～-]\s*(\d{1,2})\s*\]/);
@@ -36,6 +37,7 @@ export function measureDocumentLayout(document: TextPdfDocument): LayoutMeasurem
     unmeasured.push('FONT_METRICS_FALLBACK');
   if (!textPages.length) unmeasured.push('NO_TEXT_LAYER');
   if (pages.some((page) => page.rotation !== 0)) unmeasured.push('ROTATED_TEXT_LAYOUT');
+  if (pages.some((page) => page.hasNonHorizontalText)) unmeasured.push('TRANSFORMED_TEXT_LAYOUT');
   const margins = textPages.map((page) => ({
     left: Math.min(...page.runs.map((run) => run.x)),
     right: Math.max(0, page.width - Math.max(...page.runs.map((run) => run.x + run.width))),
@@ -49,7 +51,10 @@ export function measureDocumentLayout(document: TextPdfDocument): LayoutMeasurem
     ['marginBottomMm', 'bottom'],
   ] as const)
     values[field] = median(margins.map((m) => mm(m[key])));
-  if (!unmeasured.includes('ROTATED_TEXT_LAYOUT')) {
+  if (
+    !unmeasured.includes('ROTATED_TEXT_LAYOUT') &&
+    !unmeasured.includes('TRANSFORMED_TEXT_LAYOUT')
+  ) {
     const lines = pages.flatMap((page) =>
       page.lines
         .filter((line) => line.baseline > page.height * 0.14 && line.baseline < page.height * 0.95)

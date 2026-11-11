@@ -20,7 +20,7 @@
 | 집계·정답표 | `lib/calibration/{reading-items,answer-key,statistics,schema,build}.ts`: 원문·정답을 집계 경계에서 제거 |
 | 어휘 후보 | `data/vocab/README.md`: 공식 출처·라이선스, 사용자 승인 후 도입. 현재 목록 없음 |
 | 골든셋 형식 | `evals/golden/README.md`: 필드·교사 판정·권리·24개 중 hold-out 8개. 실제 문항 없음 |
-| 검사 | `tests/difficulty-metrics.test.ts`, `tests/reference-measurement.test.ts`, `tests/calibration-build.test.ts`, `tests/reference-baseline-cli.test.ts` |
+| 검사 | `tests/difficulty-metrics.test.ts`, `tests/reference-measurement.test.ts`, `tests/calibration-build.test.ts`, `tests/reference-baseline-cli.test.ts`, `tests/reference-review.test.ts` |
 
 ## 입력과 실행법
 
@@ -49,12 +49,16 @@ npm run calibrate:reading -- --input-dir /Users/kkangmay/Project/mogomogo/web/pr
 | --- | --- |
 | `npm run lint` | 통과 |
 | `npx tsc --noEmit` | 통과 |
-| `npm test` | 97개 중 95개 통과, 기존 실제 계정 검사 2개 건너뜀. 새 합성 검사 29개 통과 |
+| `npm test` | 100개 중 98개 통과, 기존 실제 계정 검사 2개 건너뜀. 새 합성 검사 32개 통과 |
 | `npm run build` | 통과 |
 | `npm run format:check` | 통과 |
 | `npm run test:e2e` | Chromium 19개 통과 |
 
 로컬 Node는 v25.9.0이다. Ubuntu/Node 22 CI, 독립 리뷰 결과와 PR 링크는 PR을 만든 뒤 확정 기록한다.
+
+독립 리뷰의 중요 지적 2건을 합성 검사에서 수정 전 실패·수정 후 통과로 검증했다. 각주는 다중·다단어 항목을 각각 세고 선택지에서 제거한다. 글자 자체의 회전은 네 모서리 변환으로 경계를 계산하고 수평 역할 측정은 미측정 처리한다. 수평 이탤릭 기울기는 지원한다. 두 산출물은 수정 후 재생성했다.
+
+검토 중 판단: 전체 시각 일치와 모든 지문의 의미 단위 추출 정확성은 W1에서 확정하지 않았다. 수치 기준으로만 사용하고 W3에서 사람이 비교한다. 이를 생략하면 자동 추출 오차가 조판 기준에 반영될 수 있다. 어휘 도입은 사용자 승인 전 null로 유지하며, 승인 전에는 해당 난이도 비교를 할 수 없다.
 
 ## 배포·보안 제약
 

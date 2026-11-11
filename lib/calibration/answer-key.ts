@@ -5,7 +5,7 @@ export function parseAnswerKey(document: TextPdfDocument): Map<number, number> {
   const result = new Map<number, number>();
   const conflicts = new Set<number>();
   const page = document.pages[0];
-  if (!page || page.rotation !== 0) return result;
+  if (!page || page.rotation !== 0 || page.hasNonHorizontalText) return result;
   const stem = page.lines.filter((line) => /^\s*1\.(?:\s|$)/.test(line.text));
   const end = Math.min(page.height * 0.6, ...stem.map((line) => line.y));
   const add = (number: number, answer: number) => {

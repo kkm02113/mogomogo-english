@@ -26,6 +26,7 @@ export type TextPdfPage = {
   width: number;
   height: number;
   rotation: number;
+  hasNonHorizontalText?: boolean;
   runs: TextRun[];
   lines: PdfLine[];
   segments: Segment[];
@@ -98,6 +99,7 @@ export async function readTextPdf(bytes: Uint8Array): Promise<TextPdfDocument> {
       const content = await page.getTextContent();
       const operators = await page.getOperatorList();
       const runs: TextRun[] = [];
+      let hasNonHorizontalText = false;
       for (const item of content.items) {
         if (!('str' in item) || !item.str.trim()) continue;
         const style = content.styles[item.fontName];
@@ -109,30 +111,32 @@ export async function readTextPdf(bytes: Uint8Array): Promise<TextPdfDocument> {
             })
           : null;
         const familyCode = fontFamilyCode(font?.name || '');
-        const size = Math.hypot(item.transform[2], item.transform[3]) * page.userUnit;
-        const origin = point(viewport.transform, item.transform[4], item.transform[5]);
+        const [a, b, c, d, e, f] = item.transform;
+        const size = (Math.abs(b) < 0.001 ? Math.abs(d) : Math.hypot(c, d)) * page.userUnit;
+        const advanceScale = Math.hypot(a, b);
+        // Horizontal italic shear changes glyph bounds, but retains readable line flow.
+        if (Math.abs(b) > 0.001 || a <= 0 || d <= 0 || item.dir === 'ttb')
+          hasNonHorizontalText = true;
+        const origin = point(viewport.transform, e, f);
         const { ascent, descent, fallback } = fontExtents(style?.ascent, style?.descent);
-        const corners = [
-          point(
-            viewport.transform,
-            item.transform[4],
-            item.transform[5] + (ascent * size) / page.userUnit,
+        const corners = [0, item.width].flatMap((advance) =>
+          [ascent, descent].map((height) =>
+            point(
+              viewport.transform,
+              e + (advance * a) / (advanceScale || 1) + c * height,
+              f + (advance * b) / (advanceScale || 1) + d * height,
+            ),
           ),
-          point(
-            viewport.transform,
-            item.transform[4] + item.width,
-            item.transform[5] + (descent * size) / page.userUnit,
-          ),
-        ];
-        const x = Math.min(corners[0][0], corners[1][0]);
-        const y = Math.min(corners[0][1], corners[1][1]);
+        );
+        const x = Math.min(...corners.map((corner) => corner[0]));
+        const y = Math.min(...corners.map((corner) => corner[1]));
         runs.push({
           text: item.str,
           x,
           y,
           baseline: origin[1],
-          width: Math.abs(corners[1][0] - corners[0][0]),
-          height: Math.abs(corners[1][1] - corners[0][1]),
+          width: Math.max(...corners.map((corner) => corner[0])) - x,
+          height: Math.max(...corners.map((corner) => corner[1])) - y,
           size,
           familyCode,
           boldCode: typeof font?.bold === 'boolean' ? Number(font.bold) : null,
@@ -144,6 +148,7 @@ export async function readTextPdf(bytes: Uint8Array): Promise<TextPdfDocument> {
         width: viewport.width,
         height: viewport.height,
         rotation: page.rotate,
+        hasNonHorizontalText,
         runs,
         lines: groupTextRuns(runs, viewport.width),
         ...readVectors(operators, pdfjs.OPS, viewport.transform),

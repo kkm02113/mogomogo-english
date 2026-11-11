@@ -81,6 +81,7 @@ export const layoutMeasurementSchema = z
         'FONT_FAMILY_UNKNOWN',
         'NO_TEXT_LAYER',
         'ROTATED_TEXT_LAYOUT',
+        'TRANSFORMED_TEXT_LAYOUT',
         'POINTS_POSITION_REVIEW',
         'BOX_ROLE_REVIEW',
         'FONT_METRICS_FALLBACK',
