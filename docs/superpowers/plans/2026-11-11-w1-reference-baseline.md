@@ -59,7 +59,7 @@ Interfaces: 두 CLI는 --input-dir와 --output을 받는다. 기본 입력은 pr
 
 Files: data/vocab/README.md, evals/golden/README.md, docs/handoffs/2026-11-11-w1-reference-baseline.md, package.json(명령만).
 
-- [ ] 어휘 후보 2개 이상과 공식 출처·라이선스·채택 전 조건을 기록한다. 목록 파일은 추가하지 않는다.
-- [ ] 골든셋 필드·교사 판정 4종·24개/hold-out 8개·이용 권한 조건만 문서화한다.
-- [ ] lint·tsc·unit·build·format·기존 E2E, 독립 리뷰, GitHub CI를 확인한다.
-- [ ] PR에 수용 기준·실측/미측정·검증·열린 질문을 적고, 핸드오프에 실행법·수정 파일·제약·다음 W2 지시를 남긴다.
+- [x] 어휘 후보 2개 이상과 공식 출처·라이선스·채택 전 조건을 기록한다. 목록 파일은 추가하지 않는다.
+- [x] 골든셋 필드·교사 판정 4종·24개/hold-out 8개·이용 권한 조건만 문서화한다.
+- [x] lint·tsc·unit·build·format·기존 E2E, 독립 리뷰, GitHub CI를 확인한다. 첫 원격 실행은 코드 검사 통과 후 Ubuntu 패키지 서버 DNS 오류로 브라우저 설치에 실패했으며, 기록과 최종 재실행 상태는 핸드오프·PR에 남긴다.
+- [x] PR에 수용 기준·실측/미측정·검증·열린 질문을 적고, 핸드오프에 실행법·수정 파일·제약·다음 W2 지시를 남긴다.
