@@ -5,22 +5,30 @@ import { createSampleExam } from '../lib/sample.ts';
 
 test('saved exams are returned from the caller-scoped query', async () => {
   const exam = createSampleExam();
-  const client = { from: (name: string) => {
-    assert.equal(name, 'exams');
-    return { select: () => ({ order: () => ({ limit: async () => ({ data: [{ data: exam }], error: null }) }) }) };
-  } };
+  const client = {
+    from: (name: string) => {
+      assert.equal(name, 'exams');
+      return {
+        select: () => ({
+          order: () => ({ limit: async () => ({ data: [{ data: exam }], error: null }) }),
+        }),
+      };
+    },
+  };
   assert.deepEqual(await listExams(client as never), [exam]);
 });
 
 test('saving delegates quota and ownership enforcement to one atomic database function', async () => {
   const exam = createSampleExam();
   let called = false;
-  const client = { rpc: async (name: string, args: unknown) => {
-    assert.equal(name, 'save_exam');
-    assert.deepEqual(args, { p_id: exam.id, p_data: exam });
-    called = true;
-    return { data: true, error: null };
-  } };
+  const client = {
+    rpc: async (name: string, args: unknown) => {
+      assert.equal(name, 'save_exam');
+      assert.deepEqual(args, { p_id: exam.id, p_data: exam });
+      called = true;
+      return { data: true, error: null };
+    },
+  };
   await saveExam(client as never, exam);
   assert.equal(called, true);
 });
@@ -34,7 +42,11 @@ test('quota and cross-account ID collision fail without overwrite', async () => 
 });
 
 test('deletion reports a row only when the caller can delete it', async () => {
-  const makeClient = (rows: unknown[]) => ({ from: () => ({ delete: () => ({ eq: () => ({ select: async () => ({ data: rows, error: null }) }) }) }) });
+  const makeClient = (rows: unknown[]) => ({
+    from: () => ({
+      delete: () => ({ eq: () => ({ select: async () => ({ data: rows, error: null }) }) }),
+    }),
+  });
   assert.equal(await deleteExam(makeClient([{ id: 'a' }]) as never, 'a'), true);
   assert.equal(await deleteExam(makeClient([]) as never, 'a'), false);
 });

@@ -11,8 +11,11 @@ export async function getServerSupabase() {
     cookies: {
       getAll: () => jar.getAll(),
       setAll: (items) => {
-        try { items.forEach(({ name, value, options }) => jar.set(name, value, options)); }
-        catch { /* Server components cannot write cookies; route handlers can. */ }
+        try {
+          items.forEach(({ name, value, options }) => jar.set(name, value, options));
+        } catch {
+          /* Server components cannot write cookies; route handlers can. */
+        }
       },
     },
   });

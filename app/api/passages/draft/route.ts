@@ -1,7 +1,11 @@
 import { requireUser } from '@/lib/auth';
 import { getPassageDraftContext } from '@/lib/generation/context';
 import { createPassageDraftHandler } from '@/lib/generation/passage-draft';
-import { generateQuestions, researchHigh2ExamStyle, reserveGenerationAttempt } from '@/lib/generation/provider';
+import {
+  generateQuestions,
+  researchHigh2ExamStyle,
+  reserveGenerationAttempt,
+} from '@/lib/generation/provider';
 
 export const maxDuration = 180;
 
