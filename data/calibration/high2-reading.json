@@ -42,11 +42,7 @@
       "metrics": {
         "wordCount": { "count": 3, "p10": 100.2, "p90": 115.4 },
         "sentenceCount": { "count": 3, "p10": 7.2, "p90": 8.8 },
-        "meanSentenceLength": {
-          "count": 3,
-          "p10": 12.644444,
-          "p90": 14.187301
-        },
+        "meanSentenceLength": { "count": 3, "p10": 12.644444, "p90": 14.187301 },
         "outsideBasicVocabularyRatio": { "count": 0, "p10": null, "p90": null },
         "glossCount": { "count": 3, "p10": 0, "p90": 0 },
         "clauseMarkerCount": { "count": 3, "p10": 5.6, "p90": 9.6 },
@@ -100,11 +96,7 @@
       "metrics": {
         "wordCount": { "count": 3, "p10": 159.6, "p90": 177.2 },
         "sentenceCount": { "count": 3, "p10": 7.2, "p90": 8.8 },
-        "meanSentenceLength": {
-          "count": 3,
-          "p10": 20.138889,
-          "p90": 22.221429
-        },
+        "meanSentenceLength": { "count": 3, "p10": 20.138889, "p90": 22.221429 },
         "outsideBasicVocabularyRatio": { "count": 0, "p10": null, "p90": null },
         "glossCount": { "count": 3, "p10": 0, "p90": 0.8 },
         "clauseMarkerCount": { "count": 3, "p10": 11.4, "p90": 19.4 },
@@ -122,11 +114,7 @@
       "metrics": {
         "wordCount": { "count": 3, "p10": 131, "p90": 140.6 },
         "sentenceCount": { "count": 3, "p10": 6.6, "p90": 10.6 },
-        "meanSentenceLength": {
-          "count": 3,
-          "p10": 12.610101,
-          "p90": 21.155556
-        },
+        "meanSentenceLength": { "count": 3, "p10": 12.610101, "p90": 21.155556 },
         "outsideBasicVocabularyRatio": { "count": 0, "p10": null, "p90": null },
         "glossCount": { "count": 3, "p10": 0, "p90": 0.8 },
         "clauseMarkerCount": { "count": 3, "p10": 8.2, "p90": 15.4 },
@@ -216,11 +204,7 @@
       "metrics": {
         "wordCount": { "count": 3, "p10": 94.2, "p90": 115 },
         "sentenceCount": { "count": 3, "p10": 6.2, "p90": 7.8 },
-        "meanSentenceLength": {
-          "count": 3,
-          "p10": 13.464286,
-          "p90": 16.683334
-        },
+        "meanSentenceLength": { "count": 3, "p10": 13.464286, "p90": 16.683334 },
         "outsideBasicVocabularyRatio": { "count": 0, "p10": null, "p90": null },
         "glossCount": { "count": 3, "p10": 0, "p90": 0 },
         "clauseMarkerCount": { "count": 3, "p10": 1.4, "p90": 7.8 },
@@ -256,11 +240,7 @@
       "metrics": {
         "wordCount": { "count": 3, "p10": 146.4, "p90": 171.2 },
         "sentenceCount": { "count": 3, "p10": 7, "p90": 7.8 },
-        "meanSentenceLength": {
-          "count": 3,
-          "p10": 20.085714,
-          "p90": 23.971429
-        },
+        "meanSentenceLength": { "count": 3, "p10": 20.085714, "p90": 23.971429 },
         "outsideBasicVocabularyRatio": { "count": 0, "p10": null, "p90": null },
         "glossCount": { "count": 3, "p10": 0, "p90": 1.6 },
         "clauseMarkerCount": { "count": 3, "p10": 11.6, "p90": 17.2 },
@@ -296,11 +276,7 @@
       "metrics": {
         "wordCount": { "count": 3, "p10": 118.6, "p90": 155.4 },
         "sentenceCount": { "count": 3, "p10": 5.4, "p90": 7 },
-        "meanSentenceLength": {
-          "count": 3,
-          "p10": 20.634286,
-          "p90": 22.691429
-        },
+        "meanSentenceLength": { "count": 3, "p10": 20.634286, "p90": 22.691429 },
         "outsideBasicVocabularyRatio": { "count": 0, "p10": null, "p90": null },
         "glossCount": { "count": 3, "p10": 1, "p90": 1 },
         "clauseMarkerCount": { "count": 3, "p10": 9.8, "p90": 13 },
@@ -318,11 +294,7 @@
       "metrics": {
         "wordCount": { "count": 3, "p10": 117, "p90": 145.8 },
         "sentenceCount": { "count": 3, "p10": 5.2, "p90": 8.4 },
-        "meanSentenceLength": {
-          "count": 3,
-          "p10": 17.377778,
-          "p90": 23.226667
-        },
+        "meanSentenceLength": { "count": 3, "p10": 17.377778, "p90": 23.226667 },
         "outsideBasicVocabularyRatio": { "count": 0, "p10": null, "p90": null },
         "glossCount": { "count": 3, "p10": 0.2, "p90": 1 },
         "clauseMarkerCount": { "count": 3, "p10": 8.8, "p90": 12 },
@@ -358,11 +330,7 @@
       "metrics": {
         "wordCount": { "count": 3, "p10": 139.2, "p90": 163.2 },
         "sentenceCount": { "count": 3, "p10": 9, "p90": 9.8 },
-        "meanSentenceLength": {
-          "count": 3,
-          "p10": 15.466666,
-          "p90": 16.648889
-        },
+        "meanSentenceLength": { "count": 3, "p10": 15.466666, "p90": 16.648889 },
         "outsideBasicVocabularyRatio": { "count": 0, "p10": null, "p90": null },
         "glossCount": { "count": 3, "p10": 0.2, "p90": 1 },
         "clauseMarkerCount": { "count": 3, "p10": 10, "p90": 10.8 },
@@ -416,11 +384,7 @@
       "metrics": {
         "wordCount": { "count": 3, "p10": 168.8, "p90": 175.2 },
         "sentenceCount": { "count": 3, "p10": 9.2, "p90": 11.6 },
-        "meanSentenceLength": {
-          "count": 3,
-          "p10": 14.826666,
-          "p90": 19.004445
-        },
+        "meanSentenceLength": { "count": 3, "p10": 14.826666, "p90": 19.004445 },
         "outsideBasicVocabularyRatio": { "count": 0, "p10": null, "p90": null },
         "glossCount": { "count": 3, "p10": 0, "p90": 0.8 },
         "clauseMarkerCount": { "count": 3, "p10": 15.4, "p90": 19.4 },
@@ -438,11 +402,7 @@
       "metrics": {
         "wordCount": { "count": 3, "p10": 149.4, "p90": 168.6 },
         "sentenceCount": { "count": 3, "p10": 7, "p90": 7 },
-        "meanSentenceLength": {
-          "count": 3,
-          "p10": 21.342857,
-          "p90": 24.085715
-        },
+        "meanSentenceLength": { "count": 3, "p10": 21.342857, "p90": 24.085715 },
         "outsideBasicVocabularyRatio": { "count": 0, "p10": null, "p90": null },
         "glossCount": { "count": 3, "p10": 0.2, "p90": 1 },
         "clauseMarkerCount": { "count": 3, "p10": 13.2, "p90": 15.6 },
@@ -460,11 +420,7 @@
       "metrics": {
         "wordCount": { "count": 3, "p10": 134, "p90": 147.6 },
         "sentenceCount": { "count": 3, "p10": 7.2, "p90": 8.8 },
-        "meanSentenceLength": {
-          "count": 3,
-          "p10": 15.572222,
-          "p90": 19.521429
-        },
+        "meanSentenceLength": { "count": 3, "p10": 15.572222, "p90": 19.521429 },
         "outsideBasicVocabularyRatio": { "count": 0, "p10": null, "p90": null },
         "glossCount": { "count": 3, "p10": 0, "p90": 0.8 },
         "clauseMarkerCount": { "count": 3, "p10": 9.6, "p90": 12 },
@@ -482,11 +438,7 @@
       "metrics": {
         "wordCount": { "count": 3, "p10": 156, "p90": 172 },
         "sentenceCount": { "count": 3, "p10": 6.2, "p90": 9.4 },
-        "meanSentenceLength": {
-          "count": 3,
-          "p10": 18.102857,
-          "p90": 27.276191
-        },
+        "meanSentenceLength": { "count": 3, "p10": 18.102857, "p90": 27.276191 },
         "outsideBasicVocabularyRatio": { "count": 0, "p10": null, "p90": null },
         "glossCount": { "count": 3, "p10": 0.2, "p90": 1.8 },
         "clauseMarkerCount": { "count": 3, "p10": 6.8, "p90": 16.4 },
@@ -504,11 +456,7 @@
       "metrics": {
         "wordCount": { "count": 3, "p10": 201.2, "p90": 214.8 },
         "sentenceCount": { "count": 3, "p10": 8.6, "p90": 13.4 },
-        "meanSentenceLength": {
-          "count": 3,
-          "p10": 16.161039,
-          "p90": 23.718182
-        },
+        "meanSentenceLength": { "count": 3, "p10": 16.161039, "p90": 23.718182 },
         "outsideBasicVocabularyRatio": { "count": 0, "p10": null, "p90": null },
         "glossCount": { "count": 3, "p10": 1, "p90": 1 },
         "clauseMarkerCount": { "count": 3, "p10": 18.2, "p90": 25.4 },
@@ -526,11 +474,7 @@
       "metrics": {
         "wordCount": { "count": 3, "p10": 201.2, "p90": 214.8 },
         "sentenceCount": { "count": 3, "p10": 8.6, "p90": 13.4 },
-        "meanSentenceLength": {
-          "count": 3,
-          "p10": 16.161039,
-          "p90": 23.718182
-        },
+        "meanSentenceLength": { "count": 3, "p10": 16.161039, "p90": 23.718182 },
         "outsideBasicVocabularyRatio": { "count": 0, "p10": null, "p90": null },
         "glossCount": { "count": 3, "p10": 1, "p90": 1 },
         "clauseMarkerCount": { "count": 3, "p10": 18.2, "p90": 25.4 },
@@ -548,11 +492,7 @@
       "metrics": {
         "wordCount": { "count": 3, "p10": 284.2, "p90": 356.2 },
         "sentenceCount": { "count": 3, "p10": 25.4, "p90": 28.6 },
-        "meanSentenceLength": {
-          "count": 3,
-          "p10": 10.357854,
-          "p90": 13.884966
-        },
+        "meanSentenceLength": { "count": 3, "p10": 10.357854, "p90": 13.884966 },
         "outsideBasicVocabularyRatio": { "count": 0, "p10": null, "p90": null },
         "glossCount": { "count": 3, "p10": 0, "p90": 0 },
         "clauseMarkerCount": { "count": 3, "p10": 20.4, "p90": 22.8 },
@@ -570,11 +510,7 @@
       "metrics": {
         "wordCount": { "count": 3, "p10": 284.2, "p90": 356.2 },
         "sentenceCount": { "count": 3, "p10": 25.4, "p90": 28.6 },
-        "meanSentenceLength": {
-          "count": 3,
-          "p10": 10.357854,
-          "p90": 13.884966
-        },
+        "meanSentenceLength": { "count": 3, "p10": 10.357854, "p90": 13.884966 },
         "outsideBasicVocabularyRatio": { "count": 0, "p10": null, "p90": null },
         "glossCount": { "count": 3, "p10": 0, "p90": 0 },
         "clauseMarkerCount": { "count": 3, "p10": 20.4, "p90": 22.8 },
@@ -592,11 +528,7 @@
       "metrics": {
         "wordCount": { "count": 3, "p10": 284.2, "p90": 356.2 },
         "sentenceCount": { "count": 3, "p10": 25.4, "p90": 28.6 },
-        "meanSentenceLength": {
-          "count": 3,
-          "p10": 10.357854,
-          "p90": 13.884966
-        },
+        "meanSentenceLength": { "count": 3, "p10": 10.357854, "p90": 13.884966 },
         "outsideBasicVocabularyRatio": { "count": 0, "p10": null, "p90": null },
         "glossCount": { "count": 3, "p10": 0, "p90": 0 },
         "clauseMarkerCount": { "count": 3, "p10": 20.4, "p90": 22.8 },
@@ -683,11 +615,7 @@
       "metrics": {
         "wordCount": { "count": 3, "p10": 131, "p90": 140.6 },
         "sentenceCount": { "count": 3, "p10": 6.6, "p90": 10.6 },
-        "meanSentenceLength": {
-          "count": 3,
-          "p10": 12.610101,
-          "p90": 21.155556
-        },
+        "meanSentenceLength": { "count": 3, "p10": 12.610101, "p90": 21.155556 },
         "outsideBasicVocabularyRatio": { "count": 0, "p10": null, "p90": null },
         "glossCount": { "count": 3, "p10": 0, "p90": 0.8 },
         "clauseMarkerCount": { "count": 3, "p10": 8.2, "p90": 15.4 },
@@ -704,11 +632,7 @@
       "metrics": {
         "wordCount": { "count": 3, "p10": 146.4, "p90": 171.2 },
         "sentenceCount": { "count": 3, "p10": 7, "p90": 7.8 },
-        "meanSentenceLength": {
-          "count": 3,
-          "p10": 20.085714,
-          "p90": 23.971429
-        },
+        "meanSentenceLength": { "count": 3, "p10": 20.085714, "p90": 23.971429 },
         "outsideBasicVocabularyRatio": { "count": 0, "p10": null, "p90": null },
         "glossCount": { "count": 3, "p10": 0, "p90": 1.6 },
         "clauseMarkerCount": { "count": 3, "p10": 11.6, "p90": 17.2 },
@@ -725,11 +649,7 @@
       "metrics": {
         "wordCount": { "count": 3, "p10": 159.6, "p90": 177.2 },
         "sentenceCount": { "count": 3, "p10": 7.2, "p90": 8.8 },
-        "meanSentenceLength": {
-          "count": 3,
-          "p10": 20.138889,
-          "p90": 22.221429
-        },
+        "meanSentenceLength": { "count": 3, "p10": 20.138889, "p90": 22.221429 },
         "outsideBasicVocabularyRatio": { "count": 0, "p10": null, "p90": null },
         "glossCount": { "count": 3, "p10": 0, "p90": 0.8 },
         "clauseMarkerCount": { "count": 3, "p10": 11.4, "p90": 19.4 },
@@ -746,11 +666,7 @@
       "metrics": {
         "wordCount": { "count": 6, "p10": 135.5, "p90": 163.5 },
         "sentenceCount": { "count": 6, "p10": 7, "p90": 8.5 },
-        "meanSentenceLength": {
-          "count": 6,
-          "p10": 16.763889,
-          "p90": 23.357143
-        },
+        "meanSentenceLength": { "count": 6, "p10": 16.763889, "p90": 23.357143 },
         "outsideBasicVocabularyRatio": { "count": 0, "p10": null, "p90": null },
         "glossCount": { "count": 6, "p10": 0, "p90": 1 },
         "clauseMarkerCount": { "count": 6, "p10": 10.5, "p90": 15 },
@@ -784,11 +700,7 @@
       "metrics": {
         "wordCount": { "count": 3, "p10": 284.2, "p90": 356.2 },
         "sentenceCount": { "count": 3, "p10": 25.4, "p90": 28.6 },
-        "meanSentenceLength": {
-          "count": 3,
-          "p10": 10.357854,
-          "p90": 13.884966
-        },
+        "meanSentenceLength": { "count": 3, "p10": 10.357854, "p90": 13.884966 },
         "outsideBasicVocabularyRatio": { "count": 0, "p10": null, "p90": null },
         "glossCount": { "count": 3, "p10": 0, "p90": 0 },
         "clauseMarkerCount": { "count": 3, "p10": 20.4, "p90": 22.8 },
@@ -805,11 +717,7 @@
       "metrics": {
         "wordCount": { "count": 3, "p10": 284.2, "p90": 356.2 },
         "sentenceCount": { "count": 3, "p10": 25.4, "p90": 28.6 },
-        "meanSentenceLength": {
-          "count": 3,
-          "p10": 10.357854,
-          "p90": 13.884966
-        },
+        "meanSentenceLength": { "count": 3, "p10": 10.357854, "p90": 13.884966 },
         "outsideBasicVocabularyRatio": { "count": 0, "p10": null, "p90": null },
         "glossCount": { "count": 3, "p10": 0, "p90": 0 },
         "clauseMarkerCount": { "count": 3, "p10": 20.4, "p90": 22.8 },
@@ -826,11 +734,7 @@
       "metrics": {
         "wordCount": { "count": 3, "p10": 201.2, "p90": 214.8 },
         "sentenceCount": { "count": 3, "p10": 8.6, "p90": 13.4 },
-        "meanSentenceLength": {
-          "count": 3,
-          "p10": 16.161039,
-          "p90": 23.718182
-        },
+        "meanSentenceLength": { "count": 3, "p10": 16.161039, "p90": 23.718182 },
         "outsideBasicVocabularyRatio": { "count": 0, "p10": null, "p90": null },
         "glossCount": { "count": 3, "p10": 1, "p90": 1 },
         "clauseMarkerCount": { "count": 3, "p10": 18.2, "p90": 25.4 },
@@ -847,11 +751,7 @@
       "metrics": {
         "wordCount": { "count": 3, "p10": 201.2, "p90": 214.8 },
         "sentenceCount": { "count": 3, "p10": 8.6, "p90": 13.4 },
-        "meanSentenceLength": {
-          "count": 3,
-          "p10": 16.161039,
-          "p90": 23.718182
-        },
+        "meanSentenceLength": { "count": 3, "p10": 16.161039, "p90": 23.718182 },
         "outsideBasicVocabularyRatio": { "count": 0, "p10": null, "p90": null },
         "glossCount": { "count": 3, "p10": 1, "p90": 1 },
         "clauseMarkerCount": { "count": 3, "p10": 18.2, "p90": 25.4 },
@@ -902,11 +802,7 @@
       "metrics": {
         "wordCount": { "count": 3, "p10": 94.2, "p90": 115 },
         "sentenceCount": { "count": 3, "p10": 6.2, "p90": 7.8 },
-        "meanSentenceLength": {
-          "count": 3,
-          "p10": 13.464286,
-          "p90": 16.683334
-        },
+        "meanSentenceLength": { "count": 3, "p10": 13.464286, "p90": 16.683334 },
         "outsideBasicVocabularyRatio": { "count": 0, "p10": null, "p90": null },
         "glossCount": { "count": 3, "p10": 0, "p90": 0 },
         "clauseMarkerCount": { "count": 3, "p10": 1.4, "p90": 7.8 },
@@ -940,11 +836,7 @@
       "metrics": {
         "wordCount": { "count": 3, "p10": 100.2, "p90": 115.4 },
         "sentenceCount": { "count": 3, "p10": 7.2, "p90": 8.8 },
-        "meanSentenceLength": {
-          "count": 3,
-          "p10": 12.644444,
-          "p90": 14.187301
-        },
+        "meanSentenceLength": { "count": 3, "p10": 12.644444, "p90": 14.187301 },
         "outsideBasicVocabularyRatio": { "count": 0, "p10": null, "p90": null },
         "glossCount": { "count": 3, "p10": 0, "p90": 0 },
         "clauseMarkerCount": { "count": 3, "p10": 5.6, "p90": 9.6 },
@@ -961,11 +853,7 @@
       "metrics": {
         "wordCount": { "count": 3, "p10": 284.2, "p90": 356.2 },
         "sentenceCount": { "count": 3, "p10": 25.4, "p90": 28.6 },
-        "meanSentenceLength": {
-          "count": 3,
-          "p10": 10.357854,
-          "p90": 13.884966
-        },
+        "meanSentenceLength": { "count": 3, "p10": 10.357854, "p90": 13.884966 },
         "outsideBasicVocabularyRatio": { "count": 0, "p10": null, "p90": null },
         "glossCount": { "count": 3, "p10": 0, "p90": 0 },
         "clauseMarkerCount": { "count": 3, "p10": 20.4, "p90": 22.8 },
@@ -982,11 +870,7 @@
       "metrics": {
         "wordCount": { "count": 3, "p10": 156, "p90": 172 },
         "sentenceCount": { "count": 3, "p10": 6.2, "p90": 9.4 },
-        "meanSentenceLength": {
-          "count": 3,
-          "p10": 18.102857,
-          "p90": 27.276191
-        },
+        "meanSentenceLength": { "count": 3, "p10": 18.102857, "p90": 27.276191 },
         "outsideBasicVocabularyRatio": { "count": 0, "p10": null, "p90": null },
         "glossCount": { "count": 3, "p10": 0.2, "p90": 1.8 },
         "clauseMarkerCount": { "count": 3, "p10": 6.8, "p90": 16.4 },
@@ -1049,9 +933,5 @@
       }
     }
   ],
-  "unmeasuredCodes": [
-    "VOCABULARY_NOT_APPROVED",
-    "VISUAL_ITEM",
-    "INLINE_CHOICES"
-  ]
+  "unmeasuredCodes": ["VOCABULARY_NOT_APPROVED", "VISUAL_ITEM", "INLINE_CHOICES"]
 }

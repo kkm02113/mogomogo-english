@@ -7,7 +7,7 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { createHash } from 'node:crypto';
 import { PDFDocument, StandardFonts } from 'pdf-lib';
-import { format } from 'prettier';
+import { format, resolveConfig } from 'prettier';
 import { calibrationSchema } from '../lib/calibration/build.ts';
 
 const exec = promisify(execFile);
@@ -69,7 +69,13 @@ test('both offline CLIs are deterministic, preserve inputs and cannot serialize 
       assert.equal(outputs[0].includes('SYNTHETIC_PRIVATE_SENTINEL'), false);
       if (extension === 'json') {
         assert.equal(calibrationSchema.safeParse(JSON.parse(outputs[0])).success, true);
-        assert.equal(outputs[0], await format(outputs[0], { parser: 'json' }));
+        assert.ok(
+          outputs[0] ===
+            (await format(outputs[0], {
+              ...(await resolveConfig(resolve('data/calibration/high2-reading.json'))),
+              parser: 'json',
+            })),
+        );
       }
     }
     await assert.rejects(

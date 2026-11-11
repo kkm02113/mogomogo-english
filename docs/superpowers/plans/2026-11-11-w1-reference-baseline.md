@@ -1,6 +1,6 @@
 # W1 기준 측정·평가 기반 실행 계획
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** 비공개 기준 PDF 3회분에서 재실행 가능한 양식·난이도 수치만 산출하고 검증된 PR과 핸드오프를 남긴다.
 
@@ -31,29 +31,29 @@
 Files: lib/difficulty/metrics.ts, lib/calibration/{schema,statistics}.ts, tests/difficulty-metrics.test.ts.
 Interfaces: measureDifficulty({passage, choices, answer?, glossCount?, basicVocabulary?})는 수치·경고 코드만 반환한다. percentile(values, p)는 선형 보간한다.
 
-- [ ] 합성 문장의 단어·문장·접속 표지, 미승인 어휘, 선택지 이상치·동률·잘못된 정답, 빈 입력과 백분위의 실패 테스트를 먼저 실행한다.
-- [ ] 순수 함수와 엄격한 출력 계약을 구현하고 단위 검사를 통과한다.
-- [ ] 단위·타입·포맷 검사 후 별도 커밋한다.
+- [x] 합성 문장의 단어·문장·접속 표지, 미승인 어휘, 선택지 이상치·동률·잘못된 정답, 빈 입력과 백분위의 실패 테스트를 먼저 실행한다.
+- [x] 순수 함수와 엄격한 출력 계약을 구현하고 단위 검사를 통과한다.
+- [x] 단위·타입·포맷 검사 후 별도 커밋한다.
 
 ## Task 2: PDF 양식·문항 측정
 
 Files: lib/format-import/{text-pdf,geometry,measure-text-pdf}.ts, lib/calibration/{reading-items,answer-key}.ts, tests/reference-measurement.test.ts.
 Interfaces: readTextPdf(bytes)는 원문을 메모리에서만 사용한다. measureTextPdf(bytes)는 저장 가능한 수치·고정 코드만 반환한다. readReadingItems/parseAnswerKey는 CLI의 메모리 경계 안에서만 사용한다.
 
-- [ ] 직접 만든 PDF로 용지·여백·2단·구분선·상자·글자 크기·회전·빈 PDF 검사를 먼저 실패시킨다.
-- [ ] 문항·선택지 경계, 공유 지문, 각주, 정답 표를 합성 자료로 검증한다.
-- [ ] 측정 불가 항목과 사유를 명시하고 원본 바이트 불변·출력 비유출을 검사한다.
-- [ ] 관련 단위와 전체 단위 검사 후 별도 커밋한다.
+- [x] 직접 만든 PDF로 용지·여백·2단·구분선·상자·글자 크기·회전·빈 PDF 검사를 먼저 실패시킨다.
+- [x] 문항·선택지 경계, 공유 지문, 각주, 정답 표를 합성 자료로 검증한다.
+- [x] 측정 불가 항목과 사유를 명시하고 원본 바이트 불변·출력 비유출을 검사한다.
+- [x] 관련 단위와 전체 단위 검사 후 별도 커밋한다.
 
 ## Task 3: 결정적 CLI·실측 산출물
 
 Files: scripts/{reference-baseline,measure-reference-layout,build-calibration}.mjs, lib/calibration/build.ts, docs/specs/mock-layout-measured.md, data/calibration/high2-reading.json, tests/reference-baseline-cli.test.ts.
 Interfaces: 두 CLI는 --input-dir와 --output을 받는다. 기본 입력은 private/reference-exams이며 문제지와 정답을 쌍으로 읽는다. 출력은 엄격한 스키마를 통과한 수치·코드와 고정 설명뿐이다.
 
-- [ ] 3회 합성 입력으로 CLI 재실행 동일성, 원문·오류 비유출, 입력 파일 불변 검사를 먼저 실패시킨다.
-- [ ] CLI와 번호·유형별 p10~p90 집계를 구현한다. 공유 지문은 번호별에 공유하고 유형별에서는 중복 표본을 세지 않는다.
-- [ ] 실제 문제지·정답 3쌍을 읽어 양식 보고서와 보정 JSON을 만들고 두 번 실행해 바이트 동일성을 확인한다.
-- [ ] 범위·누락·사유를 보고하고 관련 검사 후 별도 커밋한다.
+- [x] 3회 합성 입력으로 CLI 재실행 동일성, 원문·오류 비유출, 입력 파일 불변 검사를 먼저 실패시킨다.
+- [x] CLI와 번호·유형별 p10~p90 집계를 구현한다. 공유 지문은 번호별에 공유하고 유형별에서는 중복 표본을 세지 않는다.
+- [x] 실제 문제지·정답 3쌍을 읽어 양식 보고서와 보정 JSON을 만들고 두 번 실행해 바이트 동일성을 확인한다.
+- [x] 범위·누락·사유를 보고하고 관련 검사 후 별도 커밋한다.
 
 ## Task 4: 문서·검증·핸드오프
 
