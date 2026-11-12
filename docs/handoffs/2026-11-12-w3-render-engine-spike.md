@@ -43,6 +43,8 @@ A의 내신형 5번은 발문이 앞 단 끝에 혼자 남는 시각 문제가 �
 | `npm run test:e2e` | 20 통과 |
 | 비교 출력 + PDF signature/페이지 수/텍스트·좌표 검사 | 9개 생성·검사, 시각 검토. C 저장물 검사는 미완 |
 
-스파이크 PR·GitHub Node 22 CI 결과는 PR 생성 후 연결한다. 로컬 결과가 Linux 함수 번들 검증을 대신하지 않는다. Vercel 대시보드의 `This project is paused`를 다시 확인하고 캡처했다. 배포·운영 환경 변수 변경·SQL 적용 없음. W2 SQL도 미적용이다.
+**[스파이크 PR #6](https://github.com/kkm02113/mogomogo-english/pull/6)**를 열었다. 엔진 선택 대기이며 병합하지 않았다. GitHub Node 22 검증의 최신 결과는 [PR Checks](https://github.com/kkm02113/mogomogo-english/pull/6/checks)와 PR 본문에 기록한다. 로컬/CI 회귀 검사 결과가 Linux 함수 번들 검증을 대신하지 않는다. 별도 읽기 전용 검토에서도 Critical/Important 지적은 없었다. 폰트 해시가 다른 다운로드를 거절하는 검사도 통과했다.
 
-캡처는 현재 세션의 `/Users/kkangmay/.codex/visualizations/2026/11/11/01a1c8cf-9871-7113-ba64-c8efc60e16da/`에 `w3-engine-comparison-2026-11-12.jpg`, `w3-vercel-paused-2026-11-12.jpg`로 남겼다. 저장소에는 포함하지 않는다.
+Vercel 대시보드의 `This project is paused`를 다시 확인하고 캡처했다. PR #6의 자동 미리보기도 [프로젝트 중지 때문에 Blocked](https://vercel.com/kkm02113s-projects/mogomogo-english/DohmtVkpJk9ZznUbnxnsNpN1qATp)임을 확인했다. 해당 상태는 코드 빌드 실패와 구분한다. 배포·운영 환경 변수 변경·SQL 적용 없음. W2 SQL도 미적용이다.
+
+캡처는 현재 세션의 `/Users/kkangmay/.codex/visualizations/2026/11/11/01a1c8cf-9871-7113-ba64-c8efc60e16da/`에 `w3-engine-comparison-2026-11-12.jpg`, `w3-vercel-paused-2026-11-12.jpg`, `w3-vercel-preview-blocked-2026-11-12.jpg`로 남겼다. 저장소에는 포함하지 않는다.
