@@ -72,7 +72,17 @@ export function nativeQuestionSchema<const T extends string>(typeId: T) {
 export function withRules(...rules: Rule[]): Rule {
   return (question, ctx) => {
     if (!question.passageId && !question.segments) issue(ctx, 'MISSING_PASSAGE');
-    const keys = question.choices.map((choice) => choice.trim().toLowerCase().replace(/\s+/g, ' '));
+    if (
+      question.typeId !== 'legacy' &&
+      !['order', 'long_order'].includes(question.typeId) &&
+      question.segments &&
+      !question.segments.some((segment) => !!segment.text.trim())
+    )
+      issue(ctx, 'EMPTY_PASSAGE', ['segments']);
+    const keys = question.choices.map((choice) => {
+      const normalized = choice.trim().toLowerCase();
+      return question.typeId === 'legacy' ? normalized : normalized.replace(/\s+/g, ' ');
+    });
     if (new Set(keys).size !== keys.length) issue(ctx, 'DUPLICATE_CHOICES', ['choices']);
     if (question.typeId !== 'summary' && question.data !== undefined)
       issue(ctx, 'UNEXPECTED_TYPE_DATA', ['data']);

@@ -47,6 +47,20 @@ test('v2 reopens, edits and saves native structure while preserving review locks
   await expect(preview).toBeDisabled();
   const first = page.locator('.question-card').first();
   await first.getByRole('button', { name: '문항 수정' }).click();
+  for (const field of ['지문', '지문 근거']) {
+    const editor = first.getByRole('textbox', { name: field, exact: true });
+    const original = await editor.inputValue();
+    await editor.fill('   ');
+    await expect(first.locator('.error-text')).toBeVisible();
+    const reviewed = first.getByRole('checkbox', { name: '문제·정답·해설을 확인했어요' });
+    await reviewed.click();
+    await expect(reviewed).not.toBeChecked();
+    await expect(preview).toBeDisabled();
+    if (field === '지문 근거')
+      await page.screenshot({ path: testInfo.outputPath('w2-empty-content-blocked.png') });
+    await editor.fill(original);
+    await expect(first.locator('.error-text')).toHaveCount(0);
+  }
   await first.getByRole('textbox', { name: '문제', exact: true }).fill('교사가 고친 발문');
   await first.getByRole('button', { name: '수정 닫기' }).click();
   await page.getByRole('checkbox', { name: '문제·정답·해설을 확인했어요' }).nth(0).check();

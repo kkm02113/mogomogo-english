@@ -35,7 +35,11 @@ export const segmentsSchema = z
 export type Segment = z.infer<typeof segmentSchema>;
 export const evidenceSchema = z
   .object({
-    quote: z.string().min(1).max(16000),
+    quote: z
+      .string()
+      .min(1)
+      .max(16000)
+      .refine((text) => !!text.trim()),
     start: z.number().int().nonnegative().optional(),
     end: z.number().int().positive().optional(),
   })

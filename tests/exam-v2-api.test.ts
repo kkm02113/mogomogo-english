@@ -7,6 +7,7 @@ import { createSampleExam } from '../lib/sample.ts';
 import { toExamV2 } from '../lib/domain/legacy.ts';
 import { examFixture } from './fixtures/exam-v2.ts';
 import { nativeTypeIds, questionFixture } from './fixtures/question-v2.ts';
+import { validQuestion as validLegacyQuestion } from '../lib/domain/exam-v1.ts';
 
 function memoryStore() {
   const rows = new Map<string, { owner: string; data: unknown }>();
@@ -113,6 +114,35 @@ test('actual handlers and store roundtrip sixty questions without stripping stru
   assert.deepEqual((await (await store.handlers('teacher-b').GET()).json()).exams, []);
   assert.equal((await store.handlers('teacher-b').POST(request(exam))).status, 409);
   assert.equal(store.writes, 1);
+});
+
+test('previously accepted legacy choice spacing keeps the whole library readable and resavable', async () => {
+  const store = memoryStore();
+  const ordinary = createSampleExam();
+  const legacy = createSampleExam();
+  legacy.questions[0].choices = [
+    'Useful group work',
+    'Useful  group work',
+    'Three',
+    'Four',
+    'Five',
+  ];
+  assert.equal(validLegacyQuestion(legacy.questions[0] as never), true);
+  for (const exam of [ordinary, legacy])
+    store.rows.set(exam.id, { owner: 'teacher-a', data: exam });
+  const handlers = store.handlers('teacher-a');
+  const response = await handlers.GET();
+  assert.equal(response.status, 200);
+  const { exams } = await response.json();
+  assert.equal(exams.length, 2);
+  assert.deepEqual(exams[1].questions[0].choices, legacy.questions[0].choices);
+  assert.equal((await handlers.POST(request(legacy))).status, 200);
+  assert.deepEqual(store.rows.get(legacy.id)?.data, toExamV2(legacy));
+  const native = {
+    ...examFixture(),
+    questions: [{ ...questionFixture('topic'), choices: legacy.questions[0].choices }],
+  };
+  assert.equal(examV2Schema.safeParse(native).success, false);
 });
 
 test('legacy POST and existing saved rows normalize to v2 on the persistence boundary', async () => {

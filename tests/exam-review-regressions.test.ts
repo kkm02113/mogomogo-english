@@ -4,8 +4,35 @@ import { examV2Schema, canExportV2 } from '../lib/domain/exam-v2.ts';
 import { toExamV2 } from '../lib/domain/legacy.ts';
 import { toExamView } from '../lib/domain/exam-view.ts';
 import { questionSchema } from '../lib/question-types/index.ts';
+import { canExport, validQuestion } from '../lib/exam.ts';
 import { examFixture } from './fixtures/exam-v2.ts';
 import { questionFixture } from './fixtures/question-v2.ts';
+
+test('native whitespace-only bodies and evidence cannot be reviewed, saved or exported', () => {
+  for (const patch of [{ passage: ' \n\t ' }, { evidence: ' \n\t ' }]) {
+    const view = toExamView(examFixture());
+    Object.assign(view.questions[0], patch, { reviewed: true });
+    assert.equal(validQuestion(view.questions[0]), false, Object.keys(patch)[0]);
+    assert.equal(canExport(view), false);
+    assert.throws(() => toExamV2(view));
+  }
+  const { segments: unused, ...shared } = questionFixture('topic');
+  void unused;
+  assert.equal(
+    examV2Schema.safeParse({
+      ...examFixture(),
+      questions: [shared],
+      passages: [{ id: 'p1', segments: [{ text: ' \t ' }] }],
+    }).success,
+    false,
+  );
+  const separated = {
+    ...questionFixture('topic'),
+    segments: [{ text: 'Teams' }, { text: ' ' }, { text: 'cooperate.' }],
+    reviewed: true,
+  };
+  assert.equal(canExportV2({ ...examFixture(), questions: [separated] }), true);
+});
 
 test('shared annotations validate in exam context and malformed shared bodies fail closed', () => {
   for (const typeId of [

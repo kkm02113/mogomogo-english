@@ -7,7 +7,7 @@
 - 저장소: https://github.com/kkm02113/mogomogo-english
 - 브랜치: `codex/w2-exam-v2-registry`, 시작 main: `893f99502be233a9b269048297dba8f2fa4eac68` (W1 PR #4 병합).
 - 작업 폴더: `/Users/kkangmay/.codex/worktrees/w0-b-cleanup-ci/web`. 폴더 이름과 현재 WP는 다르다.
-- PR: [W2 PR #5](https://github.com/kkm02113/mogomogo-english/pull/5). 이번 요청은 PR 생성까지이며 main에는 병합하지 않는다. 원격 CI의 커밋별 최종 결과는 [PR #5 Checks](https://github.com/kkm02113/mogomogo-english/pull/5/checks)와 PR 본문에 기록한다.
+- PR: [W2 PR #5](https://github.com/kkm02113/mogomogo-english/pull/5). 최초 작업은 PR 생성까지였다. 이후 사용자 요청으로 PR #5를 다시 검토하고 CI를 재실행해 문제가 없으면 main에 병합한다. 최종 병합 상태·커밋과 main CI는 PR 본문을 정본으로 확인한다. 원격 CI의 커밋별 최종 결과는 [PR #5 Checks](https://github.com/kkm02113/mogomogo-english/pull/5/checks)와 PR 본문에 기록한다.
 
 ## 구조와 진입점
 
@@ -52,7 +52,7 @@ DB 검증 시 두 계정으로 목록·삭제·ID 충돌, 300번째 새 저장�
 
 ## 검증 기록
 
-구현 중 정상·비정상 유형별 픽스처, 60문항 API 왕복, 미완성 초안, 구버전 예시와 native 필드 보존 검사를 실패 재현 후 통과시켰다. 최종 로컬 검증: lint, tsc, 단위, build, format, E2E 모두 통과했다. 단위 167개 중 165개 통과·운영 DB 검사 2개 건너뜀, Chromium E2E 20개 통과. 로컬 Node는 v25.9.0이며 원격은 Ubuntu/Node 22 CI다. 모바일 경고 번호가 시작 번호 18을 따르지 않는 결함을 브라우저에서 실패 재현한 뒤 수정했다. 독립 리뷰의 중요 지적 4건은 아래와 같이 수정했다. 원격 Ubuntu/Node 22의 커밋별 결과와 Vercel 중지에 따른 배포 차단은 위 PR Checks·PR 본문을 정본으로 확인한다.
+구현 중 정상·비정상 유형별 픽스처, 60문항 API 왕복, 미완성 초안, 구버전 예시와 native 필드 보존 검사를 실패 재현 후 통과시켰다. 최초 PR 생성 시 로컬 검증: lint, tsc, 단위, build, format, E2E 모두 통과했다. 단위 167개 중 165개 통과·운영 DB 검사 2개 건너뜀, Chromium E2E 20개 통과. 로컬 Node는 v25.9.0이며 원격은 Ubuntu/Node 22 CI다. 모바일 경고 번호가 시작 번호 18을 따르지 않는 결함을 브라우저에서 실패 재현한 뒤 수정했다. 독립 리뷰의 중요 지적 4건은 아래와 같이 수정했다. 원격 Ubuntu/Node 22의 커밋별 결과와 Vercel 중지에 따른 배포 차단은 위 PR Checks·PR 본문을 정본으로 확인한다.
 
 합성 v2 모바일 검토 화면과 Vercel 중지 배너를 캡처했다. 캡처는 로컬 시각 자료 폴더에 보관하고 저장소에는 넣지 않는다.
 
@@ -67,6 +67,15 @@ DB 검증 시 두 계정으로 목록·삭제·ID 충돌, 300번째 새 저장�
 
 리뷰 경계에 대한 판단: native 실제 PDF 품질은 W3, 생성 연결·모델 품질은 W4 이후, legacy 자동 승격은 별도 작업이다. 현재 한도는 유지한다. 운영 접근 없이 실제 PostgreSQL·RLS·동시성 통과를 주장하지 않으며 스테이징에서 사용자가 확인한다. 새 의존성이 없어 적합성 승인은 필요하지 않다. 이 경계를 생략하면 native 출력·생성 완성 또는 운영 DB 검증까지 끝났다고 오해할 수 있다.
 
+## 병합 전 재검토 — 2026-11-12
+
+사용자가 PR #5 검토·CI 재실행·조건부 main 병합과 핸드오프 갱신을 요청했다. 기존 커밋 `cbbc0cb`의 CI #9 Quality checks 작업을 명시적으로 재실행했다. 미해결 GitHub 리뷰 스레드는 없었다. 새 읽기 전용 검토에서 중요 2건을 추가로 확인하고 수정했다.
+
+- 공백뿐인 native 본문·근거가 검토·저장·출력 검사를 통과했다. 본문 전체의 유효 텍스트와 근거 인용을 검사하고, 의미 있는 Segment 사이의 공백 구분자는 유지했다. 공유 본문도 같은 검사를 거친다. 순서 문항의 본문은 segments 대신 given/parts를 사용하므로 해당 구조 규칙은 유지한다.
+- v1에서 저장할 수 있던 보기의 내부 공백 차이를 새 native 규칙으로 중복 처리해, 그 행 하나 때문에 목록 전체가 400이 됐다. legacy에는 기존 trim·소문자 비교만 적용하고 native에는 내부 공백 정규화를 계속 적용한다. 기존 보기 내용은 변경하지 않는다.
+
+두 회귀 검사는 수정 전 각각 검토/출력 허용과 목록 HTTP 400을 재현했고 수정 후 통과했다. 실제 API GET에 일반 행과 해당 구버전 행을 함께 넣고 둘 다 반환되는지, legacy POST 재저장, native 중복 거절을 확인했다. 브라우저 검사에도 공백 본문·근거의 검토 거절과 PDF 잠금을 추가했다. 코드 수정 후 로컬 lint·tsc·unit·build·format·E2E를 모두 다시 통과했다. 단위 169개 중 167개 통과·기존 운영 DB 검사 2개 건너뜀, Chromium E2E 20개 통과다. 원격 CI와 병합 결과는 위 PR Checks·PR 본문에 기록한다. Vercel 중지와 SQL 미적용은 유지한다.
+
 ## 다음 단계
 
-W2 PR 검토·CI 확인 후 사용자가 병합한다. 다음 WP는 W3이며 바로 구현하지 않는다. `07-codex-prompts.md`의 W3 블록부터 진행한다. 렌더 엔진 후보 비교표를 만든 뒤 사용자 선택을 기다려야 한다. W1의 미측정 양식 항목·허용 오차와 어휘 목록 미승인(null)은 그대로 남아 있다.
+PR #5의 최종 병합 상태와 main CI를 위 링크에서 확인한다. 다음 WP는 W3이며 바로 구현하지 않는다. `07-codex-prompts.md`의 W3 블록부터 진행한다. 렌더 엔진 후보 비교표를 만든 뒤 사용자 선택을 기다려야 한다. W1의 미측정 양식 항목·허용 오차와 어휘 목록 미승인(null)은 그대로 남아 있다.
