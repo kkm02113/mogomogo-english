@@ -7,7 +7,7 @@
 - 저장소: https://github.com/kkm02113/mogomogo-english
 - 브랜치: `codex/w2-exam-v2-registry`, 시작 main: `893f99502be233a9b269048297dba8f2fa4eac68` (W1 PR #4 병합).
 - 작업 폴더: `/Users/kkangmay/.codex/worktrees/w0-b-cleanup-ci/web`. 폴더 이름과 현재 WP는 다르다.
-- PR·원격 CI: 생성 후 아래 검증 기록에 갱신한다. 이번 요청은 PR 생성까지이며 main에는 병합하지 않는다.
+- PR: [W2 PR #5](https://github.com/kkm02113/mogomogo-english/pull/5). 이번 요청은 PR 생성까지이며 main에는 병합하지 않는다. 원격 CI의 커밋별 최종 결과는 [PR #5 Checks](https://github.com/kkm02113/mogomogo-english/pull/5/checks)와 PR 본문에 기록한다.
 
 ## 구조와 진입점
 
@@ -52,7 +52,7 @@ DB 검증 시 두 계정으로 목록·삭제·ID 충돌, 300번째 새 저장�
 
 ## 검증 기록
 
-구현 중 정상·비정상 유형별 픽스처, 60문항 API 왕복, 미완성 초안, 구버전 예시와 native 필드 보존 검사를 실패 재현 후 통과시켰다. 최종 로컬 검증: lint, tsc, 단위, build, format, E2E 모두 통과했다. 단위 167개 중 165개 통과·운영 DB 검사 2개 건너뜀, Chromium E2E 20개 통과. 로컬 Node는 v25.9.0이며 원격은 Ubuntu/Node 22 CI다. 모바일 경고 번호가 시작 번호 18을 따르지 않는 결함을 브라우저에서 실패 재현한 뒤 수정했다. 독립 리뷰의 중요 지적 4건은 아래와 같이 수정했다. 원격 CI는 PR 생성 후 확인한다.
+구현 중 정상·비정상 유형별 픽스처, 60문항 API 왕복, 미완성 초안, 구버전 예시와 native 필드 보존 검사를 실패 재현 후 통과시켰다. 최종 로컬 검증: lint, tsc, 단위, build, format, E2E 모두 통과했다. 단위 167개 중 165개 통과·운영 DB 검사 2개 건너뜀, Chromium E2E 20개 통과. 로컬 Node는 v25.9.0이며 원격은 Ubuntu/Node 22 CI다. 모바일 경고 번호가 시작 번호 18을 따르지 않는 결함을 브라우저에서 실패 재현한 뒤 수정했다. 독립 리뷰의 중요 지적 4건은 아래와 같이 수정했다. 원격 Ubuntu/Node 22의 커밋별 결과와 Vercel 중지에 따른 배포 차단은 위 PR Checks·PR 본문을 정본으로 확인한다.
 
 합성 v2 모바일 검토 화면과 Vercel 중지 배너를 캡처했다. 캡처는 로컬 시각 자료 폴더에 보관하고 저장소에는 넣지 않는다.
 
