@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const baseURL = 'http://127.0.0.1:3001';
+const baseURL = 'http://localhost:3001';
 
 export default defineConfig({
   testDir: './tests',
@@ -16,7 +16,7 @@ export default defineConfig({
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
-    command: 'npm run start -- --hostname 127.0.0.1 --port 3001',
+    command: 'npm run start -- --hostname localhost --port 3001',
     url: baseURL,
     reuseExistingServer: false,
     timeout: 120_000,

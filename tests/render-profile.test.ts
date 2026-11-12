@@ -48,7 +48,10 @@ test('all section08 fields and defaulted metrics survive validation and changes'
     gloss: { align: 'left', sizePt: 11 },
     boxes: { givenSentence: false, summary: false },
     metrics: Object.fromEntries(
-      Object.entries(profile.metrics).map(([key, value]) => [key, value + 0.1]),
+      Object.entries(profile.metrics).map(([key, value]) => [
+        key,
+        key === 'answerKeyColumns' ? 3 : value + 0.1,
+      ]),
     ),
     confidence: { 'page.widthMm': 0.9, 'type.body.leading': 0.7 },
     source: { kind: 'photo', pages: 2, analyzedAt: '2026-11-12T00:00:00.000Z' },

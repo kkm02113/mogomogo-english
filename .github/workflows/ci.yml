@@ -37,6 +37,11 @@ jobs:
       - run: npx --no-install tsc --noEmit
       - run: npm test
       - run: npm run build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: http://localhost:3001
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: synthetic-test-public-placeholder
+          OPENROUTER_API_KEY: ''
+          OPENROUTER_MODEL: ''
       - run: npm run verify:render-bundle
       - run: npm run format:check
       - run: npx --no-install playwright install --with-deps chromium

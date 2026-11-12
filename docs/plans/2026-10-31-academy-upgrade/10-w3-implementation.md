@@ -1,6 +1,6 @@
 # W3 Typst WASM Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** 검토 완료 시험지를 LayoutProfile 기반 학생용·빠른 정답표·교사용 PDF로 출력하고 같은 바이트를 미리보기·다운로드한다.
 **Architecture:** 서버 POST /api/render → 검증·canExport → 순수 문서 표현 → 고정 Typst 템플릿 + 가상 JSON → 요청별 WASM worker. PDF.js는 반환 PDF를 페이지 canvas로 표시하며 다운로드는 보관한 동일 바이트를 쓴다. 원문은 저장/로그/외부 전송하지 않는다.
@@ -38,10 +38,10 @@
 - RenderBlock: {id:string, group:boolean, paragraphs:RenderParagraph[]}.
 - RenderParagraph: {role:'stem'|'body'|'given'|'summary'|'part'|'choice'|'gloss'|'answer'|'group'|'title'|'teacher', runs:RenderRun[], number?:number, points?:number}; RenderRun: {text:string, underline?:boolean, blank?:boolean, bold?:boolean}.
 
-- [ ] RED: 08의 전체 필드, 잘못된 치수·알 수 없는 자리표시·기관 브랜드 거절, A4/B4·1/2단 기본값·학습지 선택·설정 보존.
-- [ ] RED: native 20종+legacy 6종, 같은 공유 본문 1회 출력, 다른 override/given/parts 보존, 지시문 실행 없음, 학생용 정답 제외, 교사용 근거/각주, settings 번호 유지.
-- [ ] Implement pure validated profile/defaults and document representation. No engine/UI imports.
-- [ ] GREEN: node --experimental-strip-types --test tests/render-profile.test.ts tests/render-document.test.ts. Commit.
+- [x] RED: 08의 전체 필드, 잘못된 치수·알 수 없는 자리표시·기관 브랜드 거절, A4/B4·1/2단 기본값·학습지 선택·설정 보존.
+- [x] RED: native 20종+legacy 6종, 같은 공유 본문 1회 출력, 다른 override/given/parts 보존, 지시문 실행 없음, 학생용 정답 제외, 교사용 근거/각주, settings 번호 유지.
+- [x] Implement pure validated profile/defaults and document representation. No engine/UI imports.
+- [x] GREEN: node --experimental-strip-types --test tests/render-profile.test.ts tests/render-document.test.ts. Commit.
 
 ## Task 2: 요청별 Typst worker + 템플릿 + API
 
@@ -49,12 +49,12 @@
 **Consumes:** Task1 exports. Renderer input includes full typed profile.
 **Produces:** renderExamPdf(exam:unknown,variant:RenderVariant,profile?:LayoutProfile,signal?:AbortSignal): Promise<Uint8Array>. createRenderHandler({authenticate,render}) returns POST(Request).
 
-- [ ] RED: unreviewed/unacknowledged export rejected before worker; 3 outputs parse as PDF; A4/B4 dimensions; circled marks/한영/boxes/underline/blank; no injection; concurrent distinct inputs don't leak.
-- [ ] RED: handler enforces readBody Origin/type/size/zod; guests only sample, private requires auth; no-store PDF response; abort/failure safe; errors via failure().
-- [ ] Implement fixed Typst source + shadow JSON. Only trusted template is code. All profile dimensions and header/footer templates read from JSON, whitelist placeholders.
-- [ ] Request별 isolated worker: local fixed font+WASM assets, no network loaders; bounded concurrent2, no queue, 20s timeout/abort terminates worker and releases slot. Generic diagnostics only. PDF output cap10MB. Worker never persists input.
-- [ ] Templates honor all08fields: header/footer/student box/body/stem/number/gap/keepGroup/choices/points/gloss/given/summary/confidence/source accepted. Keep ordinary questions; oversized block continues with label, stem+first content retained, groups kept if they fit. Answer key fits 60 native choices on one page; long free-response answers may continue safely.
-- [ ] GREEN: actual WASM tests and handler tests. Commit only owned files.
+- [x] RED: unreviewed/unacknowledged export rejected before worker; 3 outputs parse as PDF; A4/B4 dimensions; circled marks/한영/boxes/underline/blank; no injection; concurrent distinct inputs don't leak.
+- [x] RED: handler enforces readBody Origin/type/size/zod; guests only sample, private requires auth; no-store PDF response; abort/failure safe; errors via failure().
+- [x] Implement fixed Typst source + shadow JSON. Only trusted template is code. All profile dimensions and header/footer templates read from JSON, whitelist placeholders.
+- [x] Request별 isolated worker: local fixed font+WASM assets, no network loaders; bounded concurrent2, no queue, 20s timeout/abort terminates worker and releases slot. Generic diagnostics only. PDF output cap10MB. Worker never persists input.
+- [x] Templates honor all08fields: header/footer/student box/body/stem/number/gap/keepGroup/choices/points/gloss/given/summary/confidence/source accepted. Keep ordinary questions; oversized block continues with label, stem+first content retained, groups kept if they fit. Answer key fits 60 native choices on one page; long free-response answers may continue safely.
+- [x] GREEN: actual WASM tests and handler tests. Commit only owned files.
 
 ## Task 3: 동일 PDF 미리보기·다운로드 + UI
 
@@ -62,20 +62,22 @@
 **Consumes:** Task1 profile/defaults/types, POST /api/render body {exam:canonicalExamV2,variant,profile}, returns application/pdf binary or JSON error.
 **Produces:** PrintPreviewDialog({exam:Exam,onOpenChange:(open:boolean)=>void,getAccountEpoch:()=>number}), mounted only when exam&&preview; renders open dialog.
 
-- [ ] RED E2E: phone no overflow; student/key/teacher tabs; preview pages actual PDF; download bytes exactly equal response; switch/paper changes invalidate old result; close/logout delayed responses discarded.
-- [ ] Print options: academyName/grade/round via settings, paperA4/B4, columns1/2, familymock/worksheet, showPoints + student fields via profile. Local printing changes do not save DB/generation data.
-- [ ] Fetch with AbortController; guard active+account epoch. Clear old PDF immediately on input changes; disable download until current preview pages ready. Blob URLs revoked, PDF.js tasks/documents destroyed on cleanup. PDF.js receives copy so download bytes remain attached.
-- [ ] Load existing pdfjs browser worker with bundled package URL, no remote CDN/new dep. Allpagecanvas fit390px, Korean status/error/retry, controls44px/16px.
-- [ ] Remove HTML article preview and old browser pdf-lib download function; preserve existing review/logout behavior and test labels.
-- [ ] GREEN E2E against actual local API and delayed response cases; tsc/lint. Root coordinates .next exclusive runs. Commit owned files.
+- [x] RED E2E: phone no overflow; student/key/teacher tabs; preview pages actual PDF; download bytes exactly equal response; switch/paper changes invalidate old result; close/logout delayed responses discarded.
+- [x] Print options: academyName/grade/round via settings, paperA4/B4, columns1/2, familymock/worksheet, showPoints + student fields via profile. Local printing changes do not save DB/generation data.
+- [x] Fetch with AbortController; guard active+account epoch. Clear old PDF immediately on input changes; disable download until current preview pages ready. Blob URLs revoked, PDF.js tasks/documents destroyed on cleanup. PDF.js receives copy so download bytes remain attached.
+- [x] Load existing pdfjs browser worker with bundled package URL, no remote CDN/new dep. Allpagecanvas fit390px, Korean status/error/retry, controls44px/16px.
+- [x] Remove HTML article preview and old browser pdf-lib download function; preserve existing review/logout behavior and test labels.
+- [x] GREEN E2E against actual local API and delayed response cases; tsc/lint. Root coordinates .next exclusive runs. Commit owned files.
 
 ## Task 4: Artifact QA, bundle evidence, report/handoff, implementation PR
 
 **Files:** scripts/verify-render-bundle.mjs, scripts/render-qa.mjs, tests/render snapshots/fixtures, docs/reports/w3-render-implementation-2026-11-12.md, handoff, QA.md, next.config.ts, package.json/lock, .github/workflows/ci.yml.
 **Consumes:** completed Task1–3 + full three templates.
 
-- [ ] Before first PDF generation run PDF artifact marker once. Generate synthetic full20type fixture/student/key/teacher,5shared,oversizedworksheet and60questions; no copyrighted content.
-- [ ] Allpage PNG visual QA; semantic snapshots pernative20/legacy; extractedtext circles/brands/answers; geometry margins/columns/size/leading/marks; compare every W1 row numerically or explicit unmeasured/notcomparable.
-- [ ] Next production trace includes worker/templates/fonts/WASM/JS packages; measure uncompressed traced bytes and verify <250MB. Node22/Linux CI actual WASM output tests; never deploy.
-- [ ] lint/tsc/unit/build/format/E2E pass; regression suites and fresh readonly final review, fix real blockers with RED→GREEN.
-- [ ] Record D selection, PR6 merge SHA, tolerance approval, exact dependency rationale/license, checks, caps, remaining W1 physical unknowns, captures, next WP. Implementation PR stays open, no merge authorization.
+- [x] Before first PDF generation run PDF artifact marker once. Generate synthetic full20type fixture/student/key/teacher,5shared,oversizedworksheet and60questions; no copyrighted content.
+- [x] Allpage PNG visual QA; semantic snapshots pernative20/legacy; extractedtext circles/brands/answers; geometry margins/columns/size/leading/marks; compare every W1 row numerically or explicit unmeasured/notcomparable.
+- [x] Next production trace includes worker/templates/fonts/WASM/JS packages; measure uncompressed traced bytes and verify <250MB. Node22/Linux CI actual WASM output tests; never deploy.
+- [x] lint/tsc/unit/build/format/E2E pass; regression suites and fresh readonly final review, fix real blockers with RED→GREEN.
+- [x] Record D selection, PR6 merge SHA, tolerance approval, exact dependency rationale/license, checks, caps, remaining W1 physical unknowns, captures, next WP. Implementation PR stays open, no merge authorization.
+
+검증 완료(2026-11-12): 단위205통과/2DB건너뜀, 생산 E2E27통과, 합성33PDF47쪽. 독립 검토의 머리말 겹침·개행·넓은 짧은 정답3건은 실제PDF RED→GREEN과 재검토로 수정 확인했다. 구현 PR과 CI 최신 상태는 docs/handoffs/2026-11-12-w3-typst-renderer.md를 따른다.

@@ -7,9 +7,10 @@
 #let pt(v) = v * 1pt
 #let al(v) = if v == "left" { left } else if v == "right" { right } else { center }
 #let header-line(line) = {
+  set text(size: pt(line.sizePt))
   let values = ("{학원명}": d.headerValues.academyName, "{학년}": d.headerValues.grade, "{과목}": d.headerValues.subject, "{회차}": d.headerValues.round, "{제목}": d.headerValues.title, "{쪽}": str(counter(page).get().first()))
   let value = line.template.replace(regex("\\{(학원명|학년|과목|회차|제목|쪽)\\}"), match => values.at(match.text))
-  let content = text(size: pt(line.sizePt), value)
+  let content = text(size: pt(line.sizePt), top-edge: pt(line.sizePt * .8), bottom-edge: pt(line.sizePt * .2), value.replace(regex("\\s+"), " "))
   let width = mm(p.page.widthMm - p.page.margin.left - p.page.margin.right)
   let measured = measure(content).width
   align(al(line.align), scale(x: 100% * calc.min(1.0, width / calc.max(measured, 1pt)), reflow: true, content))
@@ -18,14 +19,22 @@
 #set page(width: mm(p.page.widthMm), height: mm(p.page.heightMm), margin: (top: mm(p.page.margin.top), bottom: mm(p.page.margin.bottom), left: mm(p.page.margin.left), right: mm(p.page.margin.right)),
   header-ascent: mm(m.headerGapMm), footer-descent: mm(m.footerGapMm),
   header: context {
-    for line in p.header.lines { header-line(line); parbreak() }
+    set par(leading: 0pt, spacing: 0pt)
+    stack(dir: ttb, spacing: 0pt, ..p.header.lines.map(line =>
+      block(width: 100%, height: pt(line.sizePt * m.headerLineHeightRatio), above: 0pt, below: 0pt, header-line(line))))
     if p.studentBox.show and input.variant == "student" {
       align(right, box(height: mm(m.studentBoxHeightMm), p.studentBox.fields.map(x => if x == "name" { "이름: __________" } else if x == "number" { "번호: ______" } else { "반: ______" }).join("  ")))
     }
-    if p.header.rule { line(length: 100%, stroke: pt(m.boxStrokePt)) }
+    if p.header.rule {
+      if p.header.lines.len() > 0 and not (p.studentBox.show and input.variant == "student") {
+        v(pt(p.header.lines.last().sizePt * .2 + m.boxStrokePt / 2))
+      }
+      block(above: 0pt, below: 0pt, line(length: 100%, stroke: pt(m.boxStrokePt)))
+    }
   },
   footer: context {
-    if continuing.get() { place(left, text(size: pt(p.footer.sizePt), "다음 쪽에 계속")) }
+    set par(leading: 0pt, spacing: 0pt)
+    if continuing.get() { place(if p.footer.align == "left" { right } else { left }, text(size: pt(p.footer.sizePt), "다음 쪽에 계속")) }
     if p.footer.pageNumber != "none" {
       let label = if p.footer.pageNumber == "n/total" { counter(page).display("1 / 1", both: true) } else if p.footer.pageNumber == "- n -" { [#text("- ")#counter(page).display()#text(" -")] } else { counter(page).display() }
       align(al(p.footer.align), text(size: pt(p.footer.sizePt), label))
@@ -35,12 +44,35 @@
 )
 #set text(font: (if p.type.body.family == "serif" { "NanumMyeongjo" } else { "NanumGothic" }, "Noto Sans Symbols"), size: pt(p.type.body.sizePt), lang: "ko", top-edge: .8em, bottom-edge: .2em)
 #set par(leading: pt(p.type.body.leading - p.type.body.sizePt * .8), spacing: mm(m.paragraphGapMm))
-#let break-long(value) = value.replace(regex("[^\\s]{24}"), match => match.text + "\u{200b}")
-#let rich(runs) = {
+#let page-width = mm(p.page.widthMm - p.page.margin.left - p.page.margin.right)
+#let column-width = (page-width - mm((p.columns.count - 1) * p.columns.gapMm)) / p.columns.count
+#let break-long(value, width: page-width) = context {
+  for token in value.matches(regex("\\s+|\\S+")) {
+    if measure(text(token.text)).width <= width {
+      text(token.text)
+    } else {
+      // Hard line breaks preserve Unicode text; invisible Unicode separators can
+      // lose Hangul during PDF text extraction in the pinned WASM compiler.
+      linebreak()
+      let chunk = ""
+      for character in token.text.clusters() {
+        if chunk != "" and measure(text(chunk + character)).width > width {
+          text(chunk)
+          linebreak()
+          chunk = ""
+        }
+        chunk += character
+      }
+      text(chunk)
+      linebreak()
+    }
+  }
+}
+#let rich(runs, width) = {
   for r in runs {
     // Discretionary breaks keep arbitrary long URLs inside the column.
-    let safe-text = break-long(r.text)
-    let s = text(safe-text)
+    let safe-text = break-long(r.text, width: width)
+    let s = safe-text
     if r.at("bold", default: false) { s = strong(s) }
     if r.at("underline", default: false) { s = underline(stroke: pt(m.underlineWidthPt), s) }
     if r.at("blank", default: false) { s = line(length: mm(m.blankLengthMm), stroke: pt(m.blankWidthPt)) }
@@ -49,7 +81,10 @@
 }
 #let para(item) = {
   let role = item.role
-  let content = rich(item.runs)
+  if role == "stem" { set text(size: pt(p.type.stem.sizePt), weight: if p.type.stem.bold { "bold" } else { "regular" }) }
+  if role == "gloss" { set text(size: pt(p.gloss.sizePt)) }
+  let inset = if (role == "given" and p.boxes.givenSentence) or (role == "summary" and p.boxes.summary) or (role == "group" and p.groupHeader.boxed) { mm(m.boxInsetMm * 2) } else if role == "stem" { pt(p.type.number.sizePt * 4) } else { mm(m.bodyIndentMm) }
+  let content = rich(item.runs, column-width - inset)
   if role == "stem" {
     let num = str(item.number)
     let label = if p.type.number.format == "n." { num + "." } else if p.type.number.format == "n)" { num + ")" } else { "[" + num + "]" }
@@ -66,21 +101,25 @@
   else { content }
 }
 #if input.variant == "answer-key" {
+  context {
+  let cell-width = (page-width - mm(m.choiceGapMm * (m.answerKeyColumns - 1))) / m.answerKeyColumns
+  let fits-cell(answer) = answer.answer.clusters().len() <= p.choices.inlineMaxChars and measure([#answer.number. #answer.answer]).width <= cell-width
   let i = 0
   while i < d.answers.len() {
-    if d.answers.at(i).answer.split("").len() - 2 <= p.choices.inlineMaxChars {
+    if fits-cell(d.answers.at(i)) {
       let short = ()
-      while i < d.answers.len() and d.answers.at(i).answer.split("").len() - 2 <= p.choices.inlineMaxChars {
+      while i < d.answers.len() and fits-cell(d.answers.at(i)) {
         short.push(d.answers.at(i))
         i += 1
       }
-      grid(columns: (1fr, 1fr, 1fr, 1fr, 1fr), gutter: mm(m.choiceGapMm), ..short.map(a => block(breakable: false, [#a.number. #a.answer])))
+      grid(columns: range(m.answerKeyColumns).map(_ => 1fr), gutter: mm(m.choiceGapMm), ..short.map(a => block(breakable: false, [#a.number. #a.answer])))
     } else {
       let answer = d.answers.at(i)
       [#answer.number. #break-long(answer.answer)]
       parbreak()
       i += 1
     }
+  }
   }
 } else {
   columns(p.columns.count, gutter: mm(p.columns.gapMm))[
@@ -109,7 +148,7 @@
         }
       ]
       context {
-        let height = measure(block(width: 100%, content)).height
+        let height = measure(content, width: column-width).height
         let page-height = mm(p.page.heightMm - p.page.margin.top - p.page.margin.bottom)
         let oversized = height > page-height
         if oversized { continuing.update(true) }

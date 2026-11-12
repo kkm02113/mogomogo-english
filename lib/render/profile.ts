@@ -13,6 +13,7 @@ const templateSchema = neutralPrintTextSchema
     message: 'UNKNOWN_HEADER_PLACEHOLDER',
   });
 export const defaultPrintMetrics = {
+  answerKeyColumns: 5,
   bodyIndentMm: 3.8,
   underlineWidthPt: 0.36,
   blankWidthPt: 0.36,
@@ -20,6 +21,7 @@ export const defaultPrintMetrics = {
   boxInsetMm: 2,
   boxStrokePt: 0.36,
   answerLineMm: 10,
+  headerLineHeightRatio: 1.2,
   headerGapMm: 4,
   footerGapMm: 4,
   paragraphGapMm: 2,
@@ -28,6 +30,7 @@ export const defaultPrintMetrics = {
 };
 const metricsSchema = z
   .object({
+    answerKeyColumns: z.number().int().min(1).max(10).default(defaultPrintMetrics.answerKeyColumns),
     bodyIndentMm: mm.default(defaultPrintMetrics.bodyIndentMm),
     underlineWidthPt: pt.default(defaultPrintMetrics.underlineWidthPt),
     blankWidthPt: pt.default(defaultPrintMetrics.blankWidthPt),
@@ -35,6 +38,11 @@ const metricsSchema = z
     boxInsetMm: mm.default(defaultPrintMetrics.boxInsetMm),
     boxStrokePt: pt.default(defaultPrintMetrics.boxStrokePt),
     answerLineMm: mm.positive().default(defaultPrintMetrics.answerLineMm),
+    headerLineHeightRatio: z
+      .number()
+      .min(1.2)
+      .max(3)
+      .default(defaultPrintMetrics.headerLineHeightRatio),
     headerGapMm: mm.default(defaultPrintMetrics.headerGapMm),
     footerGapMm: mm.default(defaultPrintMetrics.footerGapMm),
     paragraphGapMm: mm.default(defaultPrintMetrics.paragraphGapMm),
@@ -129,7 +137,13 @@ export const layoutProfileSchema = z
     const columnWidth = (width - (columns.count - 1) * columns.gapMm) / columns.count;
     const height = page.heightMm - page.margin.top - page.margin.bottom;
     const header =
-      (profile.header.lines.reduce((sum, line) => sum + line.sizePt, 0) * 25.4) / 72 +
+      (profile.header.lines.reduce((sum, line) => sum + line.sizePt, 0) *
+        metrics.headerLineHeightRatio *
+        25.4) /
+        72 +
+      (profile.header.rule && profile.header.lines.length
+        ? ((profile.header.lines.at(-1)!.sizePt * 0.2 + metrics.boxStrokePt / 2) * 25.4) / 72
+        : 0) +
       metrics.headerGapMm +
       (profile.studentBox.show ? metrics.studentBoxHeightMm : 0);
     const footer =

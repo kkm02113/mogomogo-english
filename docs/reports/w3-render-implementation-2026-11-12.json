@@ -1,0 +1,1347 @@
+{
+  "syntheticOnly": true,
+  "tolerancePt": 1,
+  "results": [
+    {
+      "file": "outputs/w3-implementation/mock28-student.pdf",
+      "pages": 6,
+      "bytes": 111823,
+      "renderAndInspectMs": 907.7,
+      "geometry": {
+        "overflowRunCount": 0,
+        "columnOverflowRunCount": 0,
+        "overflowPages": [],
+        "edges": [
+          {
+            "page": 1,
+            "leftPt": 42.52,
+            "rightPt": 552.76,
+            "topPt": 15.56,
+            "bottomPt": 811.21
+          },
+          {
+            "page": 2,
+            "leftPt": 42.52,
+            "rightPt": 552.76,
+            "topPt": 15.56,
+            "bottomPt": 811.21
+          },
+          {
+            "page": 3,
+            "leftPt": 42.52,
+            "rightPt": 552.76,
+            "topPt": 15.56,
+            "bottomPt": 811.21
+          },
+          {
+            "page": 4,
+            "leftPt": 42.52,
+            "rightPt": 552.76,
+            "topPt": 15.56,
+            "bottomPt": 811.21
+          },
+          {
+            "page": 5,
+            "leftPt": 42.52,
+            "rightPt": 552.76,
+            "topPt": 15.56,
+            "bottomPt": 811.21
+          },
+          {
+            "page": 6,
+            "leftPt": 42.52,
+            "rightPt": 552.76,
+            "topPt": 15.56,
+            "bottomPt": 811.21
+          }
+        ]
+      },
+      "dimensionsMm": [
+        [
+          210,
+          297
+        ],
+        [
+          210,
+          297
+        ],
+        [
+          210,
+          297
+        ],
+        [
+          210,
+          297
+        ],
+        [
+          210,
+          297
+        ],
+        [
+          210,
+          297
+        ]
+      ],
+      "symbols": {
+        "①": 33,
+        "②": 33,
+        "③": 33,
+        "④": 33,
+        "⑤": 33
+      },
+      "forbiddenBrandCount": 0,
+      "answerLeakCount": 0,
+      "teacherExplanationCount": 0,
+      "teacherEvidenceCount": 0,
+      "continuationCount": 0,
+      "worksheetEndingPresent": null,
+      "measured": {
+        "pages": 6,
+        "textPages": 6,
+        "values": {
+          "pageWidthMm": 210,
+          "pageHeightMm": 297,
+          "pageSizeVariants": 1,
+          "marginTopMm": 5.489,
+          "marginBottomMm": 10.824,
+          "marginLeftMm": 15,
+          "marginRightMm": 15,
+          "columnCount": 2,
+          "columnGapMm": 8.978,
+          "dividerWidthPt": 0.36,
+          "headerTopMm": 5.489,
+          "headerSizePt": 11.5,
+          "headerLineCount": 6.667,
+          "footerBottomMm": 11.46,
+          "footerSizePt": 9,
+          "bodySizePt": 11.5,
+          "bodyLeadingPt": 17.16,
+          "bodyIndentMm": 3.792,
+          "bodyFamilyCode": 1,
+          "stemSizePt": 11.5,
+          "stemBoldCode": null,
+          "numberSizePt": 14,
+          "numberFormatCode": 1,
+          "pointsMarkCount": 18,
+          "pointsAfterStemRate": null,
+          "choiceMarkerCode": 1,
+          "choiceInlineRate": 0.090909,
+          "groupBoxCount": 0,
+          "givenBoxCount": null,
+          "summaryBoxCount": null,
+          "boxCount": 6,
+          "horizontalRuleWidthPt": 0.36,
+          "underlineWidthPt": null,
+          "underlineLengthMm": null,
+          "blankWidthPt": null,
+          "blankLengthMm": null,
+          "glossSizePt": 10,
+          "glossRightAlignedRate": 1,
+          "questionSplitCount": null,
+          "groupsKeptOnPageRate": 1
+        },
+        "unmeasured": [
+          "PHYSICAL_PRINT_SCALE",
+          "LINE_ROLE_REVIEW",
+          "CROSS_PAGE_FLOW_REVIEW",
+          "POINTS_POSITION_REVIEW",
+          "BOX_ROLE_REVIEW"
+        ]
+      }
+    },
+    {
+      "file": "outputs/w3-implementation/mock28-answer-key.pdf",
+      "pages": 1,
+      "bytes": 23370,
+      "renderAndInspectMs": 181.58,
+      "geometry": {
+        "overflowRunCount": 0,
+        "columnOverflowRunCount": 0,
+        "overflowPages": [],
+        "edges": [
+          {
+            "page": 1,
+            "leftPt": 42.52,
+            "rightPt": 477.8,
+            "topPt": 35.76,
+            "bottomPt": 811.21
+          }
+        ]
+      },
+      "dimensionsMm": [
+        [
+          210,
+          297
+        ]
+      ],
+      "symbols": {
+        "①": 0,
+        "②": 0,
+        "③": 0,
+        "④": 0,
+        "⑤": 0
+      },
+      "forbiddenBrandCount": 0,
+      "answerLeakCount": 0,
+      "teacherExplanationCount": 0,
+      "teacherEvidenceCount": 0,
+      "continuationCount": 0,
+      "worksheetEndingPresent": null,
+      "measured": {
+        "pages": 1,
+        "textPages": 1,
+        "values": {
+          "pageWidthMm": 210,
+          "pageHeightMm": 297,
+          "pageSizeVariants": 1,
+          "marginTopMm": 12.614,
+          "marginBottomMm": 10.824,
+          "marginLeftMm": 15,
+          "marginRightMm": 41.444,
+          "columnCount": 2,
+          "columnGapMm": null,
+          "dividerWidthPt": null,
+          "headerTopMm": 12.614,
+          "headerSizePt": 11.5,
+          "headerLineCount": 8,
+          "footerBottomMm": 11.46,
+          "footerSizePt": 9,
+          "bodySizePt": null,
+          "bodyLeadingPt": null,
+          "bodyIndentMm": null,
+          "bodyFamilyCode": null,
+          "stemSizePt": 11.5,
+          "stemBoldCode": null,
+          "numberSizePt": 11.5,
+          "numberFormatCode": 1,
+          "pointsMarkCount": 0,
+          "pointsAfterStemRate": null,
+          "choiceMarkerCode": null,
+          "choiceInlineRate": null,
+          "groupBoxCount": 0,
+          "givenBoxCount": null,
+          "summaryBoxCount": null,
+          "boxCount": 0,
+          "horizontalRuleWidthPt": 0.36,
+          "underlineWidthPt": null,
+          "underlineLengthMm": null,
+          "blankWidthPt": null,
+          "blankLengthMm": null,
+          "glossSizePt": null,
+          "glossRightAlignedRate": null,
+          "questionSplitCount": null,
+          "groupsKeptOnPageRate": null
+        },
+        "unmeasured": [
+          "PHYSICAL_PRINT_SCALE",
+          "LINE_ROLE_REVIEW",
+          "CROSS_PAGE_FLOW_REVIEW",
+          "POINTS_POSITION_REVIEW",
+          "BOX_ROLE_REVIEW"
+        ]
+      }
+    },
+    {
+      "file": "outputs/w3-implementation/mock28-teacher.pdf",
+      "pages": 9,
+      "bytes": 131284,
+      "renderAndInspectMs": 1046.97,
+      "geometry": {
+        "overflowRunCount": 0,
+        "columnOverflowRunCount": 0,
+        "overflowPages": [],
+        "edges": [
+          {
+            "page": 1,
+            "leftPt": 42.52,
+            "rightPt": 549.98,
+            "topPt": 35.76,
+            "bottomPt": 811.21
+          },
+          {
+            "page": 2,
+            "leftPt": 42.52,
+            "rightPt": 549.98,
+            "topPt": 35.76,
+            "bottomPt": 811.21
+          },
+          {
+            "page": 3,
+            "leftPt": 42.52,
+            "rightPt": 549.98,
+            "topPt": 35.76,
+            "bottomPt": 811.21
+          },
+          {
+            "page": 4,
+            "leftPt": 42.52,
+            "rightPt": 549.98,
+            "topPt": 35.76,
+            "bottomPt": 811.21
+          },
+          {
+            "page": 5,
+            "leftPt": 42.52,
+            "rightPt": 549.98,
+            "topPt": 35.76,
+            "bottomPt": 811.21
+          },
+          {
+            "page": 6,
+            "leftPt": 42.52,
+            "rightPt": 550.56,
+            "topPt": 35.76,
+            "bottomPt": 811.21
+          },
+          {
+            "page": 7,
+            "leftPt": 42.52,
+            "rightPt": 552.76,
+            "topPt": 35.76,
+            "bottomPt": 811.21
+          },
+          {
+            "page": 8,
+            "leftPt": 42.52,
+            "rightPt": 552.76,
+            "topPt": 35.76,
+            "bottomPt": 811.21
+          },
+          {
+            "page": 9,
+            "leftPt": 42.52,
+            "rightPt": 552.76,
+            "topPt": 35.76,
+            "bottomPt": 811.21
+          }
+        ]
+      },
+      "dimensionsMm": [
+        [
+          210,
+          297
+        ],
+        [
+          210,
+          297
+        ],
+        [
+          210,
+          297
+        ],
+        [
+          210,
+          297
+        ],
+        [
+          210,
+          297
+        ],
+        [
+          210,
+          297
+        ],
+        [
+          210,
+          297
+        ],
+        [
+          210,
+          297
+        ],
+        [
+          210,
+          297
+        ]
+      ],
+      "symbols": {
+        "①": 33,
+        "②": 33,
+        "③": 33,
+        "④": 33,
+        "⑤": 33
+      },
+      "forbiddenBrandCount": 0,
+      "answerLeakCount": 0,
+      "teacherExplanationCount": 28,
+      "teacherEvidenceCount": 28,
+      "continuationCount": 0,
+      "worksheetEndingPresent": null,
+      "measured": {
+        "pages": 9,
+        "textPages": 9,
+        "values": {
+          "pageWidthMm": 210,
+          "pageHeightMm": 297,
+          "pageSizeVariants": 1,
+          "marginTopMm": 12.614,
+          "marginBottomMm": 10.824,
+          "marginLeftMm": 15,
+          "marginRightMm": 15.978,
+          "columnCount": 1,
+          "columnGapMm": 8.978,
+          "dividerWidthPt": 0.36,
+          "headerTopMm": 12.614,
+          "headerSizePt": 11.5,
+          "headerLineCount": 6,
+          "footerBottomMm": 11.46,
+          "footerSizePt": 9,
+          "bodySizePt": 11.5,
+          "bodyLeadingPt": 17.16,
+          "bodyIndentMm": 0.017,
+          "bodyFamilyCode": 1,
+          "stemSizePt": 11.5,
+          "stemBoldCode": null,
+          "numberSizePt": 14,
+          "numberFormatCode": 1,
+          "pointsMarkCount": 12,
+          "pointsAfterStemRate": null,
+          "choiceMarkerCode": 1,
+          "choiceInlineRate": 0.090909,
+          "groupBoxCount": 0,
+          "givenBoxCount": null,
+          "summaryBoxCount": null,
+          "boxCount": 6,
+          "horizontalRuleWidthPt": 0.36,
+          "underlineWidthPt": null,
+          "underlineLengthMm": null,
+          "blankWidthPt": null,
+          "blankLengthMm": null,
+          "glossSizePt": 10,
+          "glossRightAlignedRate": 1,
+          "questionSplitCount": null,
+          "groupsKeptOnPageRate": 1
+        },
+        "unmeasured": [
+          "PHYSICAL_PRINT_SCALE",
+          "LINE_ROLE_REVIEW",
+          "CROSS_PAGE_FLOW_REVIEW",
+          "POINTS_POSITION_REVIEW",
+          "BOX_ROLE_REVIEW"
+        ]
+      }
+    },
+    {
+      "file": "outputs/w3-implementation/shared5-student.pdf",
+      "pages": 1,
+      "bytes": 54280,
+      "renderAndInspectMs": 279.19,
+      "geometry": {
+        "overflowRunCount": 0,
+        "columnOverflowRunCount": 0,
+        "overflowPages": [],
+        "edges": [
+          {
+            "page": 1,
+            "leftPt": 42.52,
+            "rightPt": 552.76,
+            "topPt": 15.56,
+            "bottomPt": 811.21
+          }
+        ]
+      },
+      "dimensionsMm": [
+        [
+          210,
+          297
+        ]
+      ],
+      "symbols": {
+        "①": 5,
+        "②": 5,
+        "③": 5,
+        "④": 5,
+        "⑤": 5
+      },
+      "forbiddenBrandCount": 0,
+      "answerLeakCount": 0,
+      "teacherExplanationCount": 0,
+      "teacherEvidenceCount": 0,
+      "continuationCount": 0,
+      "worksheetEndingPresent": null,
+      "measured": {
+        "pages": 1,
+        "textPages": 1,
+        "values": {
+          "pageWidthMm": 210,
+          "pageHeightMm": 297,
+          "pageSizeVariants": 1,
+          "marginTopMm": 5.489,
+          "marginBottomMm": 10.824,
+          "marginLeftMm": 15,
+          "marginRightMm": 15,
+          "columnCount": 2,
+          "columnGapMm": null,
+          "dividerWidthPt": 0.36,
+          "headerTopMm": 5.489,
+          "headerSizePt": 11.5,
+          "headerLineCount": 7,
+          "footerBottomMm": 11.46,
+          "footerSizePt": 9,
+          "bodySizePt": 11.5,
+          "bodyLeadingPt": 17.16,
+          "bodyIndentMm": null,
+          "bodyFamilyCode": 1,
+          "stemSizePt": 11.5,
+          "stemBoldCode": null,
+          "numberSizePt": 14,
+          "numberFormatCode": 1,
+          "pointsMarkCount": 5,
+          "pointsAfterStemRate": null,
+          "choiceMarkerCode": 1,
+          "choiceInlineRate": 0,
+          "groupBoxCount": 0,
+          "givenBoxCount": null,
+          "summaryBoxCount": null,
+          "boxCount": 0,
+          "horizontalRuleWidthPt": 0.36,
+          "underlineWidthPt": null,
+          "underlineLengthMm": null,
+          "blankWidthPt": null,
+          "blankLengthMm": null,
+          "glossSizePt": 10,
+          "glossRightAlignedRate": 1,
+          "questionSplitCount": null,
+          "groupsKeptOnPageRate": 1
+        },
+        "unmeasured": [
+          "PHYSICAL_PRINT_SCALE",
+          "LINE_ROLE_REVIEW",
+          "CROSS_PAGE_FLOW_REVIEW",
+          "POINTS_POSITION_REVIEW",
+          "BOX_ROLE_REVIEW"
+        ]
+      }
+    },
+    {
+      "file": "outputs/w3-implementation/worksheet-student.pdf",
+      "pages": 2,
+      "bytes": 60452,
+      "renderAndInspectMs": 518.71,
+      "geometry": {
+        "overflowRunCount": 0,
+        "columnOverflowRunCount": 0,
+        "overflowPages": [],
+        "edges": [
+          {
+            "page": 1,
+            "leftPt": 42.52,
+            "rightPt": 552.76,
+            "topPt": 15.56,
+            "bottomPt": 811.21
+          },
+          {
+            "page": 2,
+            "leftPt": 42.52,
+            "rightPt": 552.76,
+            "topPt": 15.56,
+            "bottomPt": 811.21
+          }
+        ]
+      },
+      "dimensionsMm": [
+        [
+          210,
+          297
+        ],
+        [
+          210,
+          297
+        ]
+      ],
+      "symbols": {
+        "①": 4,
+        "②": 4,
+        "③": 4,
+        "④": 4,
+        "⑤": 4
+      },
+      "forbiddenBrandCount": 0,
+      "answerLeakCount": 0,
+      "teacherExplanationCount": 0,
+      "teacherEvidenceCount": 0,
+      "continuationCount": 1,
+      "worksheetEndingPresent": true,
+      "measured": {
+        "pages": 2,
+        "textPages": 2,
+        "values": {
+          "pageWidthMm": 210,
+          "pageHeightMm": 297,
+          "pageSizeVariants": 1,
+          "marginTopMm": 5.489,
+          "marginBottomMm": 10.824,
+          "marginLeftMm": 15,
+          "marginRightMm": 15,
+          "columnCount": 1,
+          "columnGapMm": null,
+          "dividerWidthPt": null,
+          "headerTopMm": 5.489,
+          "headerSizePt": 11.5,
+          "headerLineCount": 5.5,
+          "footerBottomMm": 11.46,
+          "footerSizePt": 9,
+          "bodySizePt": 11.5,
+          "bodyLeadingPt": 20.53858,
+          "bodyIndentMm": 0.898,
+          "bodyFamilyCode": 1,
+          "stemSizePt": 11.5,
+          "stemBoldCode": null,
+          "numberSizePt": 14,
+          "numberFormatCode": 1,
+          "pointsMarkCount": 3,
+          "pointsAfterStemRate": null,
+          "choiceMarkerCode": 1,
+          "choiceInlineRate": 0.090909,
+          "groupBoxCount": 0,
+          "givenBoxCount": null,
+          "summaryBoxCount": null,
+          "boxCount": 1,
+          "horizontalRuleWidthPt": 0.36,
+          "underlineWidthPt": null,
+          "underlineLengthMm": null,
+          "blankWidthPt": null,
+          "blankLengthMm": null,
+          "glossSizePt": 10,
+          "glossRightAlignedRate": 0.75,
+          "questionSplitCount": null,
+          "groupsKeptOnPageRate": null
+        },
+        "unmeasured": [
+          "PHYSICAL_PRINT_SCALE",
+          "LINE_ROLE_REVIEW",
+          "CROSS_PAGE_FLOW_REVIEW",
+          "POINTS_POSITION_REVIEW",
+          "BOX_ROLE_REVIEW"
+        ]
+      }
+    },
+    {
+      "file": "outputs/w3-implementation/sixty-answer-key.pdf",
+      "pages": 1,
+      "bytes": 32335,
+      "renderAndInspectMs": 209.59,
+      "geometry": {
+        "overflowRunCount": 0,
+        "columnOverflowRunCount": 0,
+        "overflowPages": [],
+        "edges": [
+          {
+            "page": 1,
+            "leftPt": 42.52,
+            "rightPt": 477.8,
+            "topPt": 35.76,
+            "bottomPt": 811.21
+          }
+        ]
+      },
+      "dimensionsMm": [
+        [
+          210,
+          297
+        ]
+      ],
+      "symbols": {
+        "①": 0,
+        "②": 0,
+        "③": 0,
+        "④": 0,
+        "⑤": 0
+      },
+      "forbiddenBrandCount": 0,
+      "answerLeakCount": 0,
+      "teacherExplanationCount": 0,
+      "teacherEvidenceCount": 0,
+      "continuationCount": 0,
+      "worksheetEndingPresent": null,
+      "measured": {
+        "pages": 1,
+        "textPages": 1,
+        "values": {
+          "pageWidthMm": 210,
+          "pageHeightMm": 297,
+          "pageSizeVariants": 1,
+          "marginTopMm": 12.614,
+          "marginBottomMm": 10.824,
+          "marginLeftMm": 15,
+          "marginRightMm": 41.444,
+          "columnCount": 2,
+          "columnGapMm": null,
+          "dividerWidthPt": null,
+          "headerTopMm": 12.614,
+          "headerSizePt": 11.5,
+          "headerLineCount": 8,
+          "footerBottomMm": 11.46,
+          "footerSizePt": 9,
+          "bodySizePt": null,
+          "bodyLeadingPt": null,
+          "bodyIndentMm": null,
+          "bodyFamilyCode": null,
+          "stemSizePt": 11.5,
+          "stemBoldCode": null,
+          "numberSizePt": 11.5,
+          "numberFormatCode": 1,
+          "pointsMarkCount": 0,
+          "pointsAfterStemRate": null,
+          "choiceMarkerCode": null,
+          "choiceInlineRate": null,
+          "groupBoxCount": 0,
+          "givenBoxCount": null,
+          "summaryBoxCount": null,
+          "boxCount": 0,
+          "horizontalRuleWidthPt": 0.36,
+          "underlineWidthPt": null,
+          "underlineLengthMm": null,
+          "blankWidthPt": null,
+          "blankLengthMm": null,
+          "glossSizePt": null,
+          "glossRightAlignedRate": null,
+          "questionSplitCount": null,
+          "groupsKeptOnPageRate": null
+        },
+        "unmeasured": [
+          "PHYSICAL_PRINT_SCALE",
+          "LINE_ROLE_REVIEW",
+          "CROSS_PAGE_FLOW_REVIEW",
+          "POINTS_POSITION_REVIEW",
+          "BOX_ROLE_REVIEW"
+        ]
+      }
+    },
+    {
+      "file": "outputs/w3-implementation/custom-b4-one-column.pdf",
+      "pages": 1,
+      "bytes": 44965,
+      "renderAndInspectMs": 246.47,
+      "geometry": {
+        "overflowRunCount": 0,
+        "columnOverflowRunCount": 0,
+        "overflowPages": [],
+        "edges": [
+          {
+            "page": 1,
+            "leftPt": 56.69,
+            "rightPt": 671.81,
+            "topPt": 14.67,
+            "bottomPt": 1000.73
+          }
+        ]
+      },
+      "dimensionsMm": [
+        [
+          257,
+          364
+        ]
+      ],
+      "symbols": {
+        "①": 0,
+        "②": 0,
+        "③": 0,
+        "④": 0,
+        "⑤": 0
+      },
+      "forbiddenBrandCount": 0,
+      "answerLeakCount": 0,
+      "teacherExplanationCount": 0,
+      "teacherEvidenceCount": 0,
+      "continuationCount": 0,
+      "worksheetEndingPresent": null,
+      "measured": {
+        "pages": 1,
+        "textPages": 1,
+        "values": {
+          "pageWidthMm": 257,
+          "pageHeightMm": 364,
+          "pageSizeVariants": 1,
+          "marginTopMm": 5.177,
+          "marginBottomMm": 10.965,
+          "marginLeftMm": 20,
+          "marginRightMm": 20,
+          "columnCount": 1,
+          "columnGapMm": null,
+          "dividerWidthPt": null,
+          "headerTopMm": 5.177,
+          "headerSizePt": 10,
+          "headerLineCount": 7,
+          "footerBottomMm": 11.46,
+          "footerSizePt": 9,
+          "bodySizePt": 10,
+          "bodyLeadingPt": 13.6693,
+          "bodyIndentMm": 0,
+          "bodyFamilyCode": 2,
+          "stemSizePt": 11.5,
+          "stemBoldCode": null,
+          "numberSizePt": 14,
+          "numberFormatCode": 1,
+          "pointsMarkCount": 5,
+          "pointsAfterStemRate": null,
+          "choiceMarkerCode": null,
+          "choiceInlineRate": null,
+          "groupBoxCount": 1,
+          "givenBoxCount": null,
+          "summaryBoxCount": null,
+          "boxCount": 1,
+          "horizontalRuleWidthPt": 0.36,
+          "underlineWidthPt": null,
+          "underlineLengthMm": null,
+          "blankWidthPt": null,
+          "blankLengthMm": null,
+          "glossSizePt": 10,
+          "glossRightAlignedRate": 1,
+          "questionSplitCount": null,
+          "groupsKeptOnPageRate": 1
+        },
+        "unmeasured": [
+          "PHYSICAL_PRINT_SCALE",
+          "LINE_ROLE_REVIEW",
+          "CROSS_PAGE_FLOW_REVIEW",
+          "POINTS_POSITION_REVIEW",
+          "BOX_ROLE_REVIEW"
+        ]
+      },
+      "customFooterMatches": true,
+      "bodyProbe": {
+        "sizePt": 10,
+        "leadingPt": 16,
+        "firstIndentMm": 5.5
+      }
+    }
+  ],
+  "w1Comparison": [
+    {
+      "key": "pageWidthMm",
+      "references": [
+        296.686,
+        296.686,
+        296.686
+      ],
+      "actual": 210,
+      "deltasPt": null,
+      "status": "not-comparable",
+      "reason": "Different paper/content or unresolved reference role; no equivalence claimed."
+    },
+    {
+      "key": "pageHeightMm",
+      "references": [
+        419.806,
+        419.806,
+        419.806
+      ],
+      "actual": 297,
+      "deltasPt": null,
+      "status": "not-comparable",
+      "reason": "Different paper/content or unresolved reference role; no equivalence claimed."
+    },
+    {
+      "key": "pageSizeVariants",
+      "references": [
+        1,
+        1,
+        1
+      ],
+      "actual": 1,
+      "deltasPt": null,
+      "status": "category-matched",
+      "reason": "Categorical structure match, independent of physical print scale."
+    },
+    {
+      "key": "marginTopMm",
+      "references": [
+        43.299,
+        40.145,
+        43.278
+      ],
+      "actual": 5.489,
+      "deltasPt": null,
+      "status": "not-comparable",
+      "reason": "Different paper/content or unresolved reference role; no equivalence claimed."
+    },
+    {
+      "key": "marginBottomMm",
+      "references": [
+        27.961,
+        30.84,
+        31.348
+      ],
+      "actual": 10.824,
+      "deltasPt": null,
+      "status": "not-comparable",
+      "reason": "Different paper/content or unresolved reference role; no equivalence claimed."
+    },
+    {
+      "key": "marginLeftMm",
+      "references": [
+        30.988,
+        30.988,
+        29.781
+      ],
+      "actual": 15,
+      "deltasPt": null,
+      "status": "not-comparable",
+      "reason": "Different paper/content or unresolved reference role; no equivalence claimed."
+    },
+    {
+      "key": "marginRightMm",
+      "references": [
+        30.6925,
+        30.315,
+        29.6585
+      ],
+      "actual": 15,
+      "deltasPt": null,
+      "status": "not-comparable",
+      "reason": "Different paper/content or unresolved reference role; no equivalence claimed."
+    },
+    {
+      "key": "columnCount",
+      "references": [
+        2,
+        2,
+        2
+      ],
+      "actual": 2,
+      "deltasPt": null,
+      "status": "category-matched",
+      "reason": "Categorical structure match, independent of physical print scale."
+    },
+    {
+      "key": "columnGapMm",
+      "references": [
+        9.536,
+        10.53,
+        10.837
+      ],
+      "actual": 8.978,
+      "deltasPt": null,
+      "status": "not-comparable",
+      "reason": "Different paper/content or unresolved reference role; no equivalence claimed."
+    },
+    {
+      "key": "dividerWidthPt",
+      "references": [
+        0.36,
+        0.36,
+        0.24
+      ],
+      "actual": 0.36,
+      "deltasPt": [
+        0,
+        0,
+        0.12
+      ],
+      "status": "within-1pt",
+      "reason": "Direct PDF coordinate measurement; physical print scale remains unknown."
+    },
+    {
+      "key": "headerTopMm",
+      "references": [
+        34.367,
+        38.346,
+        35.555
+      ],
+      "actual": 5.489,
+      "deltasPt": null,
+      "status": "not-comparable",
+      "reason": "Different paper/content or unresolved reference role; no equivalence claimed."
+    },
+    {
+      "key": "headerSizePt",
+      "references": [
+        32,
+        20,
+        30
+      ],
+      "actual": 11.5,
+      "deltasPt": null,
+      "status": "not-comparable",
+      "reason": "Different paper/content or unresolved reference role; no equivalence claimed."
+    },
+    {
+      "key": "headerLineCount",
+      "references": [
+        3.75,
+        3,
+        1.875
+      ],
+      "actual": 6.667,
+      "deltasPt": null,
+      "status": "not-comparable",
+      "reason": "Different paper/content or unresolved reference role; no equivalence claimed."
+    },
+    {
+      "key": "footerBottomMm",
+      "references": [
+        null,
+        null,
+        null
+      ],
+      "actual": 11.46,
+      "deltasPt": null,
+      "status": "reference-unmeasured",
+      "reason": "Different paper/content or unresolved reference role; no equivalence claimed."
+    },
+    {
+      "key": "footerSizePt",
+      "references": [
+        null,
+        null,
+        null
+      ],
+      "actual": 9,
+      "deltasPt": null,
+      "status": "reference-unmeasured",
+      "reason": "Different paper/content or unresolved reference role; no equivalence claimed."
+    },
+    {
+      "key": "bodySizePt",
+      "references": [
+        11.5,
+        11.5,
+        11.5
+      ],
+      "actual": 11.5,
+      "deltasPt": [
+        0,
+        0,
+        0
+      ],
+      "status": "within-1pt",
+      "reason": "Direct PDF coordinate measurement; physical print scale remains unknown."
+    },
+    {
+      "key": "bodyLeadingPt",
+      "references": [
+        16.68,
+        17.16,
+        17.16
+      ],
+      "actual": 17.16,
+      "deltasPt": [
+        0.48,
+        0,
+        0
+      ],
+      "status": "within-1pt",
+      "reason": "Direct PDF coordinate measurement; physical print scale remains unknown."
+    },
+    {
+      "key": "bodyIndentMm",
+      "references": [
+        3.528,
+        3.803,
+        3.817
+      ],
+      "actual": 3.792,
+      "deltasPt": [
+        0.75,
+        0.03,
+        0.07
+      ],
+      "status": "within-1pt",
+      "reason": "Direct PDF coordinate measurement; physical print scale remains unknown."
+    },
+    {
+      "key": "bodyFamilyCode",
+      "references": [
+        1,
+        1,
+        1
+      ],
+      "actual": 1,
+      "deltasPt": null,
+      "status": "category-matched",
+      "reason": "Categorical structure match, independent of physical print scale."
+    },
+    {
+      "key": "stemSizePt",
+      "references": [
+        11.5,
+        11.5,
+        11.5
+      ],
+      "actual": 11.5,
+      "deltasPt": [
+        0,
+        0,
+        0
+      ],
+      "status": "within-1pt",
+      "reason": "Direct PDF coordinate measurement; physical print scale remains unknown."
+    },
+    {
+      "key": "stemBoldCode",
+      "references": [
+        null,
+        null,
+        null
+      ],
+      "actual": null,
+      "deltasPt": null,
+      "status": "reference-unmeasured",
+      "reason": "Different paper/content or unresolved reference role; no equivalence claimed."
+    },
+    {
+      "key": "numberSizePt",
+      "references": [
+        14,
+        14,
+        14
+      ],
+      "actual": 14,
+      "deltasPt": [
+        0,
+        0,
+        0
+      ],
+      "status": "within-1pt",
+      "reason": "Direct PDF coordinate measurement; physical print scale remains unknown."
+    },
+    {
+      "key": "numberFormatCode",
+      "references": [
+        1,
+        1,
+        1
+      ],
+      "actual": 1,
+      "deltasPt": null,
+      "status": "category-matched",
+      "reason": "Categorical structure match, independent of physical print scale."
+    },
+    {
+      "key": "pointsMarkCount",
+      "references": [
+        10,
+        10,
+        10
+      ],
+      "actual": 18,
+      "deltasPt": null,
+      "status": "not-comparable",
+      "reason": "Different paper/content or unresolved reference role; no equivalence claimed."
+    },
+    {
+      "key": "pointsAfterStemRate",
+      "references": [
+        null,
+        null,
+        null
+      ],
+      "actual": null,
+      "deltasPt": null,
+      "status": "reference-unmeasured",
+      "reason": "Different paper/content or unresolved reference role; no equivalence claimed."
+    },
+    {
+      "key": "choiceMarkerCode",
+      "references": [
+        1,
+        1,
+        1
+      ],
+      "actual": 1,
+      "deltasPt": null,
+      "status": "category-matched",
+      "reason": "Categorical structure match, independent of physical print scale."
+    },
+    {
+      "key": "choiceInlineRate",
+      "references": [
+        0.097436,
+        0.100529,
+        0.111702
+      ],
+      "actual": 0.090909,
+      "deltasPt": null,
+      "status": "not-comparable",
+      "reason": "Different paper/content or unresolved reference role; no equivalence claimed."
+    },
+    {
+      "key": "groupBoxCount",
+      "references": [
+        0,
+        0,
+        0
+      ],
+      "actual": 0,
+      "deltasPt": null,
+      "status": "not-comparable",
+      "reason": "Different paper/content or unresolved reference role; no equivalence claimed."
+    },
+    {
+      "key": "givenBoxCount",
+      "references": [
+        null,
+        null,
+        null
+      ],
+      "actual": null,
+      "deltasPt": null,
+      "status": "reference-unmeasured",
+      "reason": "Different paper/content or unresolved reference role; no equivalence claimed."
+    },
+    {
+      "key": "summaryBoxCount",
+      "references": [
+        null,
+        null,
+        null
+      ],
+      "actual": null,
+      "deltasPt": null,
+      "status": "reference-unmeasured",
+      "reason": "Different paper/content or unresolved reference role; no equivalence claimed."
+    },
+    {
+      "key": "boxCount",
+      "references": [
+        6,
+        6,
+        8
+      ],
+      "actual": 6,
+      "deltasPt": null,
+      "status": "not-comparable",
+      "reason": "Different paper/content or unresolved reference role; no equivalence claimed."
+    },
+    {
+      "key": "horizontalRuleWidthPt",
+      "references": [
+        0.36,
+        0.479,
+        0.36
+      ],
+      "actual": 0.36,
+      "deltasPt": [
+        0,
+        0.12,
+        0
+      ],
+      "status": "within-1pt",
+      "reason": "Direct PDF coordinate measurement; physical print scale remains unknown."
+    },
+    {
+      "key": "underlineWidthPt",
+      "references": [
+        null,
+        null,
+        null
+      ],
+      "actual": null,
+      "deltasPt": null,
+      "status": "reference-unmeasured",
+      "reason": "Different paper/content or unresolved reference role; no equivalence claimed."
+    },
+    {
+      "key": "underlineLengthMm",
+      "references": [
+        null,
+        null,
+        null
+      ],
+      "actual": null,
+      "deltasPt": null,
+      "status": "reference-unmeasured",
+      "reason": "Different paper/content or unresolved reference role; no equivalence claimed."
+    },
+    {
+      "key": "blankWidthPt",
+      "references": [
+        null,
+        null,
+        null
+      ],
+      "actual": null,
+      "deltasPt": null,
+      "status": "reference-unmeasured",
+      "reason": "Different paper/content or unresolved reference role; no equivalence claimed."
+    },
+    {
+      "key": "blankLengthMm",
+      "references": [
+        null,
+        null,
+        null
+      ],
+      "actual": null,
+      "deltasPt": null,
+      "status": "reference-unmeasured",
+      "reason": "Different paper/content or unresolved reference role; no equivalence claimed."
+    },
+    {
+      "key": "glossSizePt",
+      "references": [
+        10,
+        10,
+        10
+      ],
+      "actual": 10,
+      "deltasPt": [
+        0,
+        0,
+        0
+      ],
+      "status": "within-1pt",
+      "reason": "Direct PDF coordinate measurement; physical print scale remains unknown."
+    },
+    {
+      "key": "glossRightAlignedRate",
+      "references": [
+        1,
+        0.9375,
+        0.882353
+      ],
+      "actual": 1,
+      "deltasPt": null,
+      "status": "not-comparable",
+      "reason": "Different paper/content or unresolved reference role; no equivalence claimed."
+    },
+    {
+      "key": "questionSplitCount",
+      "references": [
+        null,
+        null,
+        null
+      ],
+      "actual": null,
+      "deltasPt": null,
+      "status": "reference-unmeasured",
+      "reason": "Different paper/content or unresolved reference role; no equivalence claimed."
+    },
+    {
+      "key": "groupsKeptOnPageRate",
+      "references": [
+        0.666667,
+        0.666667,
+        0.666667
+      ],
+      "actual": 1,
+      "deltasPt": null,
+      "status": "not-comparable",
+      "reason": "Different paper/content or unresolved reference role; no equivalence claimed."
+    }
+  ],
+  "unresolved": [
+    "PHYSICAL_PRINT_SCALE",
+    "LINE_ROLE_REVIEW",
+    "CROSS_PAGE_FLOW_REVIEW",
+    "POINTS_POSITION_REVIEW",
+    "BOX_ROLE_REVIEW"
+  ],
+  "bundle": {
+    "node": "v25.9.0",
+    "platform": "darwin",
+    "files": 266,
+    "uncompressedBytes": 42697136,
+    "limitBytes": 250000000,
+    "workerAndFontsVerified": true,
+    "deployed": false
+  },
+  "fontHashes": {
+    "NotoSansSymbols.ttf": "f7e7e04b4a24b6c78893d50cbfd2b2f6cae49617ab047bfef668d252adb128f7",
+    "NanumMyeongjo-Bold.ttf": "bc9ed8e60d93fe6db054b8fb988481b625f2eef8cb2317ad0e9834681b8fe3f3",
+    "NanumMyeongjo-Regular.ttf": "7ed9e8653a8ed04285d51dc343ffea6eb3d9c73afc27383ea8929ee4ffd03205",
+    "NanumGothic-Bold.ttf": "f96298f9fb18e364d2370f4c3ce948ac67a2b61af992d7234bc15c42b033c674",
+    "NanumGothic-Regular.ttf": "76f45ef4a6bcff344c837c95a7dcc26e017e38b5846d5ae0cdcb5b86be2e2d31"
+  }
+}
