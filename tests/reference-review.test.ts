@@ -4,6 +4,7 @@ import { PDFDocument, StandardFonts, degrees } from 'pdf-lib';
 import { readReadingItems } from '../lib/calibration/reading-items.ts';
 import { readTextPdf, type PdfLine, type TextPdfDocument } from '../lib/format-import/text-pdf.ts';
 import { measureDocumentLayout } from '../lib/format-import/measure-text-pdf.ts';
+import { measureDifficulty } from '../lib/difficulty/metrics.ts';
 
 test('gloss counts include multiple entries, multiword terms and entries after choices', () => {
   const texts = [
@@ -78,4 +79,58 @@ test('horizontal italic shear retains the horizontal baseline and font height', 
   const document = await readTextPdf(await pdf.save());
   assert.equal(document.pages[0].hasNonHorizontalText, false);
   assert.equal(measureDocumentLayout(document).values.bodySizePt, 12);
+});
+
+test('non-shared group headers end the previous choices without changing their metrics', () => {
+  const texts = [
+    '37. 순서를 고르시오.',
+    '(A) Small teams share ideas.',
+    '① (B)-(C)-(A)',
+    '② (C)-(A)-(B)',
+    '③ (C)-(B)-(A)',
+    '④ (A)-(C)-(B)',
+    '⑤ (B)-(A)-(C)',
+    '[38~39] 다음 안내문은 선택지가 아닙니다.',
+    '다음 문항의 지시가 이어집니다.',
+    '38. 문장을 넣으시오.',
+    'Another team builds tools.',
+  ];
+  const lines: PdfLine[] = texts.map((text, index) => ({
+    text,
+    x: 40,
+    y: 120 + index * 20,
+    baseline: 132 + index * 20,
+    width: 200,
+    height: 12,
+    size: 12,
+    familyCode: 1,
+    boldCode: 0,
+    column: 0,
+    runs: [],
+  }));
+  const document: TextPdfDocument = {
+    pages: [
+      {
+        number: 1,
+        width: 600,
+        height: 800,
+        rotation: 0,
+        lines,
+        runs: [],
+        segments: [],
+        rectangles: [],
+      },
+    ],
+  };
+  const items = readReadingItems(document, new Map([[37, 5]]));
+  const metrics = measureDifficulty(items[0]);
+  assert.equal(metrics.choiceLengthMean, 3);
+  assert.equal(metrics.choiceLengthStdDev, 0);
+  assert.equal(metrics.choiceLengthRange, 0);
+  assert.equal(metrics.answerUniqueLongest, 0);
+  assert.equal(
+    items[0].choices.some((choice) => choice.includes('[38~39]')),
+    false,
+  );
+  assert.equal(items[1].passage, 'Another team builds tools.');
 });

@@ -86,16 +86,14 @@ export function readReadingItems(
       )
       .sort((a, b) => a.column - b.column || a.y - b.y);
     for (const line of lines) {
-      const group = line.text.match(/^\[\s*(41|43)\s*[~～-]\s*(42|45)\s*\]/);
+      const group = line.text.match(/^\s*\[\s*(\d{1,2})\s*[~～-]\s*(\d{1,2})\s*\]/);
       if (group) {
-        shared = {
-          key: `${group[1]}-${group[2]}`,
-          first: Number(group[1]),
-          last: Number(group[2]),
-          lines: [],
-        };
+        const first = Number(group[1]),
+          last = Number(group[2]);
+        const sharesPassage = (first === 41 && last === 42) || (first === 43 && last === 45);
+        shared = sharesPassage ? { key: `${first}-${last}`, first, last, lines: [] } : null;
         current = null;
-        collectShared = true;
+        collectShared = sharesPassage;
         continue;
       }
       const anchor = line.text.match(/^\s*(\d{1,2})\.(?:\s|$)/);

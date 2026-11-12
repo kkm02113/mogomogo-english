@@ -1,13 +1,13 @@
 # W1 핸드오프 — 기준 측정·평가 기반
 
-작성일: 2026-11-11. W1만 수행했다. W2는 시작하지 않았다.
+작성일: 2026-11-11. 검증·검토 갱신: 2026-11-12. W1만 수행했다. W2는 시작하지 않았다.
 
 ## 이어받을 위치
 
 - 저장소: https://github.com/kkm02113/mogomogo-english
 - 브랜치: `codex/w1-reference-baseline`, 기준 main: `aa9b1e8758d0138a53cb8ef9400656437970415e`.
 - 작업 폴더: `/Users/kkangmay/.codex/worktrees/w0-b-cleanup-ci/web`. 폴더 이름에 W0-B가 남아 있지만 현재 브랜치는 W1이다.
-- PR: [W1 PR #4](https://github.com/kkm02113/mogomogo-english/pull/4). 검토 대기로 열어 두었으며 자동 병합은 설정하지 않았다.
+- PR: [W1 PR #4](https://github.com/kkm02113/mogomogo-english/pull/4). 최종 병합 상태와 커밋별 검사 결과는 PR에서 확인한다.
 
 ## 생성한 결과
 
@@ -49,20 +49,22 @@ npm run calibrate:reading -- --input-dir /Users/kkangmay/Project/mogomogo/web/pr
 | --- | --- |
 | `npm run lint` | 통과 |
 | `npx tsc --noEmit` | 통과 |
-| `npm test` | 100개 중 98개 통과, 기존 실제 계정 검사 2개 건너뜀. 새 합성 검사 32개 통과 |
+| `npm test` | 101개 중 99개 통과, 기존 실제 계정 검사 2개 건너뜀. 새 합성 검사 33개 통과 |
 | `npm run build` | 통과 |
 | `npm run format:check` | 통과 |
 | `npm run test:e2e` | Chromium 19개 통과 |
 
 로컬 Node는 v25.9.0이다. 원격 검증은 기존 Ubuntu/Node 22 CI를 사용하며 최신 커밋별 결과는 [PR #4 Checks](https://github.com/kkm02113/mogomogo-english/pull/4/checks)에 기록된다.
 
-코드 커밋 `80e350f`의 [첫 CI #3](https://github.com/kkm02113/mogomogo-english/actions/runs/43040111887)는 설치·린트·타입·단위·빌드·포맷까지 통과했다. Chromium 시스템 의존성 설치 중 `archive.ubuntu.com`·`security.ubuntu.com` 등의 DNS 조회가 실패해 종료됐으며 원격 E2E는 실행되지 않았다. 테스트 실패와 구분한다. 핸드오프 문서 커밋에서 새 러너로 전체 검사를 다시 실행하며, 최종 상태는 위 PR Checks와 PR 본문에 기록한다. CI 설정이나 검사 강도는 바꾸지 않았다.
+초기 [CI #3](https://github.com/kkm02113/mogomogo-english/actions/runs/43040111887)와 [CI #4](https://github.com/kkm02113/mogomogo-english/actions/runs/43042413763)의 첫 시도는 코드 검사 통과 후 Ubuntu 서버 DNS 오류로 Chromium 설치에 실패했다. 2026-11-12에 커밋 `8d3688f`의 CI #4를 재실행해 원격 E2E까지 모두 통과했다. 아래 추가 검토 수정이 반영된 최종 커밋과 병합 결과의 검사는 위 PR Checks·PR 본문에 기록한다. CI 설정이나 검사 강도는 바꾸지 않았다.
 
 독립 리뷰의 중요 지적 2건을 합성 검사에서 수정 전 실패·수정 후 통과로 검증했다. 각주는 다중·다단어 항목을 각각 세고 선택지에서 제거한다. 글자 자체의 회전은 네 모서리 변환으로 경계를 계산하고 수평 역할 측정은 미측정 처리한다. 수평 이탤릭 기울기는 지원한다. 두 산출물은 수정 후 재생성했다.
 
+2026-11-12 병합 전 독립 검토에서 일반 번호 범위 안내문이 이전 문항의 마지막 선택지에 붙는 중요 결함 1건을 추가로 찾았다. 모든 번호 범위 안내를 경계로 처리하고 공유 지문 수집은 41~42·43~45에만 적용했다. 합성 회귀 검사가 수정 전 실패·수정 후 통과했고, 기준 PDF 3쌍을 두 번 다시 측정했다. 37번 선택지 길이는 세 회차 모두 평균 3·표준편차 0·범위 0으로 교정됐다. 원문과 정답 번호는 저장하지 않았다.
+
 검토 중 판단: 전체 시각 일치와 모든 지문의 의미 단위 추출 정확성은 W1에서 확정하지 않았다. 수치 기준으로만 사용하고 W3에서 사람이 비교한다. 이를 생략하면 자동 추출 오차가 조판 기준에 반영될 수 있다. 어휘 도입은 사용자 승인 전 null로 유지하며, 승인 전에는 해당 난이도 비교를 할 수 없다.
 
-수정 후 최종 산출물 SHA-256: 양식 보고서 `bde792b1e07c893609c93c354cb1bb0af5a3ebbb4084664b895243b9744246b2`, 보정 JSON `bfc75ec640ff0eddeca1f54704ffde46324697b2e271eeec8b6ef2906107c408`. 두 차례 실행 결과가 같고 입력 PDF 6개는 불변이었다. 미뤄 둔 경미한 리뷰 지적은 없다.
+수정 후 최종 산출물 SHA-256: 양식 보고서 `bde792b1e07c893609c93c354cb1bb0af5a3ebbb4084664b895243b9744246b2`, 보정 JSON `157367df36d7e5b5d54e00a229d83226e3336b1ca8d49453112f1f38996b1775`. 두 차례 실행 결과가 같고 입력 PDF 6개는 불변이었다. 미뤄 둔 경미한 리뷰 지적은 없다.
 
 ## 배포·보안 제약
 
@@ -72,7 +74,7 @@ PR 코드 커밋 `80e350f`의 [Preview 기록](https://vercel.com/kkm02113s-proj
 
 ## 다음 작업
 
-W1 PR의 CI와 미측정·승인 항목을 검토하고 사용자가 병합한 뒤 W2 브랜치를 최신 main에서 만든다. 현재 계획의 `07-codex-prompts.md` W2 블록은 아래와 같다. 한 단계만 진행한다.
+W1 PR의 main 병합 상태와 미측정·승인 항목을 확인하고 W2 브랜치를 최신 main에서 만든다. 현재 계획의 `07-codex-prompts.md` W2 블록은 아래와 같다. 한 단계만 진행한다.
 
 ```text
 작업: W2 문항 모델 v2, 유형 레지스트리

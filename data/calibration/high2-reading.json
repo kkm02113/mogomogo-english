@@ -388,10 +388,10 @@
         "outsideBasicVocabularyRatio": { "count": 0, "p10": null, "p90": null },
         "glossCount": { "count": 3, "p10": 0.2, "p90": 1.8 },
         "clauseMarkerCount": { "count": 3, "p10": 14.6, "p90": 19.4 },
-        "choiceLengthMean": { "count": 3, "p10": 5, "p90": 5 },
-        "choiceLengthStdDev": { "count": 3, "p10": 4, "p90": 4 },
-        "choiceLengthRange": { "count": 3, "p10": 10, "p90": 10 },
-        "answerUniqueLongest": { "count": 3, "p10": 0.2, "p90": 1 },
+        "choiceLengthMean": { "count": 3, "p10": 3, "p90": 3 },
+        "choiceLengthStdDev": { "count": 3, "p10": 0, "p90": 0 },
+        "choiceLengthRange": { "count": 3, "p10": 0, "p90": 0 },
+        "answerUniqueLongest": { "count": 3, "p10": 0, "p90": 0 },
         "answerUniqueFormat": { "count": 3, "p10": 0, "p90": 0 }
       }
     },
@@ -823,10 +823,10 @@
         "outsideBasicVocabularyRatio": { "count": 0, "p10": null, "p90": null },
         "glossCount": { "count": 6, "p10": 0, "p90": 2.5 },
         "clauseMarkerCount": { "count": 6, "p10": 10.5, "p90": 18.5 },
-        "choiceLengthMean": { "count": 6, "p10": 3, "p90": 5 },
-        "choiceLengthStdDev": { "count": 6, "p10": 0, "p90": 4 },
-        "choiceLengthRange": { "count": 6, "p10": 0, "p90": 10 },
-        "answerUniqueLongest": { "count": 6, "p10": 0, "p90": 1 },
+        "choiceLengthMean": { "count": 6, "p10": 3, "p90": 3 },
+        "choiceLengthStdDev": { "count": 6, "p10": 0, "p90": 0 },
+        "choiceLengthRange": { "count": 6, "p10": 0, "p90": 0 },
+        "answerUniqueLongest": { "count": 6, "p10": 0, "p90": 0 },
         "answerUniqueFormat": { "count": 6, "p10": 0, "p90": 0 }
       }
     },
