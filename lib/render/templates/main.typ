@@ -27,11 +27,11 @@
   footer: context {
     if continuing.get() { place(left, text(size: pt(p.footer.sizePt), "다음 쪽에 계속")) }
     if p.footer.pageNumber != "none" {
-      let label = if p.footer.pageNumber == "n/total" { counter(page).display("1 / 1", both: true) } else if p.footer.pageNumber == "- n -" { [– #counter(page).display() –] } else { counter(page).display() }
+      let label = if p.footer.pageNumber == "n/total" { counter(page).display("1 / 1", both: true) } else if p.footer.pageNumber == "- n -" { [#text("- ")#counter(page).display()#text(" -")] } else { counter(page).display() }
       align(al(p.footer.align), text(size: pt(p.footer.sizePt), label))
     }
   },
-  background: if p.columns.count == 2 and p.columns.divider.show { place(top + center, dy: mm(p.page.margin.top), line(end: (0pt, mm(p.page.heightMm - p.page.margin.top - p.page.margin.bottom)), stroke: pt(p.columns.divider.widthPt))) } else { none },
+  background: if input.variant != "answer-key" and p.columns.count == 2 and p.columns.divider.show { place(top + center, dy: mm(p.page.margin.top), line(end: (0pt, mm(p.page.heightMm - p.page.margin.top - p.page.margin.bottom)), stroke: pt(p.columns.divider.widthPt))) } else { none },
 )
 #set text(font: (if p.type.body.family == "serif" { "NanumMyeongjo" } else { "NanumGothic" }, "Noto Sans Symbols"), size: pt(p.type.body.sizePt), lang: "ko", top-edge: .8em, bottom-edge: .2em)
 #set par(leading: pt(p.type.body.leading - p.type.body.sizePt * .8), spacing: mm(m.paragraphGapMm))

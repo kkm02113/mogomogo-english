@@ -3,6 +3,12 @@ import assert from 'node:assert/strict';
 import { PDFDocument } from 'pdf-lib';
 import { renderExamPdf } from '../lib/render/server.ts';
 import { examFixture } from './fixtures/exam-v2.ts';
+import { defaultLayoutProfile } from '../lib/render/defaults.ts';
+import { examV2Schema } from '../lib/domain/exam-v2.ts';
+import { readVectors } from '../lib/format-import/geometry.ts';
+import type { TextItem, TextMarkedContent } from 'pdfjs-dist/types/src/display/api';
+
+const isTextItem = (item: TextItem | TextMarkedContent): item is TextItem => 'str' in item;
 
 const ready = () => {
   const exam = examFixture();
@@ -128,7 +134,7 @@ test('body indentation affects the first line only', async () => {
   const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
   const doc = await pdfjs.getDocument({ data: bytes }).promise;
   const content = await (await doc.getPage(1)).getTextContent();
-  const lines = content.items.filter((item) => 'str' in item && item.str.includes('IndentProbe'));
+  const lines = content.items.filter(isTextItem).filter((item) => item.str.includes('IndentProbe'));
   assert.ok(lines.length >= 2);
   assert.ok(
     lines[0].transform[4] > lines[1].transform[4] + 5,
@@ -171,11 +177,52 @@ test('short Korean choices share a row under the character limit', async () => {
   const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
   const doc = await pdfjs.getDocument({ data: bytes }).promise;
   const content = await (await doc.getPage(1)).getTextContent();
-  const choices = content.items.filter(
-    (item) => 'str' in item && /가나다라|마바사아/.test(item.str),
-  );
+  const choices = content.items
+    .filter(isTextItem)
+    .filter((item) => /가나다라|마바사아/.test(item.str));
   assert.ok(choices.length > 0);
   if (choices.length > 1) assert.equal(choices[0].transform[5], choices[1].transform[5]);
   else assert.match(choices[0].str, /가나다라.*마바사아/);
+  await doc.cleanup();
+});
+
+test('only two-column question layouts have a central divider', async () => {
+  const { DOMMatrix, ImageData, Path2D } = await import('@napi-rs/canvas');
+  Object.assign(globalThis, { DOMMatrix, ImageData, Path2D });
+  const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
+  async function centralDivider(variant: 'student' | 'answer-key') {
+    const doc = await pdfjs.getDocument({ data: await renderExamPdf(ready(), variant) }).promise;
+    const page = await doc.getPage(1);
+    const vectors = readVectors(await page.getOperatorList(), pdfjs.OPS, [1, 0, 0, 1, 0, 0]);
+    const middle = page.view[2] / 2;
+    const found = vectors.segments.some(
+      (line) =>
+        Math.abs(line.x1 - middle) < 1 &&
+        Math.abs(line.x2 - middle) < 1 &&
+        Math.abs(line.y2 - line.y1) > 500,
+    );
+    await doc.cleanup();
+    return found;
+  }
+  assert.equal(await centralDivider('student'), true);
+  assert.equal(await centralDivider('answer-key'), false);
+});
+
+test('dash page numbers use ASCII hyphens', async () => {
+  const exam = ready();
+  const profile = defaultLayoutProfile(examV2Schema.parse(exam).settings);
+  profile.footer.pageNumber = '- n -';
+  const { DOMMatrix, ImageData, Path2D } = await import('@napi-rs/canvas');
+  Object.assign(globalThis, { DOMMatrix, ImageData, Path2D });
+  const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
+  const doc = await pdfjs.getDocument({ data: await renderExamPdf(exam, 'student', profile) })
+    .promise;
+  const content = await (await doc.getPage(1)).getTextContent();
+  const footer = content.items
+    .filter(isTextItem)
+    .filter((item) => item.transform[5] < 40)
+    .map((item) => item.str)
+    .join(' ');
+  assert.match(footer, /-\s*1\s*-/);
   await doc.cleanup();
 });
