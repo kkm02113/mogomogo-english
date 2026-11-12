@@ -3,6 +3,8 @@ import { issue, type CommonQuestion, type Rule } from './common.ts';
 export const marked =
   (kind: 'circled' | 'letter' | 'slot', underline = false): Rule =>
   (question, ctx) => {
+    // Reference-only bodies are checked after passage resolution in ExamV2.
+    if (!question.segments && question.passageId) return;
     const segments = question.segments || [];
     const marks = segments.filter((segment) => segment.mark);
     if (
@@ -16,10 +18,12 @@ export const marked =
       issue(ctx, 'INVALID_MARKS', ['segments']);
   };
 export const underlined: Rule = (question, ctx) => {
+  if (!question.segments && question.passageId) return;
   if ((question.segments || []).filter((segment) => segment.style === 'underline').length !== 1)
     issue(ctx, 'EXPECTED_ONE_UNDERLINE', ['segments']);
 };
 export const blank: Rule = (question, ctx) => {
+  if (!question.segments && question.passageId) return;
   if ((question.segments || []).filter((segment) => segment.style === 'blank').length !== 1)
     issue(ctx, 'EXPECTED_ONE_BLANK', ['segments']);
 };
@@ -58,8 +62,10 @@ export const order =
   };
 export const summary: Rule = (question: CommonQuestion, ctx) => {
   const blanks = question.data?.summary.filter((segment) => segment.style === 'blank') || [];
+  const marks = question.data?.summary.filter((segment) => segment.mark) || [];
   if (
     blanks.length !== 2 ||
+    marks.length !== 2 ||
     blanks.some((segment) => segment.mark?.kind !== 'letter') ||
     [...blanks.map((segment) => segment.mark?.index)].sort().join(',') !== '1,2'
   )

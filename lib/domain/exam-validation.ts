@@ -1,5 +1,7 @@
 import type { z } from 'zod';
 import type { ExamV2 } from './exam-v2.ts';
+import { questionSchema } from '../question-types/index.ts';
+import { effectiveSegments, questionEvidenceText } from './question-body.ts';
 
 export function validateExamGraph(exam: ExamV2, ctx: z.RefinementCtx) {
   const fail = (message: string, path: (string | number)[]) =>
@@ -37,10 +39,17 @@ export function validateExamGraph(exam: ExamV2, ctx: z.RefinementCtx) {
     const number = question.number ?? exam.settings.startNumber + index;
     if (numbers.has(number) || number > 999) fail('INVALID_QUESTION_NUMBER', [...path, 'number']);
     numbers.add(number);
-    const source = question.passageId
-      ? passages.get(question.passageId)?.segments
-      : question.segments;
-    const text = (source || []).map((segment) => segment.text).join('');
+    const passage = question.passageId ? passages.get(question.passageId) : undefined;
+    if (!question.segments && passage) {
+      const resolved = questionSchema.safeParse({
+        ...question,
+        segments: effectiveSegments(question, passage),
+      });
+      if (!resolved.success)
+        for (const issue of resolved.error.issues)
+          ctx.addIssue({ ...issue, path: [...path, ...issue.path] });
+    }
+    const text = questionEvidenceText(question, passage);
     question.evidence.forEach((evidence, evidenceIndex) => {
       if (
         evidence.start !== undefined &&
