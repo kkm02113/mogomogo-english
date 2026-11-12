@@ -70,6 +70,9 @@ import {
   typeLabel,
   validQuestion,
   canExport,
+  toExamView,
+  readExamDraft,
+  toExamV2,
   type Exam,
   type Question,
   type QuestionType,
@@ -97,6 +100,8 @@ async function api(url: string, options?: RequestInit) {
     throw new Error('서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.');
   }
   if (!res.ok) throw new Error(data.error || '요청을 처리하지 못했습니다.');
+  if (data.exams) data.exams = data.exams.map(toExamView);
+  if (data.exam) data.exam = toExamView(data.exam);
   return data;
 }
 const json = (value: unknown) => JSON.stringify(value);
@@ -210,7 +215,7 @@ export default function Home() {
       try {
         const draft = sessionStorage.getItem('mogo_draft');
         if (draft) {
-          setExam(JSON.parse(draft) as Exam);
+          setExam(readExamDraft(JSON.parse(draft)));
           setView('review');
           sessionStorage.removeItem('mogo_draft');
         }
@@ -404,7 +409,7 @@ export default function Home() {
       await api('/api/exams', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: json({ exam }),
+        body: json({ exam: toExamV2(exam) }),
       });
       if (epoch !== accountEpoch.current) return;
       setSaved((prev) => [exam, ...prev.filter((e) => e.id !== exam.id)]);
@@ -1121,7 +1126,7 @@ export default function Home() {
                 {exam.questions.map((q, i) => (
                   <section className="paper-question" key={q.id}>
                     <h3>
-                      {i + 1}. {q.prompt}
+                      {q.number ?? i + 1}. {q.prompt}
                     </h3>
                     {answers ? (
                       <>
@@ -1194,7 +1199,7 @@ function QuestionCard({
     <section className={'question-card ' + (q.reviewed ? 'is-reviewed' : '')}>
       <header>
         <div>
-          <span className="question-number">{String(index + 1).padStart(2, '0')}</span>
+          <span className="question-number">{String(q.number ?? index + 1).padStart(2, '0')}</span>
           <span className="type-tag">{typeLabel(q.type)}</span>
         </div>
         <Button variant="ghost" onClick={() => setEditing(!editing)}>

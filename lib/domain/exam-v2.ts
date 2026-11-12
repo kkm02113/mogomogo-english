@@ -51,7 +51,7 @@ export const examV2ObjectSchema = z
       .max(100)
       .refine((value) => !!value.trim()),
     settings: examSettingsSchema,
-    passages: z.array(passageSchema).max(60),
+    passages: z.array(passageSchema).max(61),
     groups: z.array(groupSchema).max(60),
     questions: z.array(questionSchema).min(1).max(60),
     difficulty: difficultyLevelSchema,
