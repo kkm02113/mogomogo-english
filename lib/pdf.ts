@@ -89,13 +89,13 @@ export async function buildPdf(exam: Exam, answers: boolean, fontBytes: Uint8Arr
   for (const [i, q] of exam.questions.entries()) {
     const parts = answers
       ? [
-          { text: `${i + 1}. ${q.prompt}`, size: 11, step: 18, gap: 10 },
+          { text: `${q.number ?? i + 1}. ${q.prompt}`, size: 11, step: 18, gap: 10 },
           { text: `정답: ${q.answer}`, size: 10, step: 16, gap: 8 },
           { text: `해설: ${q.explanation}`, size: 10, step: 16, gap: 8 },
           { text: `근거: ${q.evidence}`, size: 10, step: 16, gap: 0 },
         ]
       : [
-          { text: `${i + 1}. ${q.prompt}`, size: 11, step: 18, gap: 10 },
+          { text: `${q.number ?? i + 1}. ${q.prompt}`, size: 11, step: 18, gap: 10 },
           { text: q.passage, size: 10, step: 16, gap: 12 },
           ...q.choices.map((c, j) => ({ text: `(${j + 1}) ${c}`, size: 10, step: 16, gap: 3 })),
           ...(!q.choices.length

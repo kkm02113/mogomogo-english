@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { listExams, saveExam, deleteExam } from '../lib/exam-store.ts';
 import { createSampleExam } from '../lib/sample.ts';
+import { toExamV2 } from '../lib/domain/legacy.ts';
 
 test('saved exams are returned from the caller-scoped query', async () => {
   const exam = createSampleExam();
@@ -15,7 +16,7 @@ test('saved exams are returned from the caller-scoped query', async () => {
       };
     },
   };
-  assert.deepEqual(await listExams(client as never), [exam]);
+  assert.deepEqual(await listExams(client as never), [toExamV2(exam)]);
 });
 
 test('saving delegates quota and ownership enforcement to one atomic database function', async () => {
@@ -24,7 +25,7 @@ test('saving delegates quota and ownership enforcement to one atomic database fu
   const client = {
     rpc: async (name: string, args: unknown) => {
       assert.equal(name, 'save_exam');
-      assert.deepEqual(args, { p_id: exam.id, p_data: exam });
+      assert.deepEqual(args, { p_id: exam.id, p_data: toExamV2(exam) });
       called = true;
       return { data: true, error: null };
     },
@@ -37,7 +38,11 @@ test('quota and cross-account ID collision fail without overwrite', async () => 
   const exam = createSampleExam();
   for (const message of ['exam quota exceeded', 'exam id belongs to another user']) {
     const client = { rpc: async () => ({ data: null, error: { message } }) };
-    await assert.rejects(saveExam(client as never, exam));
+    await assert.rejects(saveExam(client as never, exam), (error: unknown) => {
+      assert.equal((error as { status: number }).status, 409);
+      if (message === 'exam quota exceeded') assert.match((error as Error).message, /300개/);
+      return true;
+    });
   }
 });
 
