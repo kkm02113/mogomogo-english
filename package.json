@@ -12,6 +12,8 @@
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",
     "test": "node --experimental-strip-types --test tests/*.test.ts",
     "evaluate:models": "node --experimental-strip-types scripts/evaluate-models.mjs",
+    "measure:references": "node --experimental-strip-types scripts/measure-reference-layout.mjs",
+    "calibrate:reading": "node --experimental-strip-types scripts/build-calibration.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test:e2e": "playwright test"
