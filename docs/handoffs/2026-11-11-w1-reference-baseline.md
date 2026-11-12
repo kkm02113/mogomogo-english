@@ -76,6 +76,8 @@ PR 코드 커밋 `80e350f`의 [Preview 기록](https://vercel.com/kkm02113s-proj
 
 ## 다음 작업
 
+2026-11-12: W1은 PR #4로 main(`893f995`)에 병합됐다. 이어지는 W2 구현·검증·현재 제약은 [W2 핸드오프](2026-11-12-w2-exam-v2-registry.md)를 참고한다. 아래는 W1 당시의 시작 안내다.
+
 W1 PR의 main 병합 상태와 미측정·승인 항목을 확인하고 W2 브랜치를 최신 main에서 만든다. 현재 계획의 `07-codex-prompts.md` W2 블록은 아래와 같다. 한 단계만 진행한다.
 
 ```text

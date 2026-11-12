@@ -843,7 +843,9 @@ export default function Home() {
                   {exam.qualityWarnings.map((w) => (
                     <article key={w.id}>
                       <strong>
-                        {exam.questions.findIndex((q) => q.id === w.questionId) + 1}번 · {w.reason}
+                        {exam.questions.find((q) => q.id === w.questionId)?.number ??
+                          exam.questions.findIndex((q) => q.id === w.questionId) + 1}
+                        번 · {w.reason}
                       </strong>
                       <p>{w.evidence}</p>
                       <button

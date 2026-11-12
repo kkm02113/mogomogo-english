@@ -1,0 +1,61 @@
+# W2 핸드오프 — 문항 모델 v2와 유형 레지스트리
+
+작성일: 2026-11-12. W2만 수행한다. Vercel 중지 유지, 운영 SQL·환경 변수 변경·실제 모델 호출 없음.
+
+## 이어받을 위치
+
+- 저장소: https://github.com/kkm02113/mogomogo-english
+- 브랜치: `codex/w2-exam-v2-registry`, 시작 main: `893f99502be233a9b269048297dba8f2fa4eac68` (W1 PR #4 병합).
+- 작업 폴더: `/Users/kkangmay/.codex/worktrees/w0-b-cleanup-ci/web`. 폴더 이름과 현재 WP는 다르다.
+- PR·원격 CI: 생성 후 아래 검증 기록에 갱신한다. 이번 요청은 PR 생성까지이며 main에는 병합하지 않는다.
+
+## 구조와 진입점
+
+| 영역 | 진입점 | 계약 |
+| --- | --- | --- |
+| 유형 레지스트리 | `lib/question-types/index.ts` | 새 읽기 유형 20종. 각 파일의 schema·label·stemTemplate·defaultPoints·promptFragment |
+| 구조 문항 | `lib/domain/annotations.ts`, `lib/domain/metadata.ts` | 지문 text와 mark/style 분리, 근거 위치, 난이도·독립검증·출처·성취기준 |
+| 시험지 v2 | `lib/domain/exam-v2.ts`, `exam-validation.ts` | settings·여러 passages·groups·최대 60문항, ID·번호·참조·근거 범위 검사 |
+| 구버전 호환 | `lib/domain/legacy.ts`, `exam-view.ts`, `question-view.ts` | v1 읽기 변환, 기존 편집용 뷰, 저장 시 canonical v2 복원 |
+| 기존 코드의 진입점 | `lib/exam.ts` | 기존 생성 파서·유형 선택 목록 유지, canExport·뷰 어댑터 제공 |
+| API·저장 | `lib/domain/exams-handler.ts`, `lib/exam-store.ts`, `app/api/exams/route.ts` | 인증 → readBody(2MB·Origin) → strict schema → canonical v2 RPC. 목록 300개 |
+| 추가 SQL | `supabase/migrations/20261112_01_exam_v2.sql` | 소유자별 300개 한도, 잠금·권한 유지, 자료 승인 시 기존 grade 보존 |
+
+새 native typeId: `purpose`, `mood_change`, `claim`, `implied_meaning`, `gist`, `topic`, `title`, `content_mismatch`, `grammar`, `vocab_context`, `blank`, `irrelevant`, `order`, `insertion`, `summary`, `long_title`, `long_vocab`, `long_order`, `reference`, `long_content_mismatch`.
+
+선택지는 5개, 정답은 1~5 정수, 배점은 2 또는 3이다. 유형별 밑줄·빈칸·원문자·삽입 위치·순서 부분·요약 구조를 검사한다. 선언하지 않은 키를 조용히 지우지 않고 입력 오류로 거절한다. legacy는 별도 명시 유형이고 기존 6유형과 문자열 답안을 보존한다.
+
+## 적용 전 확인
+
+새 SQL은 **아직 적용하지 않았다**. 사용자가 스테이징에서 적용·검증한 뒤 운영에 적용한다. DB의 기존 8개 마이그레이션과 데이터는 변경하지 않았다. 자료 승인은 기존 grade를 유지하며, 과거에 이미 2로 덮인 학년을 추정해 복구하지 않는다.
+
+DB 검증 시 두 계정으로 목록·삭제·ID 충돌, 300번째 새 저장과 301번째 거절, 한도에 도달한 기존 시험지 수정, 동시 저장, grade 1·3 자료 승인 유지, 승인/삭제 경쟁을 확인한다. 새 SQL이 적용되기 전에는 기존 DB 한도 30개가 계속 적용된다. API는 v1/v2를 받지만 저장 RPC는 canonical v2만 쓴다.
+
+실제 운영 DB를 호출하는 기존 검사 2개는 수행하지 않는다. 새 API 왕복 검사는 실제 핸들러와 저장 모듈을 호출하되 DB는 호출자별 합성 저장소다. SQL 검사는 정적 계약과 이전 파일 해시 검사이며 실제 PostgreSQL 실행을 대체하지 않는다.
+
+## 현재 호환 범위
+
+- 구버전 예시 6문항은 표시 내용·답안·검토 상태를 유지한다. 새 기본 번호는 18, legacy 변환은 1부터다.
+- 화면 디자인과 생성 프롬프트는 유지했다. API 응답은 편집용 뷰로 바꾸고 저장 전에 canonical로 변환한다. sourceV2는 클라이언트 전용이며 저장 JSON에는 없다.
+- native의 given·parts·summary·marks·메타데이터는 보기·수정·재저장 왕복에서 보존된다. 현재 평면 편집기로 구조를 복구할 수 없는 native 본문 수정은 거절한다. 문항의 일반 발문·정답·해설 등은 수정할 수 있다.
+- 현재 미리보기/PDF는 기존 렌더러다. native 구조의 실제 밑줄·상자·그룹 안내·배점 조판 완성은 W3 범위이며 W2의 스키마 검증 통과가 출력 양식 완성을 의미하지 않는다.
+- 모든 문항 검토와 경고 확인 전 출력 잠금은 유지된다. 수정하면 관련 검토/경고 확인이 해제된다. 로그아웃 시 비공개 데이터와 늦은 응답 복원 방어도 유지한다.
+
+## 구현 중 판단
+
+1. 25개 읽기 문항 위치는 중복 유형을 합치면 20 typeId다. 명세의 25·27·28번은 제외한다. 위치 수를 유형 수로 해석하면 중복 ID를 새로 만들게 된다.
+2. 기존 6유형은 native 구조로 의미를 추정하지 않고 legacy로 보존한다. native로 자동 승격하는 작업은 남는다.
+3. 현재 화면의 API·저장 어댑터만 최소 변경했다. 구조 본문 편집 지원은 후속 편집기에서 해결해야 한다.
+4. 시험지 최대 60문항, JSON 2MB, 사용자당 저장 300개로 제한했다. 더 큰 문서나 이후 150문항은 한도 변경이 필요하다.
+5. 미완성 초안은 저장 스키마와 별도로 읽는다. 빈 필드를 복원하되 고치기 전에는 저장·출력이 허용되지 않는다.
+6. legacy의 독립 60개 문항 지문과 선택적인 원본을 보존하려고 passages는 61개를 허용한다. 기존 UI/PDF에 유효 문항 번호를 연결했으며 native 실제 조판은 W3에서 해야 한다.
+
+## 검증 기록
+
+구현 중 정상·비정상 유형별 픽스처, 60문항 API 왕복, 미완성 초안, 구버전 예시와 native 필드 보존 검사를 실패 재현 후 통과시켰다. 최종 로컬 검증: lint, tsc, 단위, build, format, E2E 모두 통과했다. 단위 162개 중 160개 통과·운영 DB 검사 2개 건너뜀, Chromium E2E 20개 통과. 로컬 Node는 v25.9.0이며 원격은 Ubuntu/Node 22 CI다. 모바일 경고 번호가 시작 번호 18을 따르지 않는 결함을 브라우저에서 실패 재현한 뒤 수정했다. 독립 리뷰와 원격 CI는 완료 시 갱신한다.
+
+합성 v2 모바일 검토 화면과 Vercel 중지 배너를 캡처했다. 캡처는 로컬 시각 자료 폴더에 보관하고 저장소에는 넣지 않는다.
+
+## 다음 단계
+
+W2 PR 검토·CI 확인 후 사용자가 병합한다. 다음 WP는 W3이며 바로 구현하지 않는다. `07-codex-prompts.md`의 W3 블록부터 진행한다. 렌더 엔진 후보 비교표를 만든 뒤 사용자 선택을 기다려야 한다. W1의 미측정 양식 항목·허용 오차와 어휘 목록 미승인(null)은 그대로 남아 있다.
