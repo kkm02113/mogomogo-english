@@ -161,3 +161,21 @@ test('long free-response answers continue without losing their ending', async ()
   assert.match(result, /ENDANSWER/);
   await doc.cleanup();
 });
+
+test('short Korean choices share a row under the character limit', async () => {
+  const exam = ready();
+  exam.questions[0].choices = ['가나다라', '마바사아', '자차카타', '파하나라', '다라마바'];
+  const bytes = await renderExamPdf(exam, 'student');
+  const { DOMMatrix, ImageData, Path2D } = await import('@napi-rs/canvas');
+  Object.assign(globalThis, { DOMMatrix, ImageData, Path2D });
+  const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
+  const doc = await pdfjs.getDocument({ data: bytes }).promise;
+  const content = await (await doc.getPage(1)).getTextContent();
+  const choices = content.items.filter(
+    (item) => 'str' in item && /가나다라|마바사아/.test(item.str),
+  );
+  assert.ok(choices.length > 0);
+  if (choices.length > 1) assert.equal(choices[0].transform[5], choices[1].transform[5]);
+  else assert.match(choices[0].str, /가나다라.*마바사아/);
+  await doc.cleanup();
+});

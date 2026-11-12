@@ -68,9 +68,9 @@
 #if input.variant == "answer-key" {
   let i = 0
   while i < d.answers.len() {
-    if d.answers.at(i).answer.len() <= p.choices.inlineMaxChars {
+    if d.answers.at(i).answer.split("").len() - 2 <= p.choices.inlineMaxChars {
       let short = ()
-      while i < d.answers.len() and d.answers.at(i).answer.len() <= p.choices.inlineMaxChars {
+      while i < d.answers.len() and d.answers.at(i).answer.split("").len() - 2 <= p.choices.inlineMaxChars {
         short.push(d.answers.at(i))
         i += 1
       }
@@ -95,7 +95,7 @@
                 choices.push(b.paragraphs.at(n))
                 n += 1
               }
-              if choices.all(x => x.runs.map(r => r.text.len()).sum() <= p.choices.inlineMaxChars) {
+              if choices.all(x => x.runs.map(r => r.text.split("").len() - 2).sum() <= p.choices.inlineMaxChars) {
                 for choice in choices { para(choice); h(mm(m.choiceGapMm)) }
                 parbreak()
               } else {
