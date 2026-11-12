@@ -9,7 +9,7 @@ Typst WASM 서버 렌더러가 학생용·빠른 정답표·교사용 해설 PDF
 - A4/B4, 1/2단, 한영·①~⑤·밑줄·빈칸·상자·각주, 공유 지문, 긴 한글/URL/서술형, 60문항 정답표, 첫 줄 들여쓰기·장문 이어짐·머리말/꼬리말 검사.
 - 검토/경고 출력 게이트, Origin·인증·본문 제한, worker 취소·시간 초과·슬롯 복구. 닫기/로그아웃/설정 변경 뒤 오래된 결과 폐기, 동일 바이트 다운로드, 오류 후 재시도, 390px에서 가로 넘침 없음.
 - W1 직접 비교 8항목은 ±1pt 이내. 다른 용지·내용의 여백/빈도 및 기준 미측정 역할은 비교 불가·미측정으로 기록했다. 원본 실물 인쇄 배율/강사 인쇄 검수는 미완이다.
-- Next 렌더 API 추적 266파일·42,697,136바이트(<250MB), 필수 worker·템플릿·폰트·WASM 포함. 실제 Vercel 기동/배포 실측은 아니다. Vercel은 중지 상태이며 운영 환경 변수·SQL·실제 모델 호출은 없다.
+- Next 렌더 API 추적 266파일·42,697,251바이트(<250MB), 필수 worker·템플릿·폰트·WASM 포함. 실제 Vercel 기동/배포 실측은 아니다. Vercel은 중지 상태이며 운영 환경 변수·SQL·실제 모델 호출은 없다.
 
 재현/상세: [W3 검증 보고서](docs/reports/w3-render-implementation-2026-11-12.md), [최종 PR·CI·핸드오프](docs/handoffs/2026-11-12-w3-typst-renderer.md). PDF 재현 후 PNG 시각 검토와 `npm run verify:render-bundle`을 수행한다. Python 보조 검사는 별도 PDF 도구(pdfplumber/Pillow)가 있는 런타임에서 `scripts/inspect-render-pdf.py`를 실행한다.
 

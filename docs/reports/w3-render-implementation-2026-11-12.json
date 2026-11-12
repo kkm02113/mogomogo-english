@@ -5,8 +5,8 @@
     {
       "file": "outputs/w3-implementation/mock28-student.pdf",
       "pages": 6,
-      "bytes": 111823,
-      "renderAndInspectMs": 907.7,
+      "bytes": 111851,
+      "renderAndInspectMs": 1019.87,
       "geometry": {
         "overflowRunCount": 0,
         "columnOverflowRunCount": 0,
@@ -16,42 +16,42 @@
             "page": 1,
             "leftPt": 42.52,
             "rightPt": 552.76,
-            "topPt": 15.56,
+            "topPt": 13.08,
             "bottomPt": 811.21
           },
           {
             "page": 2,
             "leftPt": 42.52,
             "rightPt": 552.76,
-            "topPt": 15.56,
+            "topPt": 13.08,
             "bottomPt": 811.21
           },
           {
             "page": 3,
             "leftPt": 42.52,
             "rightPt": 552.76,
-            "topPt": 15.56,
+            "topPt": 13.08,
             "bottomPt": 811.21
           },
           {
             "page": 4,
             "leftPt": 42.52,
             "rightPt": 552.76,
-            "topPt": 15.56,
+            "topPt": 13.08,
             "bottomPt": 811.21
           },
           {
             "page": 5,
             "leftPt": 42.52,
             "rightPt": 552.76,
-            "topPt": 15.56,
+            "topPt": 13.08,
             "bottomPt": 811.21
           },
           {
             "page": 6,
             "leftPt": 42.52,
             "rightPt": 552.76,
-            "topPt": 15.56,
+            "topPt": 13.08,
             "bottomPt": 811.21
           }
         ]
@@ -102,14 +102,14 @@
           "pageWidthMm": 210,
           "pageHeightMm": 297,
           "pageSizeVariants": 1,
-          "marginTopMm": 5.489,
+          "marginTopMm": 4.614,
           "marginBottomMm": 10.824,
           "marginLeftMm": 15,
           "marginRightMm": 15,
           "columnCount": 2,
           "columnGapMm": 8.978,
           "dividerWidthPt": 0.36,
-          "headerTopMm": 5.489,
+          "headerTopMm": 4.614,
           "headerSizePt": 11.5,
           "headerLineCount": 6.667,
           "footerBottomMm": 11.46,
@@ -153,7 +153,7 @@
       "file": "outputs/w3-implementation/mock28-answer-key.pdf",
       "pages": 1,
       "bytes": 23370,
-      "renderAndInspectMs": 181.58,
+      "renderAndInspectMs": 233.11,
       "geometry": {
         "overflowRunCount": 0,
         "columnOverflowRunCount": 0,
@@ -245,7 +245,7 @@
       "file": "outputs/w3-implementation/mock28-teacher.pdf",
       "pages": 9,
       "bytes": 131284,
-      "renderAndInspectMs": 1046.97,
+      "renderAndInspectMs": 1189.68,
       "geometry": {
         "overflowRunCount": 0,
         "columnOverflowRunCount": 0,
@@ -424,8 +424,8 @@
     {
       "file": "outputs/w3-implementation/shared5-student.pdf",
       "pages": 1,
-      "bytes": 54280,
-      "renderAndInspectMs": 279.19,
+      "bytes": 54285,
+      "renderAndInspectMs": 416.01,
       "geometry": {
         "overflowRunCount": 0,
         "columnOverflowRunCount": 0,
@@ -435,7 +435,7 @@
             "page": 1,
             "leftPt": 42.52,
             "rightPt": 552.76,
-            "topPt": 15.56,
+            "topPt": 13.08,
             "bottomPt": 811.21
           }
         ]
@@ -466,14 +466,14 @@
           "pageWidthMm": 210,
           "pageHeightMm": 297,
           "pageSizeVariants": 1,
-          "marginTopMm": 5.489,
+          "marginTopMm": 4.614,
           "marginBottomMm": 10.824,
           "marginLeftMm": 15,
           "marginRightMm": 15,
           "columnCount": 2,
           "columnGapMm": null,
           "dividerWidthPt": 0.36,
-          "headerTopMm": 5.489,
+          "headerTopMm": 4.614,
           "headerSizePt": 11.5,
           "headerLineCount": 7,
           "footerBottomMm": 11.46,
@@ -516,8 +516,8 @@
     {
       "file": "outputs/w3-implementation/worksheet-student.pdf",
       "pages": 2,
-      "bytes": 60452,
-      "renderAndInspectMs": 518.71,
+      "bytes": 60460,
+      "renderAndInspectMs": 537.08,
       "geometry": {
         "overflowRunCount": 0,
         "columnOverflowRunCount": 0,
@@ -527,14 +527,14 @@
             "page": 1,
             "leftPt": 42.52,
             "rightPt": 552.76,
-            "topPt": 15.56,
+            "topPt": 13.08,
             "bottomPt": 811.21
           },
           {
             "page": 2,
             "leftPt": 42.52,
             "rightPt": 552.76,
-            "topPt": 15.56,
+            "topPt": 13.08,
             "bottomPt": 811.21
           }
         ]
@@ -569,14 +569,14 @@
           "pageWidthMm": 210,
           "pageHeightMm": 297,
           "pageSizeVariants": 1,
-          "marginTopMm": 5.489,
+          "marginTopMm": 4.614,
           "marginBottomMm": 10.824,
           "marginLeftMm": 15,
           "marginRightMm": 15,
           "columnCount": 1,
           "columnGapMm": null,
           "dividerWidthPt": null,
-          "headerTopMm": 5.489,
+          "headerTopMm": 4.614,
           "headerSizePt": 11.5,
           "headerLineCount": 5.5,
           "footerBottomMm": 11.46,
@@ -620,7 +620,7 @@
       "file": "outputs/w3-implementation/sixty-answer-key.pdf",
       "pages": 1,
       "bytes": 32335,
-      "renderAndInspectMs": 209.59,
+      "renderAndInspectMs": 206.65,
       "geometry": {
         "overflowRunCount": 0,
         "columnOverflowRunCount": 0,
@@ -711,8 +711,8 @@
     {
       "file": "outputs/w3-implementation/custom-b4-one-column.pdf",
       "pages": 1,
-      "bytes": 44965,
-      "renderAndInspectMs": 246.47,
+      "bytes": 44968,
+      "renderAndInspectMs": 248.21,
       "geometry": {
         "overflowRunCount": 0,
         "columnOverflowRunCount": 0,
@@ -722,7 +722,7 @@
             "page": 1,
             "leftPt": 56.69,
             "rightPt": 671.81,
-            "topPt": 14.67,
+            "topPt": 12.49,
             "bottomPt": 1000.73
           }
         ]
@@ -753,14 +753,14 @@
           "pageWidthMm": 257,
           "pageHeightMm": 364,
           "pageSizeVariants": 1,
-          "marginTopMm": 5.177,
+          "marginTopMm": 4.408,
           "marginBottomMm": 10.965,
           "marginLeftMm": 20,
           "marginRightMm": 20,
           "columnCount": 1,
           "columnGapMm": null,
           "dividerWidthPt": null,
-          "headerTopMm": 5.177,
+          "headerTopMm": 4.408,
           "headerSizePt": 10,
           "headerLineCount": 7,
           "footerBottomMm": 11.46,
@@ -851,7 +851,7 @@
         40.145,
         43.278
       ],
-      "actual": 5.489,
+      "actual": 4.614,
       "deltasPt": null,
       "status": "not-comparable",
       "reason": "Different paper/content or unresolved reference role; no equivalence claimed."
@@ -939,7 +939,7 @@
         38.346,
         35.555
       ],
-      "actual": 5.489,
+      "actual": 4.614,
       "deltasPt": null,
       "status": "not-comparable",
       "reason": "Different paper/content or unresolved reference role; no equivalence claimed."
@@ -1332,7 +1332,7 @@
     "node": "v25.9.0",
     "platform": "darwin",
     "files": 266,
-    "uncompressedBytes": 42697136,
+    "uncompressedBytes": 42697251,
     "limitBytes": 250000000,
     "workerAndFontsVerified": true,
     "deployed": false

@@ -26,7 +26,7 @@
 | `npm run build` | 통과 |
 | `npm run format:check` | 통과 |
 | `npm run test:e2e` | 생산 서버에서27통과 |
-| `npm run verify:render-bundle` | 266파일·42,697,136바이트, 필수자산 포함, <250,000,000 |
+| `npm run verify:render-bundle` | 266파일·42,697,251바이트, 필수자산 포함, <250,000,000 |
 | `node --experimental-strip-types scripts/render-qa.mjs` | 대표7PDF·21쪽, 경계/중앙간격초과0·정답유출/브랜드0 |
 | PDF 도구 런타임에서 `scripts/inspect-render-pdf.py` | 유형26개 포함33PDF·47쪽, 종이경계초과glyph0·컨택트시트3개 |
 
@@ -36,10 +36,10 @@
 
 ## PR·배포·다음 작업
 
-구현 PR: 생성 전. CI: 아직 실행 전. 독립 최종 검토: 중요3건을 실제PDF 재현으로 수정했고 재검토에서 추가 차단 결함 없음. 제목/부제0.60pt간격, 개행 정규화, 넓은 답의3·5·10열 검사도 확인했다. 이 항목은 PR 생성/CI 확인 후 갱신한다.
+구현 PR: [#7](https://github.com/kkm02113/mogomogo-english/pull/7), 열림·미병합. GitHub CI는 [PR Checks](https://github.com/kkm02113/mogomogo-english/pull/7/checks)에서 최신 커밋을 확인한다. 최초 실행은 #15이며 실행 결과는 PR 본문에도 갱신한다. 독립 최종 검토: 중요3건을 실제PDF 재현으로 수정했고 재검토에서 추가 차단 결함 없음. 제목/부제0.60pt간격, 개행 정규화, 넓은 답의3·5·10열 검사도 확인했다. 학생 정보란·구분선 추가 수정도 재검토15/15통과, 차단 결함 없음.
 
-Vercel 대시보드에서 `This project is paused`를 확인하고 캡처했다. 배포/Resume/Redeploy 명령, 운영 환경 변수 변경, 운영 SQL, 실제 모델 호출은 하지 않았다. W2 SQL도 여전히 미적용이다. 로컬 함수 추적은 실제 Vercel cold start·메모리·배포 성공을 증명하지 않는다.
+Vercel 대시보드에서 `This project is paused`를 확인했고, PR #7의 자동 미리보기도 [프로젝트 중지로 Blocked](https://vercel.com/kkm02113s-projects/mogomogo-english/7dvfAZFsDzGxERMgRfX9fszFSPYt)임을 확인·캡처했다. 배포/Resume/Redeploy 명령, 운영 환경 변수 변경, 운영 SQL, 실제 모델 호출은 하지 않았다. W2 SQL도 여전히 미적용이다. 로컬 함수 추적은 실제 Vercel cold start·메모리·배포 성공을 증명하지 않는다.
 
-캡처 위치: `/Users/kkangmay/.codex/visualizations/2026/11/11/01a1c8cf-9871-7113-ba64-c8efc60e16da/`. `w3-student-pdf-preview-2026-11-12.jpg`, `w3-answer-key-preview-2026-11-12.jpg`, `w3-teacher-preview-2026-11-12.jpg`, `w3-implementation-vercel-paused-2026-11-12.jpg`와 `w3-e2e/`의390px캡처를 남겼다. 캡처/PDF는 저장소에 넣지 않는다.
+캡처 위치: `/Users/kkangmay/.codex/visualizations/2026/11/11/01a1c8cf-9871-7113-ba64-c8efc60e16da/`. `w3-student-pdf-preview-2026-11-12.jpg`, `w3-answer-key-preview-2026-11-12.jpg`, `w3-teacher-preview-2026-11-12.jpg`, `w3-implementation-vercel-paused-2026-11-12.jpg`, `w3-implementation-pr7-vercel-blocked-2026-11-12.jpg`와 `w3-e2e/`의390px캡처를 남겼다. 캡처/PDF는 저장소에 넣지 않는다.
 
 다음은 구현 PR의 코드·CI·합성 학생용6쪽/정답표1쪽/해설9쪽을 검토하는 일이다. 실물 프린터 배율·강사 인쇄 검수·미측정 역할 확인이 남아 있다. 이후 사용자가 병합을 지시하면 main 반영 후 다음 WP를 시작한다. W4/W7/W11 구현은 포함하지 않았다.

@@ -26,8 +26,9 @@
       align(right, box(height: mm(m.studentBoxHeightMm), p.studentBox.fields.map(x => if x == "name" { "이름: __________" } else if x == "number" { "번호: ______" } else { "반: ______" }).join("  ")))
     }
     if p.header.rule {
-      if p.header.lines.len() > 0 and not (p.studentBox.show and input.variant == "student") {
-        v(pt(p.header.lines.last().sizePt * .2 + m.boxStrokePt / 2))
+      let last-size = if p.studentBox.show and input.variant == "student" { p.type.body.sizePt } else if p.header.lines.len() > 0 { p.header.lines.last().sizePt } else { 0 }
+      if last-size > 0 {
+        v(pt(last-size * .2 + m.boxStrokePt / 2))
       }
       block(above: 0pt, below: 0pt, line(length: 100%, stroke: pt(m.boxStrokePt)))
     }

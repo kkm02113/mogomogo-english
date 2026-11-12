@@ -121,7 +121,7 @@ test('header rules remain below the header glyphs in every output', async () => 
     const page = document.pages[0];
     const headerBottom = Math.max(
       ...page.runs
-        .filter((run) => run.size === 20 || run.text.includes('연습 학원'))
+        .filter((run) => run.y < (profile.page.margin.top * 72) / 25.4)
         .map((run) => run.y + run.height),
     );
     const rule = page.segments.find(

@@ -141,8 +141,15 @@ export const layoutProfileSchema = z
         metrics.headerLineHeightRatio *
         25.4) /
         72 +
-      (profile.header.rule && profile.header.lines.length
-        ? ((profile.header.lines.at(-1)!.sizePt * 0.2 + metrics.boxStrokePt / 2) * 25.4) / 72
+      (profile.header.rule
+        ? ((Math.max(
+            profile.header.lines.at(-1)?.sizePt ?? 0,
+            profile.studentBox.show ? profile.type.body.sizePt : 0,
+          ) *
+            0.2 +
+            metrics.boxStrokePt / 2) *
+            25.4) /
+          72
         : 0) +
       metrics.headerGapMm +
       (profile.studentBox.show ? metrics.studentBoxHeightMm : 0);
