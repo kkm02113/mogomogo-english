@@ -16,10 +16,13 @@
     "calibrate:reading": "node --experimental-strip-types scripts/build-calibration.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "verify:render-bundle": "node scripts/verify-render-bundle.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",
+    "@myriaddreamin/typst-ts-web-compiler": "0.7.0",
+    "@myriaddreamin/typst.ts": "0.7.0",
     "@napi-rs/canvas": "1.0.9",
     "@pdf-lib/fontkit": "^1.1.1",
     "@playwright/test": "^1.63.0",

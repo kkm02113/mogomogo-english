@@ -37,6 +37,7 @@ jobs:
       - run: npx --no-install tsc --noEmit
       - run: npm test
       - run: npm run build
+      - run: npm run verify:render-bundle
       - run: npm run format:check
       - run: npx --no-install playwright install --with-deps chromium
       - run: npm run test:e2e
