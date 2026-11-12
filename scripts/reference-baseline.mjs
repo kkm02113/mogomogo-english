@@ -1,5 +1,5 @@
 import { readFile, readdir, mkdir, writeFile } from 'node:fs/promises';
-import { dirname, extname, isAbsolute, relative, resolve } from 'node:path';
+import { dirname, extname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { readTextPdf } from '../lib/format-import/text-pdf.ts';
@@ -27,10 +27,11 @@ function argumentsFor(defaultOutput) {
     options[args[i] === '--input-dir' ? 'inputDir' : 'output'] = resolve(args[i + 1]);
   }
   const outputFromInput = relative(options.inputDir, options.output);
-  if (
-    (!outputFromInput.startsWith('..') && !isAbsolute(outputFromInput)) ||
-    extname(options.output) !== extname(defaultOutput)
-  )
+  const outsideInput =
+    outputFromInput === '..' ||
+    outputFromInput.startsWith(`..${sep}`) ||
+    isAbsolute(outputFromInput);
+  if (!outsideInput || extname(options.output) !== extname(defaultOutput))
     throw new Error('READ_ONLY_INPUT');
   return options;
 }

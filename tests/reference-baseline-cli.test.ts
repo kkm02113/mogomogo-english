@@ -89,6 +89,17 @@ test('both offline CLIs are deterministic, preserve inputs and cannot serialize 
       ]),
     );
     assert.equal((await readdir(inputDir)).includes('forbidden.json'), false);
+    await assert.rejects(
+      exec(process.execPath, [
+        '--experimental-strip-types',
+        resolve('scripts/build-calibration.mjs'),
+        '--input-dir',
+        inputDir,
+        '--output',
+        join(inputDir, '..forbidden.json'),
+      ]),
+    );
+    assert.equal((await readdir(inputDir)).includes('..forbidden.json'), false);
     for (const [name, hash] of files)
       assert.equal(digest(await readFile(join(inputDir, name))), hash);
     assert.equal((await readdir(inputDir)).filter((name) => name.endsWith('.pdf')).length, 6);
