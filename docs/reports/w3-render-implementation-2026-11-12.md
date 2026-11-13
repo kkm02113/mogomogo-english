@@ -1,6 +1,6 @@
 # W3 Typst WASM 구현 검증
 
-2026-11-12. 사용자가 D를 선택하고 크기·간격 허용 오차 **±1pt**를 승인했다. PR #6은 재검토·CI #13 통과 후 main `d30bc70`으로 병합했으며 main CI #14도 통과했다. 구현은 그 main의 `codex/w3-typst-renderer`에서 진행했다.
+2026-11-12 구현, 2026-11-13 PR 검토 후 갱신. 사용자가 D를 선택하고 크기·간격 허용 오차 **±1pt**를 승인했다. PR #6은 재검토·CI #13 통과 후 main `d30bc70`으로 병합했으며 main CI #14도 통과했다. 구현은 그 main의 `codex/w3-typst-renderer`에서 진행했다.
 
 ## 구현
 
@@ -14,13 +14,13 @@ LayoutProfile(08 §2)의 모든 필드와 기본값을 지원한다. 기본은 A
 
 ## 실제 산출물
 
-직접 쓴 합성 문항만 사용했다. 기출/교과서 원문·기준 PDF 이미지·모델 호출은 없다. native20종+기존6종은 실제 PDF 텍스트·좌표·선의 스냅샷을 고정했다. 대표7종+유형26종의 총33PDF·47쪽을 검사했다. PNG/컨택트 시트와 대표 쪽 원래 해상도로 시각 검토했다.
+직접 쓴 합성 문항만 사용했다. 기출/교과서 원문·기준 PDF 이미지·모델 호출은 없다. native20종+기존6종은 실제 PDF 텍스트·좌표·선의 스냅샷을 고정했다. 대표7종+유형26종의 총33PDF·48쪽을 검사했다. PNG/컨택트 시트와 대표 쪽 원래 해상도로 시각 검토했다.
 
 | 합성 산출물 | 쪽 | kB | 바깥/단 간격 초과 run |
 | --- | ---: | ---: | ---: |
 | mock28-student.pdf | 6 | 111.9 | 0 / 0 |
 | mock28-answer-key.pdf | 1 | 23.4 | 0 / 0 |
-| mock28-teacher.pdf | 9 | 131.3 | 0 / 0 |
+| mock28-teacher.pdf | 10 | 132.6 | 0 / 0 |
 | shared5-student.pdf | 1 | 54.3 | 0 / 0 |
 | worksheet-student.pdf | 2 | 60.5 | 0 / 0 |
 | sixty-answer-key.pdf | 1 | 32.3 | 0 / 0 |
@@ -81,8 +81,10 @@ LayoutProfile(08 §2)의 모든 필드와 기본값을 지원한다. 기본은 A
 
 새 직접 의존성은 D 선택에 필요한 `@myriaddreamin/typst.ts@0.7.0`, `@myriaddreamin/typst-ts-web-compiler@0.7.0` 두 개다(Apache-2.0). 추가 글꼴은 OFL이며 출처 커밋/해시/라이선스를 public/fonts에 동봉했다. NanumMyeongjo serif, NanumGothic sans/Bold, Noto Sans Symbols 기호 fallback이다. 기존 pdfjs-dist를 재사용하고 CDN은 쓰지 않는다.
 
-Next 렌더 API 추적 266개, 비압축 42,697,251바이트이며 worker·템플릿·WASM·폰트가 포함됐다. 기본250,000,000바이트 미만 검사다. 로컬 추적 번들이며 실제 Vercel 배포 성공/cold start/운영 메모리 실측을 뜻하지 않는다. 근거: [Next 출력 추적](https://nextjs.org/docs/app/api-reference/config/next-config-js/output), [Typst 측정 폭](https://typst.app/docs/reference/layout/measure/), [Typst SDK](https://myriad-dreamin.github.io/typst.ts/cookery/guide/compiler/bindings.html).
+Next 렌더 API 추적 266개, 비압축 42,697,892바이트이며 worker·템플릿·WASM·폰트가 포함됐다. 기본250,000,000바이트 미만 검사다. 로컬 추적 번들이며 실제 Vercel 배포 성공/cold start/운영 메모리 실측을 뜻하지 않는다. 근거: [Next 출력 추적](https://nextjs.org/docs/app/api-reference/config/next-config-js/output), [Typst 측정 폭](https://typst.app/docs/reference/layout/measure/), [Typst SDK](https://myriad-dreamin.github.io/typst.ts/cookery/guide/compiler/bindings.html).
 
 Vercel 중지를 캡처로 확인했고 배포·운영 환경 변수·운영 SQL은 변경하지 않았다. W2 SQL도 미적용이다. 실물 프린터 배율, 기관 기준의 미측정 역할, 강사 인쇄 검수는 남아 있다. W4/W7/W11은 이번 범위가 아니다.
 
 재현: `node --experimental-strip-types scripts/render-qa.mjs` (합성 PDF/PNG/숫자를 Git 제외 outputs에만 저장), 빌드 뒤 `npm run verify:render-bundle`. PDF 출력물은 Git에 넣지 않는다.
+
+2026-11-13 병합 검토: [추가 검토 기록](pr7-review-2026-11-13.md)의 묶음 페이지 유지와 스타일 경계 URL 두 건을 수정했다. 학생용6쪽·정답표1쪽은 그대로이고, 해설은 한 단보다 긴 묶음을 새 페이지에서 시작하므로10쪽이다. 유형26종 스냅샷은 변경 없이 통과했다.

@@ -17,6 +17,7 @@
 }
 #set document(title: d.title, author: "모고모고")
 #set page(width: mm(p.page.widthMm), height: mm(p.page.heightMm), margin: (top: mm(p.page.margin.top), bottom: mm(p.page.margin.bottom), left: mm(p.page.margin.left), right: mm(p.page.margin.right)),
+  columns: if input.variant == "answer-key" { 1 } else { p.columns.count },
   header-ascent: mm(m.headerGapMm), footer-descent: mm(m.footerGapMm),
   header: context {
     set par(leading: 0pt, spacing: 0pt)
@@ -45,6 +46,7 @@
 )
 #set text(font: (if p.type.body.family == "serif" { "NanumMyeongjo" } else { "NanumGothic" }, "Noto Sans Symbols"), size: pt(p.type.body.sizePt), lang: "ko", top-edge: .8em, bottom-edge: .2em)
 #set par(leading: pt(p.type.body.leading - p.type.body.sizePt * .8), spacing: mm(m.paragraphGapMm))
+#set columns(gutter: mm(p.columns.gapMm))
 #let page-width = mm(p.page.widthMm - p.page.margin.left - p.page.margin.right)
 #let column-width = (page-width - mm((p.columns.count - 1) * p.columns.gapMm)) / p.columns.count
 #let break-long(value, width: page-width) = context {
@@ -69,8 +71,14 @@
     }
   }
 }
-#let rich(runs, width) = {
+#let rich(runs, width) = context {
+  let tail = ""
   for r in runs {
+    let prefix = r.text.match(regex("^\\S+"))
+    if tail != "" and prefix != none and measure(text(tail + prefix.text)).width > width {
+      linebreak()
+      tail = ""
+    }
     // Discretionary breaks keep arbitrary long URLs inside the column.
     let safe-text = break-long(r.text, width: width)
     let s = safe-text
@@ -78,6 +86,11 @@
     if r.at("underline", default: false) { s = underline(stroke: pt(m.underlineWidthPt), s) }
     if r.at("blank", default: false) { s = line(length: mm(m.blankLengthMm), stroke: pt(m.blankWidthPt)) }
     s
+    if r.at("blank", default: false) { tail = "" }
+    else if r.text.contains(regex("\\s")) {
+      let suffix = r.text.match(regex("\\S+$"))
+      tail = if suffix == none { "" } else { suffix.text }
+    } else { tail += r.text }
   }
 }
 #let para(item) = {
@@ -123,8 +136,7 @@
   }
   }
 } else {
-  columns(p.columns.count, gutter: mm(p.columns.gapMm))[
-    #for b in d.blocks {
+    for b in d.blocks {
       let content = [
         #for (i, item) in b.paragraphs.enumerate() {
           if item.role == "choice" {
@@ -152,10 +164,12 @@
         let height = measure(content, width: column-width).height
         let page-height = mm(p.page.heightMm - p.page.margin.top - p.page.margin.bottom)
         let oversized = height > page-height
+        if b.group and p.question.keepGroupOnPage and oversized and height <= page-height * p.columns.count {
+          pagebreak(weak: true)
+        }
         if oversized { continuing.update(true) }
         block(breakable: oversized or (b.group and not p.question.keepGroupOnPage), below: mm(p.question.gapMm), content)
         if oversized { continuing.update(false) }
       }
     }
-  ]
 }
