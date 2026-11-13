@@ -62,7 +62,6 @@ import {
   SidebarTrigger,
   useSidebar,
 } from '@/components/ui/sidebar';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Toaster } from '@/components/ui/sonner';
 import { toast } from 'sonner';
 import {
@@ -82,6 +81,7 @@ import { getBrowserSupabase } from '@/lib/supabase/browser';
 import { ReferenceLibrary } from '@/components/reference-library';
 import { PassageUpload } from '@/components/passage-upload';
 import { PassageResearch } from '@/components/passage-research';
+import { PrintPreviewDialog } from '@/components/print-preview-dialog';
 
 type ViewName = 'create' | 'review' | 'saved' | 'references' | 'guide';
 async function api(url: string, options?: RequestInit) {
@@ -201,8 +201,6 @@ export default function Home() {
   const [referenceNames, setReferenceNames] = useState<Record<string, string>>({});
   const [settings, setSettings] = useState(false);
   const [preview, setPreview] = useState(false);
-  const [answers, setAnswers] = useState(false);
-  const [downloading, setDownloading] = useState(false);
   const [deleting, setDeleting] = useState<Exam | null>(null);
   const loaded = useRef(false);
   const accountEpoch = useRef(0);
@@ -352,12 +350,10 @@ export default function Home() {
       setReferenceNames({});
       setView('create');
       setPreview(false);
-      setAnswers(false);
       setDeleting(null);
       setSettings(false);
       setBusy(false);
       setSaving(false);
-      setDownloading(false);
       toast.info('로그아웃했습니다.');
     } catch {
       if (epoch === accountEpoch.current) {
@@ -431,20 +427,6 @@ export default function Home() {
       toast.success('시험지를 삭제했습니다.');
     } catch (e) {
       if (epoch === accountEpoch.current) toast.error((e as Error).message);
-    }
-  }
-  async function download() {
-    if (!exam) return;
-    setDownloading(true);
-    try {
-      const { downloadPdf } = await import('@/lib/pdf');
-      await downloadPdf(exam, answers);
-      toast.success('PDF 파일을 다운로드했습니다.');
-    } catch (e) {
-      console.error('PDF export failed', e);
-      toast.error('PDF를 만들지 못했습니다. 페이지를 새로고침한 뒤 다시 시도해 주세요.');
-    } finally {
-      setDownloading(false);
     }
   }
   return (
@@ -1089,81 +1071,13 @@ export default function Home() {
           </Button>
         </DialogContent>
       </Dialog>
-      <Dialog open={preview} onOpenChange={setPreview}>
-        <DialogContent className="preview-dialog">
-          <DialogHeader>
-            <DialogTitle>출력 미리보기</DialogTitle>
-            <DialogDescription>
-              A4 PDF로 저장합니다. 실제 PDF에서는 분량에 따라 페이지가 나뉩니다.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="preview-controls">
-            <Tabs
-              value={answers ? 'answers' : 'paper'}
-              onValueChange={(v) => setAnswers(v === 'answers')}
-            >
-              <TabsList>
-                <TabsTrigger value="paper">학생용 시험지</TabsTrigger>
-                <TabsTrigger value="answers">정답·해설</TabsTrigger>
-              </TabsList>
-            </Tabs>
-            <Button onClick={download} disabled={downloading}>
-              {downloading ? <LoaderCircle className="spin" size={18} /> : <Download size={18} />}{' '}
-              {downloading ? 'PDF 준비 중' : 'PDF 다운로드'}
-            </Button>
-          </div>
-          <div className="paper-scroll">
-            {exam && (
-              <article className="paper">
-                <div className="paper-kicker">
-                  고2 영어 · 모고모고 {exam.sample && '· 예시 시험지'}
-                </div>
-                <h2>
-                  {exam.title}
-                  {answers && ' — 정답 및 해설'}
-                </h2>
-                {!answers && (
-                  <div className="student-line">2학년 ____반 ____번 이름 ____________</div>
-                )}
-                {exam.questions.map((q, i) => (
-                  <section className="paper-question" key={q.id}>
-                    <h3>
-                      {q.number ?? i + 1}. {q.prompt}
-                    </h3>
-                    {answers ? (
-                      <>
-                        <p>
-                          <strong>정답</strong> {q.answer}
-                        </p>
-                        <p>
-                          <strong>해설</strong> {q.explanation}
-                        </p>
-                        <p>
-                          <strong>근거</strong> {q.evidence}
-                        </p>
-                      </>
-                    ) : (
-                      <>
-                        <p>{q.passage}</p>
-                        {q.choices.map((c, j) => (
-                          <p key={j}>
-                            {['①', '②', '③', '④', '⑤'][j]} {c}
-                          </p>
-                        ))}
-                        {!q.choices.length && (
-                          <p className="answer-line">
-                            답: __________________________________________________
-                          </p>
-                        )}
-                      </>
-                    )}
-                  </section>
-                ))}
-              </article>
-            )}
-          </div>
-        </DialogContent>
-      </Dialog>
+      {exam && preview && (
+        <PrintPreviewDialog
+          exam={exam}
+          onOpenChange={setPreview}
+          getAccountEpoch={() => accountEpoch.current}
+        />
+      )}
       <AlertDialog
         open={!!deleting}
         onOpenChange={(open) => {

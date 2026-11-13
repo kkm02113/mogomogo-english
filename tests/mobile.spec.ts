@@ -4,7 +4,7 @@ import { createSampleExam, samplePassage } from '../lib/sample';
 for (const width of [360, 390, 430]) {
   test(`guest sample and PDF controls fit ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
-    await page.goto('http://127.0.0.1:3001');
+    await page.goto('/');
     await expect(page.getByRole('heading', { name: '오늘은 어떤 문제를 만들까요?' })).toBeVisible();
     await expect
       .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
@@ -27,7 +27,7 @@ for (const width of [360, 390, 430]) {
 
 test('reviewed sample can download student and teacher PDFs on a phone', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('http://127.0.0.1:3001');
+  await page.goto('/');
   await page
     .getByRole('button', { name: /예시 시험지 열기/ })
     .first()
@@ -72,7 +72,7 @@ test('quality warning keeps generated PDF locked until question review and ackno
     route.fulfill({ json: { exam: { ...exam, qualityWarnings: [warning] } } }),
   );
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('http://127.0.0.1:3001');
+  await page.goto('/');
   await page.getByRole('button', { name: /예시 지문으로 체험/ }).click();
   await page.getByRole('button', { name: /AI 문제 만들기/ }).click();
   await expect(page.getByText('근거 재확인')).toBeVisible();
@@ -91,7 +91,7 @@ test('photo chooser and extracted-text review fit a 360px phone', async ({ page 
   );
   await page.route('**/api/exams', (route) => route.fulfill({ json: { exams: [] } }));
   await page.setViewportSize({ width: 360, height: 780 });
-  await page.goto('http://127.0.0.1:3001');
+  await page.goto('/');
   await expect(page.getByLabel('지문 텍스트 직접 입력 또는 추출 결과 수정')).toBeVisible();
   await expect(page.getByRole('button', { name: '로그아웃', exact: true })).toBeVisible();
   await page.getByLabel('지문 사진 찍기').setInputFiles({
@@ -138,7 +138,7 @@ test('teacher can select text extracted from a photo and discard its temporary o
     return route.fulfill({ json: { deleted: true } });
   });
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('http://127.0.0.1:3001');
+  await page.goto('/');
   await expect(page.getByRole('button', { name: '로그아웃', exact: true })).toBeVisible();
   await page.getByLabel('지문 또는 시험 파일 선택').setInputFiles({
     name: 'photo.jpg',
@@ -181,7 +181,7 @@ test('teacher can paste a passage and request a sourced new passage on a phone',
     }),
   );
   await page.setViewportSize({ width: 360, height: 780 });
-  await page.goto('http://127.0.0.1:3001');
+  await page.goto('/');
   const editor = page.getByLabel('지문 텍스트 직접 입력 또는 추출 결과 수정');
   await editor.fill('A teacher can paste an English passage here.');
   await expect(editor).toHaveValue('A teacher can paste an English passage here.');
@@ -199,7 +199,7 @@ test('teacher can paste a passage and request a sourced new passage on a phone',
 
 test('reference library entry and guest sign-in fit a 360px phone', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 780 });
-  await page.goto('http://127.0.0.1:3001');
+  await page.goto('/');
   await page.getByRole('button', { name: /toggle sidebar/i }).click();
   await page.getByRole('button', { name: '교사 자료함' }).click();
   await expect(page.getByRole('link', { name: '로그인하기' })).toBeVisible();

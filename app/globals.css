@@ -980,71 +980,7 @@ ul[data-slot='sidebar-menu'] {
   color: #899682;
   line-height: 1.8;
 }
-.preview-dialog {
-  max-width: 900px !important;
-  width: calc(100% - 28px) !important;
-  height: 90vh;
-  display: flex !important;
-  flex-direction: column;
-  gap: 17px !important;
-}
-.preview-controls {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-.paper-scroll {
-  overflow: auto;
-  background: #e9ece7;
-  padding: 25px;
-  border-radius: 9px;
-  flex: 1;
-}
-.paper {
-  max-width: 710px;
-  margin: auto;
-  background: #fff;
-  box-shadow: 0 2px 8px #29372b12;
-  padding: 50px;
-  color: #202b23;
-}
-.paper-kicker {
-  font-size: 11px;
-  color: #8c978b;
-  border-bottom: 1px solid #e4e8e2;
-  padding-bottom: 12px;
-}
-.paper h2 {
-  font-size: 26px;
-  margin: 24px 0;
-}
-.student-line {
-  font-size: 13px;
-  text-align: right;
-  border-bottom: 1px solid #c5cec2;
-  padding-bottom: 20px;
-  margin-bottom: 30px;
-}
-.paper-question {
-  margin-bottom: 34px;
-  font-size: 14px;
-  line-height: 1.8;
-}
-.paper-question h3 {
-  font-size: 15px;
-  margin-bottom: 12px;
-}
-.paper-question p {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  margin-top: 8px;
-}
-.answer-line {
-  margin-top: 35px !important;
-  overflow: hidden;
-}
+
 .error-text {
   font-size: 13px;
   color: #c45644;
@@ -1312,24 +1248,7 @@ ul[data-slot='sidebar-menu'] {
   .title-input {
     font-size: 24px !important;
   }
-  .paper-scroll {
-    padding: 12px;
-  }
-  .paper {
-    padding: 25px 20px;
-  }
-  .paper h2 {
-    font-size: 23px;
-  }
-  .paper-question {
-    font-size: 13px;
-  }
-  .preview-dialog {
-    padding: 19px !important;
-  }
-  .preview-controls button {
-    font-size: 12px !important;
-  }
+
   .main-footer {
     padding: 20px;
   }
@@ -1394,8 +1313,7 @@ body {
 }
 .workspace,
 .panel,
-.question-card,
-.paper-scroll {
+.question-card {
   min-width: 0;
 }
 .question-passage,
@@ -1493,9 +1411,7 @@ body {
 .review-check {
   min-height: 44px;
 }
-.preview-controls button {
-  min-height: 44px;
-}
+
 @media (max-width: 767px) {
   .topbar-account {
     gap: 6px;
@@ -1512,17 +1428,7 @@ body {
   .topbar > div:first-child > span:first-of-type {
     display: none;
   }
-  .preview-dialog {
-    max-height: calc(100dvh - 20px);
-    height: calc(100dvh - 20px);
-  }
-  .paper-scroll {
-    min-width: 0;
-  }
-  .paper {
-    width: 100%;
-    min-width: 0;
-  }
+
   .review-toolbar > div:last-child {
     flex-wrap: wrap;
     gap: 7px;
@@ -1580,13 +1486,7 @@ body {
   .type-card {
     padding: 12px;
   }
-  .preview-controls {
-    align-items: stretch;
-    flex-direction: column;
-  }
-  .preview-controls button {
-    width: 100%;
-  }
+
   .login-card {
     padding: 25px 20px;
   }
@@ -2148,4 +2048,185 @@ body {
   .reference-paste textarea {
     min-height: 190px;
   }
+}
+
+/* The preview shows the server PDF; horizontal zoom stays inside its own panel. */
+.preview-dialog[data-slot='dialog-content'] {
+  width: min(1100px, calc(100vw - 24px));
+  max-width: calc(100vw - 24px);
+  height: min(940px, calc(100dvh - 24px));
+  max-height: calc(100dvh - 24px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 16px;
+}
+.preview-dialog [data-slot='dialog-header'] {
+  padding-right: 64px;
+}
+.preview-dialog [data-slot='dialog-description'] {
+  font-size: 14px;
+}
+.preview-dialog button,
+.preview-dialog select,
+.preview-dialog input:not([type='checkbox']) {
+  min-height: 44px;
+  font-size: 16px;
+}
+.preview-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+}
+.preview-dialog .preview-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+}
+.preview-dialog [data-slot='tabs'] {
+  min-width: 0;
+  flex: 1;
+}
+.preview-dialog [data-slot='tabs-list'] {
+  height: auto;
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+}
+.preview-dialog [data-slot='tabs-trigger'] {
+  padding: 8px;
+  min-height: 44px;
+  white-space: normal;
+}
+.print-options {
+  flex: none;
+  min-width: 0;
+  max-height: 38%;
+  overflow: auto;
+  border: 1px solid #dbe4db;
+  border-radius: 8px;
+  padding: 0 12px;
+}
+.print-options summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: list-item;
+  align-content: center;
+}
+.print-options p {
+  font-size: 14px;
+  margin: 12px 0;
+}
+.print-option-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.print-option-grid label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.print-option-grid input:not([type='checkbox']),
+.print-option-grid select,
+.preview-zoom select {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #cddbcf;
+  border-radius: 6px;
+  padding: 6px 8px;
+  background: white;
+}
+.print-option-grid .print-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+.print-check input {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+.print-option-grid fieldset {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.print-option-grid legend {
+  font-size: 14px;
+}
+.preview-zoom {
+  display: flex;
+  flex: none;
+  gap: 10px;
+  align-items: center;
+  font-size: 14px;
+}
+.preview-zoom select {
+  width: auto;
+  max-width: 100%;
+}
+.preview-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  flex: none;
+}
+.pdf-scroll {
+  min-height: 0;
+  min-width: 0;
+  flex: 1;
+  overflow: auto;
+  background: #e8ece8;
+  border-radius: 8px;
+  overscroll-behavior: contain;
+}
+.pdf-pages {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 12px;
+  align-items: flex-start;
+}
+.pdf-pages canvas {
+  display: block;
+  background: white;
+  box-shadow: 0 2px 8px #0002;
+  flex: none;
+  max-width: none;
+}
+@media (max-width: 600px) {
+  .preview-dialog[data-slot='dialog-content'] {
+    padding: 16px;
+    gap: 8px;
+  }
+  .preview-dialog .preview-controls {
+    flex-direction: column;
+  }
+  .preview-dialog .preview-controls button {
+    width: auto;
+  }
+  .preview-dialog .preview-controls > button {
+    width: 100%;
+  }
+  .print-option-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.pdf-page {
+  flex: none;
+  background: white;
+  color: #55675a;
+  font-size: 14px;
+  overflow: hidden;
 }

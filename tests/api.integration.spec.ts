@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-const base = 'http://127.0.0.1:3001';
+const base = 'http://localhost:3001';
 
 test('public session reports guest mode and private APIs reject guests', async ({ request }) => {
   const session = await request.get(`${base}/api/session`);

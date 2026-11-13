@@ -30,7 +30,7 @@ test.beforeEach(async ({ page }) => {
   await page.route(`**/api/references?id=${documentId}`, (route) =>
     route.fulfill({ json: { deleted: true } }),
   );
-  await page.goto('http://127.0.0.1:3001');
+  await page.goto('/');
   await expect(page.getByRole('button', { name: '로그아웃', exact: true })).toBeVisible();
 });
 
@@ -71,9 +71,9 @@ async function failLogout(page: Page) {
   };
   await page.context().addCookies([
     {
-      name: 'sb-127-auth-token',
+      name: 'sb-localhost-auth-token',
       value: 'base64-' + Buffer.from(JSON.stringify(session)).toString('base64url'),
-      domain: '127.0.0.1',
+      domain: 'localhost',
       path: '/',
     },
   ]);
