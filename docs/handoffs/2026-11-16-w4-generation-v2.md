@@ -26,6 +26,8 @@ Vercel 중지 상태를 유지하며 배포·Resume/Redeploy·운영 환경 변�
 
 브랜치 전체 검토 후에는 괄호 풀이 101구간 때문에 다른 정상 문항까지 실패하는 경계를 고쳤다. 비정상 정규화 투표를 null-span review로 바꾸며 혼합 문항 회귀와 독립 재검토가 통과했다. QA의 취소·시간 상한·예외 발생 단언도 보강했다. 이 최종 수정 후 빌드를 다시 만들고 E2E 27개(30.2초)를 재확인했다.
 
+PR의 최초 Node 22 CI는 가짜 전송 시간 초과 테스트의 이벤트 루프 조기 종료 때문에 취소됐다. Node 22.23.5로 재현 후 `ca08694`에서 테스트에 정리되는 1초 감시 타이머만 추가했다. Node 22 전체 280 통과·2 생략·실패/취소 0, 린트·타입·포맷·빌드와 독립 검토가 통과했다. 운영 코드·의존성은 그대로이며 실제 요청으로 재현하지 않았다.
+
 캡처는 `/Users/kkangmay/.codex/visualizations/2026/11/11/01a1c8cf-9871-7113-ba64-c8efc60e16da/`의 `w4-progress-client-2026-11-16.jpg`, `w4-mock-integration-2026-11-16.jpg`에 있다. 제품 UI 대신 실제 실행 수치를 정리한 로컬 QA 화면이다. 재현 명령은 `node --experimental-strip-types scripts/generation-qa.mjs`, 산출물은 Git 제외 `outputs/w4-qa/`다.
 
 기존 UI `aiReady`는 아직 이전 키/모델 설정을 확인하므로 키 없는 상태에서 Mock API 버튼을 숨길 수 있다. W7에서 준비 상태를 구분해야 하며 W4에서 UI를 바꿨다고 말하면 안 된다.
