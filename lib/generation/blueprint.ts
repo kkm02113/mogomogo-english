@@ -56,7 +56,7 @@ export function buildGenerationUnits(request: GenerationRequest): GenerationUnit
     numbers.add(slot.number);
     const typed = slot as GenerationRequest['slots'][number];
     if (!slot.groupId) {
-      units.push({ id: slot.id, slots: [typed] });
+      units.push({ id: `slot:${slot.id}`, slots: [typed] });
       continue;
     }
     const group = groups.get(slot.groupId);
@@ -68,7 +68,7 @@ export function buildGenerationUnits(request: GenerationRequest): GenerationUnit
         throw new Error('INVALID_GROUP');
       group.slots.push(typed);
     } else {
-      const unit = { id: slot.groupId, slots: [typed] };
+      const unit = { id: `group:${slot.groupId}`, slots: [typed] };
       groups.set(slot.groupId, unit);
       units.push(unit);
     }

@@ -51,7 +51,7 @@ export class MockBackend implements GenerationBackend {
     for (const q of questions) {
       const answer = String(q.answer);
       const choice = q.choices[Number(answer) - 1];
-      this.answers.set(q.id, { answer, choice });
+      this.answers.set(JSON.stringify([input.request.requestId, q.id]), { answer, choice });
     }
     return { value: questions, model: 'mock/draft', usage: { ...usage } };
   }
@@ -70,10 +70,10 @@ export class MockBackend implements GenerationBackend {
     let value: unknown;
     if (this.options.scenario === 'malformed') value = { invalid: true };
     else if (input.legacyType === 'bracket') {
-      const answer = this.answers.get(input.questionId);
+      const answer = this.answers.get(JSON.stringify([input.requestId, input.questionId]));
       value = answer ? { kind: 'brackets', text: answer.answer } : { invalid: true };
     } else {
-      const answer = this.answers.get(input.questionId);
+      const answer = this.answers.get(JSON.stringify([input.requestId, input.questionId]));
       const index = answer?.choice === undefined ? -1 : input.choices.indexOf(answer.choice);
       if (index < 0) value = { invalid: true };
       else {

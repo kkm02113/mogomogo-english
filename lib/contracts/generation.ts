@@ -31,6 +31,7 @@ export type DraftInput = {
   avoidChoices: string[];
 };
 export type SolverInput = {
+  requestId: string;
   questionId: string;
   typeId: GenerationSlot['typeId'];
   legacyType?: GenerationSlot['legacyType'];

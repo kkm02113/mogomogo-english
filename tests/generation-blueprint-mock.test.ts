@@ -79,6 +79,7 @@ test('mock solver scenarios return votes, malformed data, failure and honor canc
   const draft = await backend.draft({ request, slots: [slot], attempt: 0, avoidChoices: [] }, {});
   const q = (draft.value as any[])[0];
   const input = {
+    requestId: request.requestId,
     questionId: q.id,
     typeId: q.typeId,
     stem: q.stem,
@@ -98,6 +99,7 @@ test('mock solver scenarios return votes, malformed data, failure and honor canc
 });
 test('mock disagreement, partial failures and delayed cancellation are deterministic', async () => {
   const input = {
+    requestId: request.requestId,
     questionId: 'q1',
     typeId: 'topic' as const,
     stem: '문제',
@@ -166,6 +168,7 @@ test('mock solver finds the private correct choice after choices are shuffled', 
   ];
   const result = await backend.solve(
     {
+      requestId: request.requestId,
       questionId: question.id,
       typeId: question.typeId,
       stem: question.stem,
@@ -191,5 +194,59 @@ test('partial draft failure affects only even-numbered units across retries', as
       1,
     );
     await assert.rejects(backend.draft({ request, slots: [even], attempt, avoidChoices: [] }, {}));
+  }
+});
+
+test('standalone and group IDs remain distinct regardless of their input order', () => {
+  const standalone = { ...request.slots[0], id: 'g' };
+  const grouped = {
+    ...request.slots[0],
+    id: 'q2',
+    number: 19,
+    groupId: 'g',
+    groupInstruction: '읽으세요',
+  };
+  for (const slots of [
+    [standalone, grouped],
+    [grouped, standalone],
+  ]) {
+    const units = buildGenerationUnits({ ...request, slots });
+    assert.equal(new Set(units.map((unit) => unit.id)).size, 2);
+  }
+});
+
+test('interleaved requests with the same question ID retain independent mock answers', async () => {
+  const backend = new MockBackend();
+  const second = {
+    ...request,
+    requestId: '79827123-7107-41e3-a851-3f7898093797',
+    slots: [{ ...request.slots[0], typeId: 'grammar' as const }],
+  };
+  const firstDraft = await backend.draft(
+    { request, slots: request.slots, attempt: 0, avoidChoices: [] },
+    {},
+  );
+  const secondDraft = await backend.draft(
+    { request: second, slots: second.slots, attempt: 0, avoidChoices: [] },
+    {},
+  );
+  for (const [req, draft] of [
+    [request, firstDraft],
+    [second, secondDraft],
+  ] as const) {
+    const q = (draft.value as any[])[0];
+    const vote = await backend.solve(
+      {
+        requestId: req.requestId,
+        questionId: q.id,
+        typeId: q.typeId,
+        stem: q.stem,
+        body: q.segments,
+        choices: q.choices,
+        attempt: 0,
+      },
+      {},
+    );
+    assert.deepEqual(vote.value, { kind: 'choice', chosen: 1, validOptions: [1] });
   }
 });
