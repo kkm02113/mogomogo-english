@@ -39,11 +39,12 @@ export type SolverInput = {
   choices: string[];
   attempt: number;
 };
+export type CritiqueInput = { question: QuestionV2; source: PassageV2 };
 export type BackendOptions = { signal?: AbortSignal };
 export type GenerationBackend = {
   draft(input: DraftInput, options: BackendOptions): Promise<BackendResult>;
   solve(input: SolverInput, options: BackendOptions): Promise<BackendResult>;
-  critique?(input: SolverInput, options: BackendOptions): Promise<BackendResult>;
+  critique?(input: CritiqueInput, options: BackendOptions): Promise<BackendResult>;
 };
 export type RegenerateInput = {
   request: GenerationRequest;

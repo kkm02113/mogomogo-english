@@ -106,6 +106,11 @@ test('mock disagreement, partial failures and delayed cancellation are determini
     attempt: 1,
   };
   const disagreement = new MockBackend({ scenario: 'disagreement' });
+  const draft = await disagreement.draft(
+    { request, slots: request.slots, attempt: 0, avoidChoices: [] },
+    {},
+  );
+  input.choices = (draft.value as any[])[0].choices;
   assert.deepEqual((await disagreement.solve(input, {})).value, {
     kind: 'choice',
     chosen: 2,
@@ -130,4 +135,45 @@ test('blueprint rejects inconsistent group passage or instruction and inherited 
   assert.throws(() =>
     buildGenerationUnits({ ...request, slots: [{ ...group, typeId: 'toString' }] } as never),
   );
+});
+
+test('mock semantic critique accepts a candidate and its teacher source with known zero usage', async () => {
+  const backend = new MockBackend();
+  const draft = await backend.draft(
+    { request, slots: request.slots, attempt: 0, avoidChoices: [] },
+    {},
+  );
+  const question = (draft.value as any[])[0];
+  const result = await backend.critique({ question, source: request.passages[0] }, {});
+  assert.deepEqual(result.value, { warnings: [] });
+  assert.equal(result.usage.costUsd, 0);
+  assert.equal(result.model, 'mock/critic');
+});
+
+test('mock solver finds the private correct choice after choices are shuffled', async () => {
+  const backend = new MockBackend();
+  const draft = await backend.draft(
+    { request, slots: request.slots, attempt: 0, avoidChoices: [] },
+    {},
+  );
+  const question = (draft.value as any[])[0];
+  const choices = [
+    question.choices[1],
+    question.choices[2],
+    question.choices[0],
+    question.choices[3],
+    question.choices[4],
+  ];
+  const result = await backend.solve(
+    {
+      questionId: question.id,
+      typeId: question.typeId,
+      stem: question.stem,
+      body: question.segments,
+      choices,
+      attempt: 0,
+    },
+    {},
+  );
+  assert.deepEqual(result.value, { kind: 'choice', chosen: 3, validOptions: [3] });
 });
