@@ -1,0 +1,133 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { defaultExamSettings, examV2Schema } from '../lib/domain/exam-v2.ts';
+import { registry } from '../lib/question-types/index.ts';
+import { buildGenerationUnits } from '../lib/generation/blueprint.ts';
+import { MockBackend } from '../lib/generation/mock/backend.ts';
+
+const request = {
+  requestId: 'b8fe5d36-865f-4fd5-89c4-46892500c893',
+  title: '합성 시험',
+  difficulty: '보통' as const,
+  settings: defaultExamSettings,
+  passages: [{ id: 'p1', segments: [{ text: 'A source passage.' }] }],
+  slots: [{ id: 'q1', typeId: 'topic' as const, passageId: 'p1', number: 18, points: 2 as const }],
+};
+test('blueprint preserves every slot and combines only matching shared groups', () => {
+  const slots = [
+    request.slots[0],
+    { ...request.slots[0], id: 'q2', number: 19, groupId: 'g', groupInstruction: '함께 읽으세요' },
+    { ...request.slots[0], id: 'q3', number: 20, groupId: 'g', groupInstruction: '함께 읽으세요' },
+  ];
+  assert.deepEqual(
+    buildGenerationUnits({ ...request, slots }).map((unit) => unit.slots.map((s) => s.id)),
+    [['q1'], ['q2', 'q3']],
+  );
+});
+test('blueprint rejects invalid references, duplicates, unsupported types and invalid groups', () => {
+  for (const slots of [
+    [{ ...request.slots[0], passageId: 'missing' }],
+    [request.slots[0], { ...request.slots[0], number: 19 }],
+    [{ ...request.slots[0], typeId: 'chart' }],
+    [{ ...request.slots[0], groupId: 'g' }],
+    Array.from({ length: 61 }, (_, i) => ({ ...request.slots[0], id: `q${i}`, number: i + 1 })),
+  ])
+    assert.throws(() => buildGenerationUnits({ ...request, slots } as never));
+});
+test('mock creates schema-valid synthetic questions with evidence and server slot fields for every supported type', async () => {
+  const backend = new MockBackend();
+  const types = [
+    ...Object.keys(registry).map((typeId) => ({ typeId })),
+    ...['order', 'grammar', 'topic', 'content', 'bracket', 'writing'].map((legacyType) => ({
+      typeId: 'legacy',
+      legacyType,
+    })),
+  ];
+  for (const [i, type] of types.entries()) {
+    const slot = { ...request.slots[0], ...type, id: `q${i}`, number: i + 1 };
+    const result = await backend.draft(
+      { request, slots: [slot], attempt: 0, avoidChoices: [] } as never,
+      {},
+    );
+    const q = (result.value as any[])[0];
+    assert.equal(q.id, slot.id);
+    assert.equal(q.reviewed, false);
+    assert.equal(result.usage.costUsd, 0);
+    const exam = {
+      ...request,
+      id: request.requestId,
+      schemaVersion: 2,
+      createdAt: '2026-11-12T00:00:00.000Z',
+      sample: false,
+      groups: [],
+      questions: [q],
+    };
+    delete (exam as any).requestId;
+    delete (exam as any).slots;
+    assert.equal(
+      examV2Schema.safeParse(exam).success,
+      true,
+      `${type.typeId} ${'legacyType' in type ? type.legacyType : ''}`,
+    );
+    if (type.typeId === 'legacy' && !['bracket', 'writing'].includes((type as any).legacyType))
+      assert.equal(typeof q.answer, 'string');
+  }
+});
+test('mock solver scenarios return votes, malformed data, failure and honor cancellation', async () => {
+  const slot = request.slots[0];
+  const backend = new MockBackend();
+  const draft = await backend.draft({ request, slots: [slot], attempt: 0, avoidChoices: [] }, {});
+  const q = (draft.value as any[])[0];
+  const input = {
+    questionId: q.id,
+    typeId: q.typeId,
+    stem: q.stem,
+    body: q.segments,
+    choices: q.choices,
+    attempt: 0,
+  };
+  const result = await backend.solve(input, {});
+  assert.deepEqual(result.value, { kind: 'choice', chosen: 1, validOptions: [1] });
+  assert.notEqual(result.model, draft.model);
+  const bad = new MockBackend({ scenario: 'malformed' });
+  assert.notDeepEqual((await bad.solve(input, {})).value, result.value);
+  await assert.rejects(new MockBackend({ scenario: 'all-failure' }).solve(input, {}));
+  const controller = new AbortController();
+  controller.abort();
+  await assert.rejects(backend.solve(input, { signal: controller.signal }));
+});
+test('mock disagreement, partial failures and delayed cancellation are deterministic', async () => {
+  const input = {
+    questionId: 'q1',
+    typeId: 'topic' as const,
+    stem: '문제',
+    body: [{ text: '합성' }],
+    choices: ['a', 'b', 'c', 'd', 'e'],
+    attempt: 1,
+  };
+  const disagreement = new MockBackend({ scenario: 'disagreement' });
+  assert.deepEqual((await disagreement.solve(input, {})).value, {
+    kind: 'choice',
+    chosen: 2,
+    validOptions: [2],
+  });
+  const partial = new MockBackend({ scenario: 'partial-failure' });
+  await assert.rejects(partial.solve({ ...input, attempt: 0 }, {}));
+  assert.equal((await partial.solve(input, {})).model, 'mock/solver');
+  const controller = new AbortController();
+  const pending = new MockBackend({ delayMs: 1000 }).solve(input, { signal: controller.signal });
+  controller.abort();
+  await assert.rejects(pending);
+});
+test('blueprint rejects inconsistent group passage or instruction and inherited type names', () => {
+  const group = { ...request.slots[0], groupId: 'g', groupInstruction: '읽으세요' };
+  assert.throws(() =>
+    buildGenerationUnits({
+      ...request,
+      slots: [group, { ...group, id: 'q2', number: 19, groupInstruction: '다르게' }],
+    }),
+  );
+  assert.throws(() =>
+    buildGenerationUnits({ ...request, slots: [{ ...group, typeId: 'toString' }] } as never),
+  );
+});
