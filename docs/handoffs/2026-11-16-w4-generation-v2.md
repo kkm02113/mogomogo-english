@@ -28,6 +28,18 @@ Vercel 중지 상태를 유지하며 배포·Resume/Redeploy·운영 환경 변�
 
 캡처는 `/Users/kkangmay/.codex/visualizations/2026/11/11/01a1c8cf-9871-7113-ba64-c8efc60e16da/`의 `w4-progress-client-2026-11-16.jpg`, `w4-mock-integration-2026-11-16.jpg`에 있다. 제품 UI 대신 실제 실행 수치를 정리한 로컬 QA 화면이다. 재현 명령은 `node --experimental-strip-types scripts/generation-qa.mjs`, 산출물은 Git 제외 `outputs/w4-qa/`다.
 
-기존 UI `aiReady`는 아직 이전 키/모델 설정을 확인하므로 키 없는 상태에서 Mock API 버튼을 숨길 수 있다. W7에서 준비 상태를 구분해야 하며 W4에서 UI를 바꿨다고 말하면 안 된다. PR·최신 검증은 [해당 브랜치 PR 목록](https://github.com/kkm02113/mogomogo-english/pulls?q=is%3Apr+head%3Acodex%2Fw4-generation-v2)에서 확인한다. 이번 작업은 PR 생성까지만 승인됐고 main 병합은 별도다.
+기존 UI `aiReady`는 아직 이전 키/모델 설정을 확인하므로 키 없는 상태에서 Mock API 버튼을 숨길 수 있다. W7에서 준비 상태를 구분해야 하며 W4에서 UI를 바꿨다고 말하면 안 된다.
+
+[PR #8](https://github.com/kkm02113/mogomogo-english/pull/8)을 main 대상으로 생성했다. main은 `fed8267` 그대로이며 병합하지 않았다. 최신 Node 22 결과는 [PR 검증](https://github.com/kkm02113/mogomogo-english/pull/8/checks)의 `Quality checks (Node 22)`를 본다. PR 생성 head `3e3c375`의 [Vercel 배포](https://vercel.com/kkm02113s-projects/mogomogo-english/GPp43GozXMmjjBivnQEHvZTP41Pv)는 GitHub 연결 도구에서 `Deployment was blocked`로 확인했다. Vercel의 차단 상태와 코드 CI를 구분한다. 이번 작업은 PR 생성까지만 승인됐고 main 병합은 별도다.
+
+## 적용한 판단과 변경 시 영향
+
+| 판단 | 다른 판단이 필요할 때의 영향 |
+|---|---|
+| 승인된 W4 명세로 추가 설계 승인 대기 없이 구현 | 오해가 있으면 PR 브랜치에서 되돌려 수정할 수 있음 |
+| 구현은 순차 실행하고 각 단위 뒤 독립 검토 | 충돌 위험을 줄이는 대신 병렬 구현의 시간 절약을 사용하지 않음 |
+| 장문 묶음은 한 생성 단위, 풀이는 문항마다 3회 | 정책 변경 시 묶음 재생성·보존 계약과 검사를 함께 수정 |
+| 지원 20유형으로 28문항 Mock 검증, W2b는 별도 | 공식 구성 전체의 완료 증거는 W2b 후 확장해야 함 |
+| 임시 8배 대신 10배 호출 한도 | 향후 허용된 실제 평가의 최대 호출 여지가 문항당 2회 늘어남; 지금 실제 실행을 허용하지는 않음 |
 
 다음 WP는 PR 검토·병합 후 W7 UI 개편과 W10a 강사 검수다. W7 전에 사용자가 계획 §8.1의 참고 화면을 준비한다. W5 실행기·유료 운영 결정과 W9 실제 호출 승인은 별도 단계다. W2 SQL 적용·실물 출력 배율·강사 인쇄 검수는 여전히 사용자 작업이다.

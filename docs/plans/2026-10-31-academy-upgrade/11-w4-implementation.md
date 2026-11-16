@@ -75,7 +75,7 @@ Task 2 publishes `lib/contracts/generation.ts` for all later consumers:
 
 **Files:** `scripts/qa` Mock-only report if useful, `docs/reports` W4 report and existing handoff, tests only for necessary QA harness; no product UI.
 
-- [ ] Run repository checks sequentially where `.next`/test-results race: lint, type, fullunit, build with synthetic env, format, E2E, render-bundle. Count real calls=0 via injected throwing transport in integration tests.
-- [ ] Capture actual Mock QA results and GitHub checks via browser; Vercel read only if available. Do not claim current dashboard state if login prevents it. Capture/progress evidence paths outside repository.
-- [ ] Update handoff with base/branch/tests/limits/next W7 or W5 decision order, no fabricated model cost/accuracy or deployment verification.
-- [ ] Whole-branch review, address material findings, verify impacted checks, push feature branch and create W4 PR with W4 acceptance/check results/open questions. User explicitly authorized push/PR, not merge or deploy.
+- [x] Run repository checks sequentially where `.next`/test-results race: lint, type, fullunit, build with synthetic env, format, E2E, render-bundle. Count real calls=0 via injected throwing transport in integration tests.
+- [x] Capture actual Mock QA results and GitHub checks via browser; Vercel read only if available. Do not claim current dashboard state if login prevents it. Capture/progress evidence paths outside repository.
+- [x] Update handoff with base/branch/tests/limits/next W7 or W5 decision order, no fabricated model cost/accuracy or deployment verification.
+- [x] Whole-branch review, address material findings, verify impacted checks, push feature branch and create W4 PR with W4 acceptance/check results/open questions. User explicitly authorized push/PR, not merge or deploy.
