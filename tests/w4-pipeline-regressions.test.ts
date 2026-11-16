@@ -227,3 +227,48 @@ test('shrinking or throwing group repair preserves prior questions and their rev
     assert.ok(result.exam.qualityWarnings?.some((w) => w.reason.includes('누락')));
   }
 });
+
+test('oversized bracket solver votes preserve other questions and require review', async () => {
+  const request = generationRequest(2);
+  request.slots[1].typeId = 'legacy';
+  request.slots[1].legacyType = 'bracket';
+  const words = Array(101).fill('zindle');
+  const source = words.join(' ');
+  const base = new MockBackend();
+  const backend: GenerationBackend = {
+    draft: async (input, options) => {
+      const result = await base.draft(input, options);
+      const question = (result.value as QuestionV2[])[0];
+      if (question.id === 'q2') {
+        question.segments = [{ text: source }];
+        question.answer = `[${words[0]}] ${words.slice(1).join(' ')}`;
+        question.evidence = [{ quote: source, start: 0, end: source.length }];
+      }
+      return result;
+    },
+    solve: async (input, options) => {
+      if (input.legacyType !== 'bracket') return base.solve(input, options);
+      return {
+        value: { kind: 'brackets', text: words.map((word) => `[${word}]`).join(' ') },
+        model: 'mock/solver',
+        usage: { promptTokens: 0, completionTokens: 0, totalTokens: 0, costUsd: 0 },
+      };
+    },
+    critique: base.critique.bind(base),
+  };
+  const result = done(await Array.fromAsync(new PipelineGenerator(backend).generate(request, {})));
+  assert.deepEqual(
+    result.exam.questions.map((q) => q.id),
+    ['q1', 'q2'],
+  );
+  const bracket = result.exam.questions[1];
+  assert.equal(bracket.verification?.verdict, 'review');
+  assert.deepEqual(
+    bracket.verification?.votes,
+    Array(3).fill({
+      kind: 'brackets',
+      spans: null,
+      sentenceIntact: false,
+    }),
+  );
+});

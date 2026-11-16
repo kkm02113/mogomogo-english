@@ -85,9 +85,14 @@ export async function verifyQuestion({
       if (!draftFamily || !solverFamily || draftFamily === solverFamily) independent = false;
       if (isBracket) {
         const value = result.value as { kind?: unknown; text?: unknown } | null;
-        votes.push(
+        const normalized =
           value?.kind === 'brackets' && typeof value.text === 'string'
             ? normalizeBrackets(value.text, body.map((s) => s.text).join(''))
+            : null;
+        const parsed = solverVoteSchema.safeParse(normalized);
+        votes.push(
+          parsed.success && parsed.data.kind === 'brackets'
+            ? parsed.data
             : { kind: 'brackets', spans: null, sentenceIntact: false },
         );
       } else {

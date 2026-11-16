@@ -105,16 +105,46 @@ try {
 }
 
 if (transportCalls) throw new Error('QA_NETWORK_GUARD_FAILED');
+if (scenarios.some((item) => item.thrown)) throw new Error('QA_UNEXPECTED_THROW');
+const cancellation = scenarios[5];
+if (!cancellation.cancelled || cancellation.events.done || cancellation.questionCount)
+  throw new Error('QA_CANCELLATION_FAILED');
+const deadline = scenarios[6];
+if (deadline.events.done) {
+  if (
+    !deadline.questionCount ||
+    deadline.verdicts?.review !== deadline.questionCount ||
+    deadline.failedSlots.length !== 28 - deadline.questionCount ||
+    deadline.partial !== deadline.failedSlots.length > 0 ||
+    deadline.events.error
+  )
+    throw new Error('QA_DEADLINE_FALLBACK_FAILED');
+} else if (!deadline.events.error || deadline.questionCount || deadline.verdicts !== null) {
+  throw new Error('QA_DEADLINE_FALLBACK_FAILED');
+}
 if (scenarios[0].questionCount !== 28 || scenarios[0].exportAllowed)
   throw new Error('QA_NORMAL_FLOW_FAILED');
 if (Math.max(...scenarios[0].answers) - Math.min(...scenarios[0].answers) > 1)
   throw new Error('QA_ANSWER_DISTRIBUTION_FAILED');
 if (scenarios[1].questionCount !== 28 || scenarios[1].verdicts?.review !== 28)
   throw new Error('QA_MALFORMED_VOTE_FALLBACK_FAILED');
-if (scenarios[2].questionCount < 1 || scenarios[2].questionCount >= 28)
+if (
+  scenarios[2].questionCount < 1 ||
+  scenarios[2].questionCount >= 28 ||
+  !scenarios[2].partial ||
+  scenarios[2].failedSlots.length !== 28 - scenarios[2].questionCount
+)
   throw new Error('QA_PARTIAL_FLOW_FAILED');
-if (scenarios[3].questionCount || scenarios[4].callCount > 10)
-  throw new Error('QA_FAILURE_OR_BUDGET_FAILED');
+if (scenarios[3].questionCount || !scenarios[3].events.error || scenarios[3].events.done)
+  throw new Error('QA_ALL_FAILURE_FAILED');
+if (
+  scenarios[4].callCount > 10 ||
+  !scenarios[4].events.done ||
+  !scenarios[4].questionCount ||
+  scenarios[4].verdicts?.review !== scenarios[4].questionCount ||
+  scenarios[4].failedSlots.length !== 28 - scenarios[4].questionCount
+)
+  throw new Error('QA_BUDGET_FAILED');
 if (scenarios.some((item) => item.exportAllowed || item.reviewed || item.acknowledged))
   throw new Error('QA_HUMAN_REVIEW_GUARD_FAILED');
 const report = {
