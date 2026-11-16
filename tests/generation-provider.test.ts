@@ -54,7 +54,12 @@ test('provider returns only complete JSON message content', async () => {
     key: 'fake',
     fetchImpl: (async () =>
       Response.json({
-        choices: [{ message: { content: '{"questions":[]}' }, finish_reason: 'stop' }],
+        choices: [
+          {
+            message: { content: JSON.stringify({ text: '{"questions":[]}' }) },
+            finish_reason: 'stop',
+          },
+        ],
       })) as never,
   });
   assert.equal(result, '{"questions":[]}');
