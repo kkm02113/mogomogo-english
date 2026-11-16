@@ -44,7 +44,7 @@ export class MockBackend implements GenerationBackend {
     await this.ready(options.signal);
     if (
       this.options.scenario === 'all-failure' ||
-      (this.options.scenario === 'partial-failure' && input.attempt === 0)
+      (this.options.scenario === 'partial-failure' && input.slots[0]?.number % 2 === 0)
     )
       throw new Error('MOCK_DRAFT_FAILURE');
     const questions = input.slots.map(syntheticQuestion);

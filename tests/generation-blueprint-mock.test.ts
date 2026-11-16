@@ -177,3 +177,19 @@ test('mock solver finds the private correct choice after choices are shuffled', 
   );
   assert.deepEqual(result.value, { kind: 'choice', chosen: 3, validOptions: [3] });
 });
+
+test('partial draft failure affects only even-numbered units across retries', async () => {
+  const backend = new MockBackend({ scenario: 'partial-failure' });
+  const odd = { ...request.slots[0], number: 19 };
+  const even = { ...request.slots[0], id: 'q2', number: 20 };
+  for (const attempt of [0, 1]) {
+    assert.equal(
+      (
+        (await backend.draft({ request, slots: [odd], attempt, avoidChoices: [] }, {}))
+          .value as any[]
+      ).length,
+      1,
+    );
+    await assert.rejects(backend.draft({ request, slots: [even], attempt, avoidChoices: [] }, {}));
+  }
+});
