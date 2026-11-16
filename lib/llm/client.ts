@@ -99,7 +99,7 @@ export async function requestCompletion(
       throw new ApiError('AI 요청 한도에 도달했습니다. 잠시 후 다시 시도해 주세요.', 429);
     throw new ApiError('AI 서비스에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.', 502);
   }
-  let data: any;
+  let data: unknown;
   try {
     data = await response.json();
   } catch {
@@ -107,10 +107,17 @@ export async function requestCompletion(
     throw new ApiError('AI 응답 형식이 올바르지 않습니다.', 502);
   }
   throwIfAborted();
-  const choice = data?.choices?.[0];
+  const record = (value: unknown): Record<string, unknown> =>
+    value !== null && typeof value === 'object' && !Array.isArray(value)
+      ? (value as Record<string, unknown>)
+      : {};
+  const envelope = record(data);
+  const choice = record(Array.isArray(envelope.choices) ? envelope.choices[0] : undefined);
+  const message = record(choice.message);
+  const usage = record(envelope.usage);
   if (choice?.finish_reason === 'length')
     throw new ApiError('AI 응답이 너무 길어 중단되었습니다. 다시 시도해 주세요.', 502);
-  const text = choice?.message?.content;
+  const text = message.content;
   if (typeof text !== 'string' || !text)
     throw new ApiError('AI 응답 형식이 올바르지 않습니다.', 502);
   try {
@@ -122,13 +129,13 @@ export async function requestCompletion(
     typeof value === 'number' && Number.isFinite(value) ? value : null;
   return {
     text,
-    model: typeof data.model === 'string' ? data.model : null,
-    annotations: Array.isArray(choice.message.annotations) ? choice.message.annotations : [],
+    model: typeof envelope.model === 'string' ? envelope.model : null,
+    annotations: Array.isArray(message.annotations) ? message.annotations : [],
     usage: {
-      promptTokens: numberOrNull(data.usage?.prompt_tokens),
-      completionTokens: numberOrNull(data.usage?.completion_tokens),
-      totalTokens: numberOrNull(data.usage?.total_tokens),
-      costUsd: numberOrNull(data.usage?.cost),
+      promptTokens: numberOrNull(usage.prompt_tokens),
+      completionTokens: numberOrNull(usage.completion_tokens),
+      totalTokens: numberOrNull(usage.total_tokens),
+      costUsd: numberOrNull(usage.cost),
     },
   };
 }

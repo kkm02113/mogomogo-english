@@ -3,7 +3,10 @@ import assert from 'node:assert/strict';
 import { transcribeImage } from '../lib/references/ocr.ts';
 
 test('OCR unwraps text and retains image and routing settings', async () => {
-  let body: any;
+  let body!: {
+    provider: { data_collection: string };
+    messages: { content: [unknown, { image_url: { url: string } }] }[];
+  };
   const text = await transcribeImage(new Uint8Array([1, 2]), 'image/png', {
     key: 'fake',
     model: 'test/model',

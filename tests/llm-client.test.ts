@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { ApiError } from '../lib/http.ts';
 import { requestCompletion } from '../lib/llm/client.ts';
 
 const input = {
@@ -17,7 +18,14 @@ const input = {
 };
 
 test('enforces routing and schema while returning actual model and nullable usage', async () => {
-  let body: any;
+  let body!: {
+    provider: {
+      data_collection: string;
+      require_parameters: boolean;
+      max_price: Record<string, number>;
+    };
+    response_format: { json_schema: { strict: boolean } };
+  };
   const result = await requestCompletion(input, {
     key: 'fake',
     model: 'test/model',
@@ -46,8 +54,14 @@ test('enforces routing and schema while returning actual model and nullable usag
   });
 });
 
-test('refuses native network and malformed JSON without exposing errors', async () => {
+test('refuses native network and malformed JSON without exposing errors', async (t) => {
+  let nativeCalls = 0;
+  t.mock.method(globalThis, 'fetch', async () => {
+    nativeCalls++;
+    throw new Error('network sentinel');
+  });
   await assert.rejects(requestCompletion(input, { key: 'fake', model: 'test/model' }), /허용/);
+  assert.equal(nativeCalls, 0);
   await assert.rejects(
     requestCompletion(input, {
       key: 'fake',
@@ -96,7 +110,8 @@ test('maps status, timeout and cancellation without leaking provider details', a
         model: 'test/model',
         fetchImpl: async () => new Response('secret', { status }),
       }),
-      (error: any) =>
+      (error: unknown) =>
+        error instanceof ApiError &&
         !error.message.includes('secret') &&
         error.status === (status === 402 ? 503 : status === 429 ? 429 : 502),
     );
@@ -134,7 +149,7 @@ test('default routing has price ceilings and injected native fetch still require
   } finally {
     globalThis.fetch = originalFetch;
   }
-  let provider: any;
+  let provider!: { max_price: Record<string, number> };
   await requestCompletion(input, {
     key: 'fake',
     model: 'test/model',
@@ -171,7 +186,10 @@ test('classifies cancellation and timeout during response body consumption', asy
   );
   await started;
   controller.abort();
-  await assert.rejects(cancelled, (error: any) => error.status === 499);
+  await assert.rejects(
+    cancelled,
+    (error: unknown) => error instanceof ApiError && error.status === 499,
+  );
   await assert.rejects(
     requestCompletion(input, {
       key: 'fake',
@@ -179,7 +197,7 @@ test('classifies cancellation and timeout during response body consumption', asy
       fetchImpl: makeFetch(() => {}),
       timeoutMs: 5,
     }),
-    (error: any) => error.status === 504,
+    (error: unknown) => error instanceof ApiError && error.status === 504,
   );
 });
 
@@ -190,6 +208,7 @@ test('reports malformed response body as a safe 502', async () => {
       model: 'test/model',
       fetchImpl: async () => new Response('invalid JSON'),
     }),
-    (error: any) => error.status === 502 && !error.message.includes('invalid JSON'),
+    (error: unknown) =>
+      error instanceof ApiError && error.status === 502 && !error.message.includes('invalid JSON'),
   );
 });

@@ -172,3 +172,58 @@ test('partial grouped drafts retain valid questions and identify the missing slo
   assert.deepEqual(result.failedSlots, ['q3']);
   assert.deepEqual(result.exam.groups[0].questionIds, ['q1', 'q2']);
 });
+
+test('shrinking or throwing group repair preserves prior questions and their review findings', async () => {
+  for (const retry of ['shorter', 'throws']) {
+    const request = generationRequest(3);
+    for (const slot of request.slots) {
+      slot.groupId = 'g1';
+      slot.groupInstruction = '함께 읽으세요';
+    }
+    const base = new MockBackend();
+    const backend: GenerationBackend = {
+      draft: async (input, options) => {
+        if (input.attempt && retry === 'throws') throw new Error('synthetic retry failure');
+        const result = await base.draft(input, options);
+        const questions = (result.value as QuestionV2[]).slice(0, input.attempt ? 1 : 2);
+        questions[0].explanation = input.attempt
+          ? 'Replacement explanation'
+          : 'Retained explanation';
+        return { ...result, value: questions };
+      },
+      solve: base.solve.bind(base),
+      critique: async (input, options) => {
+        const result = await base.critique(input, options);
+        return {
+          ...result,
+          value: {
+            warnings: input.question.id === 'q2' ? [{ reason: 'Retained semantic finding' }] : [],
+          },
+        };
+      },
+    };
+    const result = done(
+      await Array.fromAsync(new PipelineGenerator(backend).generate(request, {})),
+    );
+    assert.deepEqual(
+      result.exam.questions.map((q) => q.id),
+      ['q1', 'q2'],
+      retry,
+    );
+    assert.equal(result.exam.questions[0].explanation, 'Retained explanation');
+    assert.equal(result.exam.questions[1].verification?.verdict, 'review');
+    assert.deepEqual(result.exam.groups[0].questionIds, ['q1', 'q2']);
+    assert.deepEqual(result.failedSlots, ['q3']);
+    assert.equal(result.partial, true);
+    assert.ok(result.exam.questions.every((q) => !q.reviewed));
+    assert.ok(
+      result.exam.qualityWarnings?.some(
+        (w) =>
+          w.questionId === 'q2' &&
+          w.reason === 'Retained semantic finding' &&
+          w.acknowledgedAt === null,
+      ),
+    );
+    assert.ok(result.exam.qualityWarnings?.some((w) => w.reason.includes('누락')));
+  }
+});

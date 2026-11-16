@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { defaultExamSettings, examV2Schema } from '../lib/domain/exam-v2.ts';
-import { registry } from '../lib/question-types/index.ts';
+import { registry, type QuestionV2 } from '../lib/question-types/index.ts';
 import { buildGenerationUnits } from '../lib/generation/blueprint.ts';
 import { MockBackend } from '../lib/generation/mock/backend.ts';
 
@@ -36,7 +36,7 @@ test('blueprint rejects invalid references, duplicates, unsupported types and in
 });
 test('mock creates schema-valid synthetic questions with evidence and server slot fields for every supported type', async () => {
   const backend = new MockBackend();
-  const types = [
+  const types: { typeId: string; legacyType?: string }[] = [
     ...Object.keys(registry).map((typeId) => ({ typeId })),
     ...['order', 'grammar', 'topic', 'content', 'bracket', 'writing'].map((legacyType) => ({
       typeId: 'legacy',
@@ -49,12 +49,15 @@ test('mock creates schema-valid synthetic questions with evidence and server slo
       { request, slots: [slot], attempt: 0, avoidChoices: [] } as never,
       {},
     );
-    const q = (result.value as any[])[0];
+    const q = (result.value as QuestionV2[])[0];
     assert.equal(q.id, slot.id);
     assert.equal(q.reviewed, false);
     assert.equal(result.usage.costUsd, 0);
     const exam = {
-      ...request,
+      title: request.title,
+      difficulty: request.difficulty,
+      settings: request.settings,
+      passages: request.passages,
       id: request.requestId,
       schemaVersion: 2,
       createdAt: '2026-11-12T00:00:00.000Z',
@@ -62,14 +65,12 @@ test('mock creates schema-valid synthetic questions with evidence and server slo
       groups: [],
       questions: [q],
     };
-    delete (exam as any).requestId;
-    delete (exam as any).slots;
     assert.equal(
       examV2Schema.safeParse(exam).success,
       true,
       `${type.typeId} ${'legacyType' in type ? type.legacyType : ''}`,
     );
-    if (type.typeId === 'legacy' && !['bracket', 'writing'].includes((type as any).legacyType))
+    if (type.legacyType !== undefined && !['bracket', 'writing'].includes(type.legacyType))
       assert.equal(typeof q.answer, 'string');
   }
 });
@@ -77,13 +78,13 @@ test('mock solver scenarios return votes, malformed data, failure and honor canc
   const slot = request.slots[0];
   const backend = new MockBackend();
   const draft = await backend.draft({ request, slots: [slot], attempt: 0, avoidChoices: [] }, {});
-  const q = (draft.value as any[])[0];
+  const q = (draft.value as QuestionV2[])[0];
   const input = {
     requestId: request.requestId,
     questionId: q.id,
     typeId: q.typeId,
     stem: q.stem,
-    body: q.segments,
+    body: q.segments!,
     choices: q.choices,
     attempt: 0,
   };
@@ -112,7 +113,7 @@ test('mock disagreement, partial failures and delayed cancellation are determini
     { request, slots: request.slots, attempt: 0, avoidChoices: [] },
     {},
   );
-  input.choices = (draft.value as any[])[0].choices;
+  input.choices = (draft.value as QuestionV2[])[0].choices;
   assert.deepEqual((await disagreement.solve(input, {})).value, {
     kind: 'choice',
     chosen: 2,
@@ -145,7 +146,7 @@ test('mock semantic critique accepts a candidate and its teacher source with kno
     { request, slots: request.slots, attempt: 0, avoidChoices: [] },
     {},
   );
-  const question = (draft.value as any[])[0];
+  const question = (draft.value as QuestionV2[])[0];
   const result = await backend.critique({ question, source: request.passages[0] }, {});
   assert.deepEqual(result.value, { warnings: [] });
   assert.equal(result.usage.costUsd, 0);
@@ -158,7 +159,7 @@ test('mock solver finds the private correct choice after choices are shuffled', 
     { request, slots: request.slots, attempt: 0, avoidChoices: [] },
     {},
   );
-  const question = (draft.value as any[])[0];
+  const question = (draft.value as QuestionV2[])[0];
   const choices = [
     question.choices[1],
     question.choices[2],
@@ -172,7 +173,7 @@ test('mock solver finds the private correct choice after choices are shuffled', 
       questionId: question.id,
       typeId: question.typeId,
       stem: question.stem,
-      body: question.segments,
+      body: question.segments!,
       choices,
       attempt: 0,
     },
@@ -189,7 +190,7 @@ test('partial draft failure affects only even-numbered units across retries', as
     assert.equal(
       (
         (await backend.draft({ request, slots: [odd], attempt, avoidChoices: [] }, {}))
-          .value as any[]
+          .value as QuestionV2[]
       ).length,
       1,
     );
@@ -234,14 +235,14 @@ test('interleaved requests with the same question ID retain independent mock ans
     [request, firstDraft],
     [second, secondDraft],
   ] as const) {
-    const q = (draft.value as any[])[0];
+    const q = (draft.value as QuestionV2[])[0];
     const vote = await backend.solve(
       {
         requestId: req.requestId,
         questionId: q.id,
         typeId: q.typeId,
         stem: q.stem,
-        body: q.segments,
+        body: q.segments!,
         choices: q.choices,
         attempt: 0,
       },

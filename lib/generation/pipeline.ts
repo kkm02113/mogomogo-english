@@ -132,7 +132,11 @@ export class PipelineGenerator implements QuestionGenerator {
                 scheduler.trace,
                 this.options.styleReferences,
               );
-              results.set(unit.id, result);
+              const previous = results.get(unit.id);
+              // Keep shared drafts coherent; a shorter repair must not erase valid slots
+              // or their associated verification and warnings from the prior attempt.
+              if (!previous || result.questions.length >= previous.questions.length)
+                results.set(unit.id, result);
             } catch {
               /* Missing drafts are retried by unit; existing drafts remain reviewable. */
             }
