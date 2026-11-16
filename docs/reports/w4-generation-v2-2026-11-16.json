@@ -1,0 +1,364 @@
+{
+  "generatedAt": "2026-11-16T12:57:30.697Z",
+  "scope": "synthetic Mock flow; supported registry types, not official 28-item coverage",
+  "request": {
+    "questions": 28,
+    "supportedTypes": 20,
+    "groups": 2
+  },
+  "qaTransportCalls": 0,
+  "historicalRejectedSyntheticHttpAttempts": 1,
+  "deploymentCommands": 0,
+  "sourceBodiesPersisted": false,
+  "scenarios": [
+    {
+      "name": "정상 28문항",
+      "elapsedMs": 44,
+      "events": {
+        "progress": 26,
+        "usage": 137,
+        "question": 28,
+        "done": 1
+      },
+      "thrown": false,
+      "cancelled": false,
+      "questionCount": 28,
+      "groups": 2,
+      "partial": false,
+      "failedSlots": [],
+      "warnings": 63,
+      "reviewed": 0,
+      "acknowledged": 0,
+      "exportAllowed": false,
+      "answers": [
+        6,
+        6,
+        6,
+        5,
+        5
+      ],
+      "verdicts": {
+        "pass": 28,
+        "fail": 0,
+        "review": 0
+      },
+      "callCount": 137,
+      "callsByStage": {
+        "draft": 25,
+        "solve": 84,
+        "critique": 28
+      },
+      "models": [
+        "mock/draft",
+        "mock/solver",
+        "mock/critic"
+      ],
+      "knownCostUsd": 0
+    },
+    {
+      "name": "풀이 파싱 실패",
+      "elapsedMs": 23,
+      "events": {
+        "progress": 26,
+        "usage": 137,
+        "question": 28,
+        "done": 1
+      },
+      "thrown": false,
+      "cancelled": false,
+      "questionCount": 28,
+      "groups": 2,
+      "partial": false,
+      "failedSlots": [],
+      "warnings": 91,
+      "reviewed": 0,
+      "acknowledged": 0,
+      "exportAllowed": false,
+      "answers": [
+        6,
+        6,
+        6,
+        5,
+        5
+      ],
+      "verdicts": {
+        "pass": 0,
+        "fail": 0,
+        "review": 28
+      },
+      "callCount": 137,
+      "callsByStage": {
+        "draft": 25,
+        "solve": 84,
+        "critique": 28
+      },
+      "models": [
+        "mock/draft",
+        "mock/solver",
+        "mock/critic"
+      ],
+      "knownCostUsd": 0
+    },
+    {
+      "name": "일부 단위 실패",
+      "elapsedMs": 12,
+      "events": {
+        "progress": 39,
+        "usage": 86,
+        "flag": 16,
+        "question": 12,
+        "done": 1
+      },
+      "thrown": false,
+      "cancelled": false,
+      "questionCount": 12,
+      "groups": 0,
+      "partial": true,
+      "failedSlots": [
+        "qa-item-2",
+        "qa-item-4",
+        "qa-item-6",
+        "qa-item-8",
+        "qa-item-10",
+        "qa-item-12",
+        "qa-item-14",
+        "qa-item-16",
+        "qa-item-17",
+        "qa-item-18",
+        "qa-item-19",
+        "qa-item-20",
+        "qa-item-22",
+        "qa-item-24",
+        "qa-item-26",
+        "qa-item-28"
+      ],
+      "warnings": 37,
+      "reviewed": 0,
+      "acknowledged": 0,
+      "exportAllowed": false,
+      "answers": [
+        3,
+        3,
+        2,
+        2,
+        2
+      ],
+      "verdicts": {
+        "pass": 0,
+        "fail": 0,
+        "review": 12
+      },
+      "callCount": 86,
+      "callsByStage": {
+        "draft": 38,
+        "solve": 36,
+        "critique": 12
+      },
+      "models": [
+        "mock/draft",
+        "mock/solver",
+        "mock/critic"
+      ],
+      "knownCostUsd": null
+    },
+    {
+      "name": "모든 단위 실패",
+      "elapsedMs": 1,
+      "events": {
+        "progress": 51,
+        "usage": 50,
+        "error": 1
+      },
+      "thrown": false,
+      "cancelled": false,
+      "questionCount": 0,
+      "groups": 0,
+      "partial": null,
+      "failedSlots": [],
+      "warnings": 0,
+      "reviewed": 0,
+      "acknowledged": 0,
+      "exportAllowed": false,
+      "answers": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "verdicts": null,
+      "callCount": 50,
+      "callsByStage": {
+        "draft": 50,
+        "solve": 0,
+        "critique": 0
+      },
+      "models": [],
+      "knownCostUsd": null
+    },
+    {
+      "name": "호출 상한 10회",
+      "elapsedMs": 5,
+      "events": {
+        "progress": 41,
+        "usage": 10,
+        "flag": 18,
+        "question": 10,
+        "done": 1
+      },
+      "thrown": false,
+      "cancelled": false,
+      "questionCount": 10,
+      "groups": 0,
+      "partial": true,
+      "failedSlots": [
+        "qa-item-11",
+        "qa-item-12",
+        "qa-item-13",
+        "qa-item-14",
+        "qa-item-15",
+        "qa-item-16",
+        "qa-item-17",
+        "qa-item-18",
+        "qa-item-19",
+        "qa-item-20",
+        "qa-item-21",
+        "qa-item-22",
+        "qa-item-23",
+        "qa-item-24",
+        "qa-item-25",
+        "qa-item-26",
+        "qa-item-27",
+        "qa-item-28"
+      ],
+      "warnings": 45,
+      "reviewed": 0,
+      "acknowledged": 0,
+      "exportAllowed": false,
+      "answers": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "verdicts": {
+        "pass": 0,
+        "fail": 0,
+        "review": 10
+      },
+      "callCount": 10,
+      "callsByStage": {
+        "draft": 10,
+        "solve": 0,
+        "critique": 0
+      },
+      "models": [
+        "mock/draft"
+      ],
+      "knownCostUsd": 0
+    },
+    {
+      "name": "사용자 취소",
+      "elapsedMs": 16,
+      "events": {
+        "progress": 1,
+        "usage": 6
+      },
+      "thrown": false,
+      "cancelled": true,
+      "questionCount": 0,
+      "groups": 0,
+      "partial": null,
+      "failedSlots": [],
+      "warnings": 0,
+      "reviewed": 0,
+      "acknowledged": 0,
+      "exportAllowed": false,
+      "answers": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "verdicts": null,
+      "callCount": 6,
+      "callsByStage": {
+        "draft": 6,
+        "solve": 0,
+        "critique": 0
+      },
+      "models": [
+        "mock/draft"
+      ],
+      "knownCostUsd": 0
+    },
+    {
+      "name": "실행 시간 상한",
+      "elapsedMs": 18,
+      "events": {
+        "progress": 45,
+        "usage": 12,
+        "flag": 22,
+        "question": 6,
+        "done": 1
+      },
+      "thrown": false,
+      "cancelled": false,
+      "questionCount": 6,
+      "groups": 0,
+      "partial": true,
+      "failedSlots": [
+        "qa-item-7",
+        "qa-item-8",
+        "qa-item-9",
+        "qa-item-10",
+        "qa-item-11",
+        "qa-item-12",
+        "qa-item-13",
+        "qa-item-14",
+        "qa-item-15",
+        "qa-item-16",
+        "qa-item-17",
+        "qa-item-18",
+        "qa-item-19",
+        "qa-item-20",
+        "qa-item-21",
+        "qa-item-22",
+        "qa-item-23",
+        "qa-item-24",
+        "qa-item-25",
+        "qa-item-26",
+        "qa-item-27",
+        "qa-item-28"
+      ],
+      "warnings": 25,
+      "reviewed": 0,
+      "acknowledged": 0,
+      "exportAllowed": false,
+      "answers": [
+        2,
+        1,
+        1,
+        1,
+        1
+      ],
+      "verdicts": {
+        "pass": 0,
+        "fail": 0,
+        "review": 6
+      },
+      "callCount": 12,
+      "callsByStage": {
+        "draft": 12,
+        "solve": 0,
+        "critique": 0
+      },
+      "models": [
+        "mock/draft"
+      ],
+      "knownCostUsd": null
+    }
+  ]
+}
