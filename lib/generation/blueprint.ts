@@ -18,7 +18,7 @@ const slotSchema = z
     groupInstruction: z.string().min(1).max(16000).optional(),
   })
   .strict();
-const requestSchema = z
+export const generationRequestSchema = z
   .object({
     requestId: z.string().uuid(),
     title: z
@@ -34,7 +34,7 @@ const requestSchema = z
   .strict();
 
 export function buildGenerationUnits(request: GenerationRequest): GenerationUnit[] {
-  const parsed = requestSchema.parse(request);
+  const parsed = generationRequestSchema.parse(request);
   const passageIds = new Set(parsed.passages.map((p) => p.id));
   if (passageIds.size !== parsed.passages.length) throw new Error('DUPLICATE_PASSAGE');
   const ids = new Set<string>();

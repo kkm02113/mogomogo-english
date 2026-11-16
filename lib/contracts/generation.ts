@@ -24,7 +24,9 @@ export type GenerationRequest = {
 };
 export type GenerationUnit = { id: string; slots: GenerationSlot[] };
 export type BackendResult = { value: unknown; model: string | null; usage: LlmUsage };
+export type StyleReference = { documentId: string; page: number | null; excerpt: string };
 export type DraftInput = {
+  styleReferences?: StyleReference[];
   request: GenerationRequest;
   slots: GenerationSlot[];
   attempt: number;
@@ -58,7 +60,7 @@ export type GenerationEvent =
   | { type: 'question'; question: QuestionV2 }
   | { type: 'flag'; questionId: string; reason: string }
   | { type: 'usage'; usage: LlmUsage; model: string | null }
-  | { type: 'done'; exam: ExamV2 }
+  | { type: 'done'; exam: ExamV2; partial: boolean; failedSlots: string[] }
   | { type: 'error'; message: string };
 export type QuestionGenerator = {
   generate(request: GenerationRequest, options: BackendOptions): AsyncIterable<GenerationEvent>;

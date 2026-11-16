@@ -60,7 +60,7 @@ export async function researchHigh2ExamStyle(
   const result = await requestCompletion(
     {
       role: 'parse',
-      model,
+      model: process.env.LLM_MODEL_PARSE || model,
       temperature: 0.1,
       maxTokens: 1800,
       maxToolCalls: 2,
@@ -115,7 +115,7 @@ export async function generateQuestions(
   const result = await requestCompletion(
     {
       role: 'generate',
-      model,
+      model: process.env.LLM_MODEL_GENERATE || model,
       messages: [
         ...messages,
         {
