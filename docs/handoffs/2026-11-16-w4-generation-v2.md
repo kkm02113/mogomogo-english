@@ -16,13 +16,15 @@ Vercel 중지 상태를 유지하며 배포·Resume/Redeploy·운영 환경 변�
 
 ## 결과와 이어받기
 
-구현 코드 head는 `cd8b917`이다. 로컬 린트·타입·281개 단위(279 통과·DB 2 생략)·빌드·포맷·생산 E2E 27개·PDF 번들 검사를 통과했다. PDF 번들은 266파일·42,697,998바이트다. 로컬 Node 25.9.0과 GitHub CI의 Node 22는 구분한다. 기존 PDF 의도적 오류 로그 두 줄과 E2E 색상 환경 경고가 있으며 기능 검사는 실패하지 않았다.
+구현 코드 head는 `ac0e981`이다. 로컬 린트·타입·282개 단위(280 통과·DB 2 생략)·빌드·포맷·생산 E2E 27개·PDF 번들 검사를 통과했다. PDF 번들은 266파일·42,697,998바이트다. 로컬 Node 25.9.0과 GitHub CI의 Node 22는 구분한다. 기존 PDF 의도적 오류 로그 두 줄과 E2E 색상 환경 경고가 있으며 기능 검사는 실패하지 않았다.
 
 정상 Mock은 지원 유형 20종으로 만든 28문항·2묶음, 생성 25+풀이 84+비평 28=137회, 사용량 이벤트 137개다. 정답 분포는 6/6/6/5/5, 사람 검토·경고 확인은 0, 출력은 차단됐다. 파싱 실패·부분/전체 실패·10회 호출 상한·취소·시간 상한을 함께 검사했고 전송 센티널 호출은 0이다. 숫자는 검증 기록의 JSON을 본다.
 
 공개 구현 계약은 `lib/generation/pipeline.ts`의 `PipelineGenerator`, `MockGenerator`, `PipelineOptions`와 `lib/contracts/generation.ts`에 있다. 기본 동시성 6·한도 10×문항 수·시간 120초·재생성 1회(최대 2회)다. API는 기존 입력을 유지하고 `{schemaVersion:2,...GenerationRequest}`도 받는다. `partial/failedSlots`를 명시한다. LiveBackend는 명시적 허용이 필요하며 키가 있다고 API가 실제 모델로 바뀌지 않는다.
 
 각 단위와 수정의 독립 검토를 마쳤다. 마지막 통합 수정은 짧은 묶음 재시도가 더 긴 기존 결과를 버리던 문제와 린트 18개다. 더 짧거나 실패한 재시도는 이전 묶음·경고·판정을 보존한다. 승인 자료 발췌는 최대 5×2,500자, 생성 참고에만 전달되며 trace/풀이/저장 메타데이터에 남지 않는다.
+
+브랜치 전체 검토 후에는 괄호 풀이 101구간 때문에 다른 정상 문항까지 실패하는 경계를 고쳤다. 비정상 정규화 투표를 null-span review로 바꾸며 혼합 문항 회귀와 독립 재검토가 통과했다. QA의 취소·시간 상한·예외 발생 단언도 보강했다. 이 최종 수정 후 빌드를 다시 만들고 E2E 27개(30.2초)를 재확인했다.
 
 캡처는 `/Users/kkangmay/.codex/visualizations/2026/11/11/01a1c8cf-9871-7113-ba64-c8efc60e16da/`의 `w4-progress-client-2026-11-16.jpg`, `w4-mock-integration-2026-11-16.jpg`에 있다. 제품 UI 대신 실제 실행 수치를 정리한 로컬 QA 화면이다. 재현 명령은 `node --experimental-strip-types scripts/generation-qa.mjs`, 산출물은 Git 제외 `outputs/w4-qa/`다.
 

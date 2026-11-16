@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-16T12:57:30.697Z",
+  "generatedAt": "2026-11-16T13:05:05.008Z",
   "scope": "synthetic Mock flow; supported registry types, not official 28-item coverage",
   "request": {
     "questions": 28,
@@ -13,7 +13,7 @@
   "scenarios": [
     {
       "name": "정상 28문항",
-      "elapsedMs": 44,
+      "elapsedMs": 43,
       "events": {
         "progress": 26,
         "usage": 137,
