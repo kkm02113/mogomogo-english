@@ -10,6 +10,7 @@ import { hasAmbiguousReference, remapReferences } from './references.ts';
 
 export function findEvidenceOverlap(
   questions: readonly QuestionV2[],
+  sources: readonly PassageV2[] = [],
 ): { firstId: string; secondId: string }[] {
   const normalized = (s: string) =>
     s
@@ -22,18 +23,32 @@ export function findEvidenceOverlap(
       const first = questions[i];
       const second = questions[j];
       if (first.passageId !== second.passageId) continue;
-      const localA = first.typeId === 'order' || first.typeId === 'long_order' || !!first.segments;
-      const localB =
-        second.typeId === 'order' || second.typeId === 'long_order' || !!second.segments;
-      if (
-        localA !== localB ||
-        (localA && questionEvidenceText(first) !== questionEvidenceText(second))
-      )
-        continue;
+      const source = sources.find((entry) => entry.id === first.passageId);
+      const body = (question: QuestionV2): string | undefined => {
+        if (
+          question.typeId === 'order' ||
+          question.typeId === 'long_order' ||
+          question.segments ||
+          source
+        )
+          return questionEvidenceText(question, source);
+        return undefined;
+      };
+      const firstBody = body(first);
+      const secondBody = body(second);
+      if (firstBody !== undefined && secondBody !== undefined && firstBody !== secondBody) continue;
+      const sameBody =
+        (firstBody !== undefined && firstBody === secondBody) ||
+        (firstBody === undefined &&
+          secondBody === undefined &&
+          !!first.passageId &&
+          !first.given &&
+          !second.given);
       if (
         questions[i].evidence.some((a) =>
           questions[j].evidence.some((b) => {
             if (
+              sameBody &&
               a.start !== undefined &&
               a.end !== undefined &&
               b.start !== undefined &&

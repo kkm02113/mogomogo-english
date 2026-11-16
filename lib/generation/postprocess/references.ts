@@ -2,7 +2,7 @@ const circled = '①②③④⑤';
 const explicit = /[①-⑤]|\b[1-5]\s*번|\boption\s*[1-5]\b/gi;
 export function hasAmbiguousReference(text: string): boolean {
   const remaining = text.replace(explicit, '');
-  return /(?:정답|선택지|보기|answer|choice)\s*(?:은|는|이|가|은\s*|is|:)\s*[1-5](?!\d)/i.test(
+  return /(?:정답|선택지|보기|answer|choice)\s*(?:은|는|이|가|is|:)?\s*[1-5](?!\d)/i.test(
     remaining,
   );
 }

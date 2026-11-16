@@ -182,3 +182,50 @@ test('native and legacy topic calibration includes lower boundary and flags outs
     );
   }
 });
+
+test('unqualified answer and choice references stay fixed with warnings without freezing dates', () => {
+  const q = syntheticQuestion({ ...slot('legacy'), legacyType: 'topic' });
+  for (const explanation of ['정답 1', '선택지 1', '보기 1', 'answer 1', 'choice 1']) {
+    const items = Array.from({ length: 5 }, (_, i) => ({ ...q, id: `amb${i}`, explanation }));
+    const result = balanceAnswers(items);
+    assert.deepEqual(
+      result.questions.map((item) => item.answer),
+      ['1', '1', '1', '1', '1'],
+    );
+    assert.equal(result.warnings.length, 5);
+  }
+  const dates = Array.from({ length: 5 }, (_, i) => ({
+    ...q,
+    id: `date${i}`,
+    explanation: '2026년 3월 1일 자료.',
+  }));
+  assert.equal(new Set(balanceAnswers(dates).questions.map((item) => item.answer)).size, 5);
+});
+test('local and inherited evidence compares resolved bodies and falls back to quotes when unknown', () => {
+  const q = syntheticQuestion({ ...slot('legacy'), legacyType: 'topic' });
+  const text = 'Alpha beta gamma delta.';
+  const passage = { id: 'p', segments: [{ text }] };
+  const local = {
+    ...q,
+    segments: [{ text }],
+    evidence: [{ quote: 'Alpha beta gamma', start: 0, end: 16 }],
+  };
+  const inherited = {
+    ...q,
+    id: 'other',
+    segments: undefined,
+    evidence: [{ quote: 'beta gamma delta', start: 6, end: 22 }],
+  };
+  assert.equal(findEvidenceOverlap([local, inherited], [passage]).length, 1);
+  const adjacent = { ...inherited, evidence: [{ quote: ' delta', start: 16, end: 22 }] };
+  assert.equal(findEvidenceOverlap([local, adjacent], [passage]).length, 0);
+  const other = { id: 'p', segments: [{ text: 'A different body.' }] };
+  assert.equal(findEvidenceOverlap([local, inherited], [other]).length, 0);
+  const sameQuote = { ...inherited, evidence: [{ quote: 'Alpha beta' }] };
+  assert.equal(findEvidenceOverlap([local, sameQuote]).length, 1);
+  const unknownSpans = {
+    ...inherited,
+    evidence: [{ quote: 'beta gamma delta', start: 6, end: 22 }],
+  };
+  assert.equal(findEvidenceOverlap([local, unknownSpans]).length, 0);
+});
