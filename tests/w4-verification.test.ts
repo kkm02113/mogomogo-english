@@ -133,7 +133,7 @@ test('failed solver or same family forces review', async () => {
         question,
         source,
         requestId: 'r',
-        draftModel: 'a/model',
+        draftModel: 'openai/model',
         backend: failing,
       })
     ).verdict,
@@ -143,7 +143,7 @@ test('failed solver or same family forces review', async () => {
     ...failing,
     solve: async () => ({
       value: { kind: 'choice', chosen: 1, validOptions: [1] },
-      model: 'a/other',
+      model: 'openai/other',
       usage,
     }),
   };
@@ -153,7 +153,7 @@ test('failed solver or same family forces review', async () => {
         question,
         source,
         requestId: 'r',
-        draftModel: 'a/model',
+        draftModel: 'openai/model',
         backend: same,
       })
     ).verdict,

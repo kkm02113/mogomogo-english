@@ -4,7 +4,9 @@ import { difficultyMetricKeys } from '../../calibration/schema.ts';
 import { measureDifficulty } from '../../difficulty/metrics.ts';
 import type { PassageV2 } from '../../domain/exam-v2.ts';
 import type { QuestionV2 } from '../../question-types/index.ts';
-import { canPermute } from '../verify/index.ts';
+import { canPermute } from '../verify/safety.ts';
+import { questionEvidenceText } from '../../domain/question-body.ts';
+import { hasAmbiguousReference, remapReferences } from './references.ts';
 
 export function findEvidenceOverlap(
   questions: readonly QuestionV2[],
@@ -17,10 +19,27 @@ export function findEvidenceOverlap(
   const overlaps: { firstId: string; secondId: string }[] = [];
   for (let i = 0; i < questions.length; i++)
     for (let j = i + 1; j < questions.length; j++) {
-      if (questions[i].passageId !== questions[j].passageId) continue;
+      const first = questions[i];
+      const second = questions[j];
+      if (first.passageId !== second.passageId) continue;
+      const localA = first.typeId === 'order' || first.typeId === 'long_order' || !!first.segments;
+      const localB =
+        second.typeId === 'order' || second.typeId === 'long_order' || !!second.segments;
+      if (
+        localA !== localB ||
+        (localA && questionEvidenceText(first) !== questionEvidenceText(second))
+      )
+        continue;
       if (
         questions[i].evidence.some((a) =>
           questions[j].evidence.some((b) => {
+            if (
+              a.start !== undefined &&
+              a.end !== undefined &&
+              b.start !== undefined &&
+              b.end !== undefined
+            )
+              return Math.max(a.start, b.start) < Math.min(a.end, b.end);
             const x = normalized(a.quote);
             const y = normalized(b.quote);
             return !!x && !!y && (` ${x} `.includes(` ${y} `) || ` ${y} `.includes(` ${x} `));
@@ -39,7 +58,7 @@ export function assessDifficulty(
 ) {
   const answer = Number(question.answer);
   const metrics = measureDifficulty({
-    passage: (question.segments ?? source.segments).map((s) => s.text).join(''),
+    passage: questionEvidenceText(question, source),
     choices: question.choices,
     ...(Number.isInteger(answer) && answer >= 1 && answer <= question.choices.length
       ? { answer }
@@ -48,7 +67,14 @@ export function assessDifficulty(
     basicVocabulary,
   });
   const calibration = calibrationSchema.parse(calibrationData);
-  const row = calibration.byType.find((entry) => entry.typeId === question.typeId);
+  const legacyTypes: Record<string, string> = {
+    topic: 'topic',
+    grammar: 'grammar',
+    order: 'order',
+    content: 'content_mismatch',
+  };
+  const type = question.typeId === 'legacy' ? legacyTypes[question.legacyType] : question.typeId;
+  const row = calibration.byType.find((entry) => entry.typeId === type);
   const warnings: string[] = [];
   if (row)
     for (const key of difficultyMetricKeys) {
@@ -62,9 +88,13 @@ export function assessDifficulty(
       )
         warnings.push(`${key}: 기준 구간 밖`);
     }
-  return { target, metrics, warnings };
+  if (!row) warnings.push('해당 유형의 난이도 기준을 사용할 수 없습니다.');
+  return { target, metrics, warnings, calibrationAvailable: !!row };
 }
-export function balanceAnswers(questions: readonly QuestionV2[]): {
+export function balanceAnswers(
+  questions: readonly QuestionV2[],
+  sources: readonly PassageV2[] = [],
+): {
   questions: QuestionV2[];
   warnings: { questionId: string; reason: string }[];
 } {
@@ -73,9 +103,11 @@ export function balanceAnswers(questions: readonly QuestionV2[]): {
   const movable = (q: QuestionV2) =>
     q.choices.length === 5 &&
     /^[1-5]$/.test(String(q.answer)) &&
-    canPermute(q) &&
-    !/[①-⑤0-9]|\boption\s*[1-5]\b/i.test(q.explanation) &&
-    !/[①-⑤]|\b[1-5]\s*번|\boption\s*[1-5]\b/i.test(q.stem);
+    canPermute(
+      q,
+      sources.find((source) => source.id === q.passageId),
+    ) &&
+    !hasAmbiguousReference(q.explanation);
   for (const q of questions)
     if (!movable(q) && q.choices.length === 5 && /^[1-5]$/.test(String(q.answer)))
       counts[Number(q.answer) - 1]++;
@@ -111,6 +143,7 @@ export function balanceAnswers(questions: readonly QuestionV2[]): {
     return {
       ...q,
       choices: order.map((i) => q.choices[i]),
+      explanation: remapReferences(q.explanation, map),
       answer: q.typeId === 'legacy' ? String(target + 1) : target + 1,
       ...(verification ? { verification } : {}),
       reviewed: false,

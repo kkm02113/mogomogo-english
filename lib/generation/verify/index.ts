@@ -4,6 +4,8 @@ import type { QuestionV2 } from '../../question-types/index.ts';
 import { solverVoteSchema, type verificationSchema } from '../../domain/metadata.ts';
 import type { z } from 'zod';
 import { choiceVerdict, type ChoiceVote } from './verdict.ts';
+import { canPermute } from './safety.ts';
+import { displayedBody } from './display.ts';
 import { writingWordCountVerdict } from './writing.ts';
 import { normalizeBrackets, bracketVerdict, type BracketVote } from './brackets.ts';
 
@@ -29,17 +31,7 @@ function family(model: string | null): string | null {
     ? provider
     : null;
 }
-export function canPermute(question: QuestionV2): boolean {
-  const marked = (question.segments ?? []).some((s) => Boolean(s.mark));
-  return (
-    !!question.segments &&
-    !marked &&
-    !question.parts &&
-    !question.data &&
-    !question.given &&
-    !question.choices.some((c) => /[①-⑤]|\([A-Ea-e]\)|\b[1-5]\s*번|\boption\s*[1-5]\b/i.test(c))
-  );
-}
+export { canPermute } from './safety.ts';
 export async function verifyQuestion({
   question,
   source,
@@ -69,27 +61,12 @@ export async function verifyQuestion({
     };
   }
   const isBracket = question.typeId === 'legacy' && question.legacyType === 'bracket';
-  const body = (question.segments ?? source.segments).map((s) => ({
-    text: s.text,
-    ...(s.style ? { style: s.style } : {}),
-    ...(s.mark
-      ? {
-          mark:
-            s.mark.kind === 'letter'
-              ? {
-                  kind: 'letter' as const,
-                  index: s.mark.index,
-                  ...(s.mark.letterCase ? { letterCase: s.mark.letterCase } : {}),
-                }
-              : { kind: s.mark.kind, index: s.mark.index },
-        }
-      : {}),
-  }));
+  const body = displayedBody(question, source);
   const votes: (ChoiceVote | BracketVote)[] = [];
   let independent = true;
   for (let attempt = 0; attempt < 3; attempt++) {
     if (signal?.aborted) break;
-    const rotation = !isBracket && canPermute(question) ? attempt : 0;
+    const rotation = !isBracket && canPermute(question, source) ? attempt : 0;
     const order = question.choices.map((_, i) => (i + rotation) % question.choices.length);
     const input: SolverInput = {
       requestId,
