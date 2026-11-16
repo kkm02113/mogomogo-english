@@ -17,6 +17,19 @@ const input = {
   },
 };
 
+// A real pending transport keeps the event loop alive; these fakes do not.
+async function withTransportWatchdog<T>(operation: Promise<T>): Promise<T> {
+  let timer: ReturnType<typeof setTimeout>;
+  const watchdog = new Promise<never>((_resolve, reject) => {
+    timer = setTimeout(() => reject(new Error('Fake transport did not settle')), 1_000);
+  });
+  try {
+    return await Promise.race([operation, watchdog]);
+  } finally {
+    clearTimeout(timer!);
+  }
+}
+
 test('enforces routing and schema while returning actual model and nullable usage', async () => {
   let body!: {
     provider: {
@@ -121,7 +134,9 @@ test('maps status, timeout and cancellation without leaking provider details', a
       init?.signal?.addEventListener('abort', () => reject(new Error('secret'))),
     );
   await assert.rejects(
-    requestCompletion(input, { key: 'fake', model: 'test/model', fetchImpl, timeoutMs: 1 }),
+    withTransportWatchdog(
+      requestCompletion(input, { key: 'fake', model: 'test/model', fetchImpl, timeoutMs: 1 }),
+    ),
     /지연/,
   );
   const controller = new AbortController();
@@ -130,7 +145,7 @@ test('maps status, timeout and cancellation without leaking provider details', a
     { key: 'fake', model: 'test/model', fetchImpl },
   );
   controller.abort();
-  await assert.rejects(pending, /취소/);
+  await assert.rejects(withTransportWatchdog(pending), /취소/);
 });
 
 test('default routing has price ceilings and injected native fetch still requires opt-in', async () => {
@@ -187,16 +202,18 @@ test('classifies cancellation and timeout during response body consumption', asy
   await started;
   controller.abort();
   await assert.rejects(
-    cancelled,
+    withTransportWatchdog(cancelled),
     (error: unknown) => error instanceof ApiError && error.status === 499,
   );
   await assert.rejects(
-    requestCompletion(input, {
-      key: 'fake',
-      model: 'test/model',
-      fetchImpl: makeFetch(() => {}),
-      timeoutMs: 5,
-    }),
+    withTransportWatchdog(
+      requestCompletion(input, {
+        key: 'fake',
+        model: 'test/model',
+        fetchImpl: makeFetch(() => {}),
+        timeoutMs: 5,
+      }),
+    ),
     (error: unknown) => error instanceof ApiError && error.status === 504,
   );
 });
