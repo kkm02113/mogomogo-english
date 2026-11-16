@@ -52,7 +52,12 @@ export async function requestCompletion(
     throw new ApiError('AI 네트워크 호출이 허용되지 않았습니다.', 503);
   const timeout = AbortSignal.timeout(options.timeoutMs ?? 90_000);
   const signal = input.signal ? AbortSignal.any([input.signal, timeout]) : timeout;
-  if (signal.aborted) throw new ApiError('AI 요청이 취소되었습니다.', 499);
+  const throwIfAborted = () => {
+    if (input.signal?.aborted) throw new ApiError('AI 요청이 취소되었습니다.', 499);
+    if (timeout.aborted)
+      throw new ApiError('AI 응답이 지연되거나 연결이 끊겼습니다. 다시 시도해 주세요.', 504);
+  };
+  throwIfAborted();
   let response: Response;
   try {
     response = await (options.fetchImpl ?? fetch)('https://openrouter.ai/api/v1/chat/completions', {
@@ -83,9 +88,10 @@ export async function requestCompletion(
       signal,
     });
   } catch {
-    if (input.signal?.aborted) throw new ApiError('AI 요청이 취소되었습니다.', 499);
+    throwIfAborted();
     throw new ApiError('AI 응답이 지연되거나 연결이 끊겼습니다. 다시 시도해 주세요.', 504);
   }
+  throwIfAborted();
   if (!response.ok) {
     if (response.status === 402)
       throw new ApiError('AI 이용 잔액을 확인해야 합니다. 운영자에게 알려 주세요.', 503);
@@ -97,8 +103,10 @@ export async function requestCompletion(
   try {
     data = await response.json();
   } catch {
+    throwIfAborted();
     throw new ApiError('AI 응답 형식이 올바르지 않습니다.', 502);
   }
+  throwIfAborted();
   const choice = data?.choices?.[0];
   if (choice?.finish_reason === 'length')
     throw new ApiError('AI 응답이 너무 길어 중단되었습니다. 다시 시도해 주세요.', 502);

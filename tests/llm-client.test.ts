@@ -145,3 +145,51 @@ test('default routing has price ceilings and injected native fetch still require
   });
   assert.deepEqual(provider.max_price, { prompt: 1, completion: 4 });
 });
+
+test('classifies cancellation and timeout during response body consumption', async () => {
+  const makeFetch =
+    (started: () => void): typeof fetch =>
+    async (_url, init) => {
+      const stream = new ReadableStream({
+        start(streamController) {
+          init?.signal?.addEventListener('abort', () =>
+            streamController.error(new Error('aborted body')),
+          );
+          started();
+        },
+      });
+      return new Response(stream);
+    };
+  const controller = new AbortController();
+  let bodyStarted!: () => void;
+  const started = new Promise<void>((resolve) => {
+    bodyStarted = resolve;
+  });
+  const cancelled = requestCompletion(
+    { ...input, signal: controller.signal },
+    { key: 'fake', model: 'test/model', fetchImpl: makeFetch(bodyStarted) },
+  );
+  await started;
+  controller.abort();
+  await assert.rejects(cancelled, (error: any) => error.status === 499);
+  await assert.rejects(
+    requestCompletion(input, {
+      key: 'fake',
+      model: 'test/model',
+      fetchImpl: makeFetch(() => {}),
+      timeoutMs: 5,
+    }),
+    (error: any) => error.status === 504,
+  );
+});
+
+test('reports malformed response body as a safe 502', async () => {
+  await assert.rejects(
+    requestCompletion(input, {
+      key: 'fake',
+      model: 'test/model',
+      fetchImpl: async () => new Response('invalid JSON'),
+    }),
+    (error: any) => error.status === 502 && !error.message.includes('invalid JSON'),
+  );
+});
