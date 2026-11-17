@@ -33,12 +33,12 @@
 
 **Interfaces:** AccountProvider는 session, accountEpoch, signOut, passageSession을 제공한다. WorkspaceProvider는 기존 form/exam/saved/actions를 제공한다. 화면은 `/`, `/mock/new`, `/exams`, `/exams/[id]`, `/exams/[id]/print`, `/references`, `/guide`를 사용한다.
 
-- [ ] 기존 단위 기준선 실행: 284 통과, 기존 DB 검사 2 생략.
-- [ ] 작성·검토 새로고침, URL 이동, 계정 불일치, 미검토 print, 늦은 session/list의 E2E를 먼저 작성한다.
-- [ ] 기존 빌드에서 신규 E2E를 실행해 URL/복원 동작이 없는 실패를 기록한다.
-- [ ] 공유 layout/providers, 계정별 초안 저장, 작은 화면 컴포넌트를 구현한다. 기존 JSX/CSS는 유지한다.
-- [ ] 타입·lint와 신규 E2E, 기존 mobile/logout/passage-account/render-preview/exam-v2 시나리오를 통과시킨다.
-- [ ] `refactor(w7): split workspace routes and account lifecycle` 커밋.
+- [x] 기존 단위 기준선 실행: 284 통과, 기존 DB 검사 2 생략.
+- [x] 작성·검토 새로고침, URL 이동, 계정 불일치, 미검토 print, 늦은 session/list의 E2E를 먼저 작성한다.
+- [x] 기존 빌드에서 신규 E2E를 실행해 URL/복원 동작이 없는 실패를 기록한다.
+- [x] 공유 layout/providers, 계정별 초안 저장, 작은 화면 컴포넌트를 구현한다. 기존 JSX/CSS는 유지한다.
+- [x] 타입·lint와 신규 E2E, 기존 mobile/logout/passage-account/render-preview/exam-v2 시나리오를 통과시킨다.
+- [x] `refactor(w7): split workspace routes and account lifecycle` 커밋.
 
 ## Task 2: Verification and delivery
 
@@ -46,11 +46,11 @@
 
 **Interfaces:** Task 1의 URL과 계정 경계를 기준으로 검토한다.
 
-- [ ] 전체 lint, tsc, unit, production build, format, render-bundle, E2E를 Node 22에서 실행한다.
-- [ ] 데스크톱·390px 캡처를 남기고 기존 화면 보존, 가로 넘침을 확인한다.
-- [ ] 독립 whole-branch 검토 후 중요한 결함을 수정·검증한다.
-- [ ] 핸드오프에 이번 PR 완료 범위와 다음 디자인·새 화면 PR의 미완료 기준을 구분한다. 참고 앱 캡처가 없으면 §4.2를 따른다고 기록한다.
-- [ ] 테스트 통과 후 W7 구조 PR을 만들고 원격 CI와 Vercel 차단 상태를 기록한다. 병합하지 않는다.
+- [x] 전체 lint, tsc, unit, production build, format, render-bundle, E2E를 Node 22에서 실행한다.
+- [x] 데스크톱·390px 캡처를 남기고 기존 화면 보존, 가로 넘침을 확인한다.
+- [x] 독립 whole-branch 검토 후 중요한 결함을 수정·검증한다.
+- [x] 핸드오프에 이번 PR 완료 범위와 다음 디자인·새 화면 PR의 미완료 기준을 구분한다. 참고 앱 캡처가 없으면 §4.2를 따른다고 기록한다.
+- [x] 테스트 통과 후 W7 구조 PR을 만들고 원격 CI와 Vercel 차단 상태를 기록한다. 병합하지 않는다.
 
 ## Scope decisions
 

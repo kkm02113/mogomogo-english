@@ -15,15 +15,15 @@
 
 Node **22.23.5**, macOS에서 생산 빌드와 가짜 Supabase 설정을 사용했다. 실제 모델 호출, 운영 SQL, Vercel 배포·운영 환경 변수 변경은 하지 않았다.
 
-| 명령 | 결과 |
-| --- | --- |
-| `npm run lint` | 통과 |
-| `npx tsc --noEmit` | 통과 |
-| `npm test` | 총 286개, 284 통과, 기존 DB 연동 2 생략, 실패·취소 0 |
-| `npm run build` | 통과, 신규 경로 생성 확인 |
-| `npm run format:check` | 통과 |
+| 명령                           | 결과                                                    |
+| ------------------------------ | ------------------------------------------------------- |
+| `npm run lint`                 | 통과                                                    |
+| `npx tsc --noEmit`             | 통과                                                    |
+| `npm test`                     | 총 286개, 284 통과, 기존 DB 연동 2 생략, 실패·취소 0    |
+| `npm run build`                | 통과, 신규 경로 생성 확인                               |
+| `npm run format:check`         | 통과                                                    |
 | `npm run verify:render-bundle` | 266파일, 42,697,998바이트, worker/글꼴 확인, 250MB 미만 |
-| `npx playwright test` | **43개 통과**: 기존 27개 + 신규 16개 |
+| `npx playwright test`          | **43개 통과**: 기존 27개 + 신규 16개                    |
 
 시스템 기본 Node 25 대신 일시적인 Node 22 실행 경로로 같은 명령을 실행했다. 예: `npx --yes --package=node@22 -c 'npm test'`. 중첩 npx는 npm 옵션 충돌이 있어 tsc/Playwright는 같은 Node 22 아래의 `node node_modules/typescript/bin/tsc --noEmit`, `node node_modules/@playwright/test/cli.js test`로 실행했다.
 
