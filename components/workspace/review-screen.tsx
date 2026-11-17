@@ -1,5 +1,13 @@
 'use client';
-import { BookOpen, FolderOpen, Download, LoaderCircle, ArrowLeft, Eye } from 'lucide-react';
+import {
+  BookOpen,
+  FolderOpen,
+  Download,
+  LoaderCircle,
+  ArrowLeft,
+  Eye,
+  TriangleAlert,
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
@@ -85,7 +93,10 @@ export function ReviewScreen() {
       )}
       {!!exam.qualityWarnings?.length && (
         <section className="quality-panel">
-          <h2>품질 검토 경고 {exam.qualityWarnings.filter((w) => !w.acknowledgedAt).length}건</h2>
+          <h2>
+            <TriangleAlert size={20} aria-hidden="true" />
+            품질 검토 경고 {exam.qualityWarnings.filter((w) => !w.acknowledgedAt).length}건
+          </h2>
           <p>정답·보기·근거를 직접 확인하고 필요한 내용을 수정한 뒤 각 경고를 확인해 주세요.</p>
           {exam.qualityWarnings.map((w) => (
             <article key={w.id}>
@@ -146,7 +157,7 @@ export function ReviewScreen() {
               전체 검토 완료
             </Button>
           )}
-          <Button disabled={!canExport(exam)} onClick={() => setPreview(true)}>
+          <Button variant="outline" disabled={!canExport(exam)} onClick={() => setPreview(true)}>
             <Eye size={18} /> PDF 미리보기
           </Button>
         </div>
@@ -163,7 +174,7 @@ export function ReviewScreen() {
       </div>
       <div className="review-bottom">
         <p>모든 문항을 확인한 뒤 PDF를 다운로드할 수 있어요.</p>
-        <Button disabled={!canExport(exam)} onClick={() => setPreview(true)}>
+        <Button data-primary disabled={!canExport(exam)} onClick={() => setPreview(true)}>
           <Download size={18} /> 시험지 출력하기
         </Button>
       </div>

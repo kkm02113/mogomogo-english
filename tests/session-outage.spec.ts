@@ -9,7 +9,7 @@ test('a real SDK lookup failure preserves private drafts until session lookup re
     }),
   );
   await page.route('**/api/exams', (route) => route.fulfill({ json: { exams: [] } }));
-  await page.goto('/');
+  await page.goto('/mock/new');
   await page.getByRole('button', { name: '예시 시험지 열기', exact: true }).first().click();
   await page.getByLabel('시험지 제목').fill('PRIVATE_REAL_SESSION_RETRY');
   await expect

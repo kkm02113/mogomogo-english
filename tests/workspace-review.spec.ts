@@ -18,9 +18,9 @@ for (const origin of ['saved', 'generated'] as const) {
       }),
     );
     await page.route('**/api/generate', (route) => route.fulfill({ json: { exam: a } }));
-    await page.goto('/');
+    await page.goto('/mock/new');
     if (origin === 'saved') {
-      await page.getByRole('button', { name: /^내 시험지(?: \d+)?$/ }).click();
+      await page.getByRole('link', { name: '내 시험지', exact: true }).click();
       await page
         .locator('.saved-card')
         .filter({ has: page.getByRole('heading', { name: a.title, exact: true }) })
@@ -36,7 +36,7 @@ for (const origin of ['saved', 'generated'] as const) {
     }
     await page.getByLabel('시험지 제목').fill('수정한 A 보존');
     await page.getByRole('checkbox', { name: '문제·정답·해설을 확인했어요' }).first().check();
-    await page.getByRole('button', { name: /^내 시험지(?: \d+)?$/ }).click();
+    await page.getByRole('link', { name: '내 시험지', exact: true }).click();
     await page
       .locator('.saved-card')
       .filter({ has: page.getByRole('heading', { name: b.title, exact: true }) })
@@ -59,7 +59,7 @@ for (const origin of ['saved', 'generated'] as const) {
     await expect(page.getByLabel('시험지 제목')).toHaveValue('수정한 A 보존');
     await expect(page.getByRole('button', { name: /PDF 미리보기/ })).toBeDisabled();
     if (origin === 'saved') {
-      await page.getByRole('button', { name: /^내 시험지(?: \d+)?$/ }).click();
+      await page.getByRole('link', { name: '내 시험지', exact: true }).click();
       await page
         .locator('.saved-card')
         .filter({ has: page.getByRole('heading', { name: a.title, exact: true }) })
@@ -85,7 +85,7 @@ for (const failure of ['http', 'network'] as const) {
           }),
     );
     await page.route('**/api/exams', (route) => route.fulfill({ json: { exams: [] } }));
-    await page.goto('/');
+    await page.goto('/mock/new');
     await page.getByRole('button', { name: '예시 시험지 열기', exact: true }).first().click();
     await page.getByLabel('시험지 제목').fill('PRIVATE_RETRY_EXAM');
     await expect

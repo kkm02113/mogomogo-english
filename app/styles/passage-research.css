@@ -1,0 +1,105 @@
+.passage-research {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--accent);
+  min-width: 0;
+}
+.passage-research h3 {
+  font-size: 15px;
+  color: var(--primary);
+}
+.passage-research > p {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--muted-foreground);
+}
+.passage-research label,
+.reference-paste label {
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--muted-foreground);
+}
+.passage-research input,
+.reference-paste input,
+.reference-paste textarea {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+  padding: 11px 12px;
+  font-size: 14px;
+}
+.passage-research input,
+.reference-paste input {
+  min-height: 44px;
+}
+.passage-research small,
+.reference-paste small {
+  font-size: 14px;
+  color: var(--muted-foreground);
+  line-height: 1.5;
+}
+.passage-research-result {
+  display: grid;
+  gap: 7px;
+  border-top: 1px solid var(--border);
+  padding-top: 13px;
+  min-width: 0;
+}
+.passage-research-result strong {
+  font-size: 14px;
+}
+.passage-research-result p {
+  font-size: 14px;
+  color: var(--muted-foreground);
+  line-height: 1.6;
+}
+.passage-research-result ul {
+  display: grid;
+  gap: 5px;
+  list-style: disc;
+  padding-left: 20px;
+}
+.passage-research-result a {
+  font-size: 14px;
+  color: var(--primary);
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}
+.reference-paste {
+  display: grid;
+  gap: 10px;
+  padding-top: 17px;
+  border-top: 1px solid var(--border);
+  min-width: 0;
+}
+.reference-paste strong {
+  font-size: 15px;
+}
+.reference-paste textarea {
+  min-height: 170px;
+  line-height: 1.6;
+  resize: vertical;
+}
+.reference-paste .reference-primary {
+  margin-top: 2px;
+}
+@media (max-width: 767px) {
+  .passage-research {
+    padding: 15px;
+  }
+  .passage-research .reference-primary,
+  .reference-paste .reference-primary {
+    width: 100%;
+  }
+  .reference-paste textarea {
+    min-height: 190px;
+  }
+}
+
+/* The preview shows the server PDF; horizontal zoom stays inside its own panel. */

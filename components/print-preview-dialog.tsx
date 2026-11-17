@@ -174,7 +174,7 @@ export function PrintPreviewDialog({
               <TabsTrigger value="teacher">정답·해설</TabsTrigger>
             </TabsList>
           </Tabs>
-          <Button onClick={download} disabled={!current?.ready || !canExport(exam)}>
+          <Button data-primary onClick={download} disabled={!current?.ready || !canExport(exam)}>
             <Download size={18} /> PDF 다운로드
           </Button>
         </div>
