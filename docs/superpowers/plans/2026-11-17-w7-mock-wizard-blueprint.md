@@ -59,7 +59,7 @@
 ## Task3 — Verification and PR
 
 - [x] Run Node22 lint/type/unit/build/format/render-bundle/full E2E with synthetic auth and Mock only.
-- [ ] Fresh whole-branch review, grade findings and fix important defects RED→GREEN with appropriate rechecks.
-- [ ] Update implementation report/handoff and previous handoff pointer, with unsupported3 rows/unmeasured estimates and remaining W7 scope explicit.
+- [x] Fresh whole-branch review, grade findings and fix important defects RED→GREEN with appropriate rechecks.
+- [x] Update implementation report/handoff and previous handoff pointer, with unsupported3 rows/unmeasured estimates and remaining W7 scope explicit.
 - [ ] Commit/push new branch, create/attach W7 PR with acceptance checklist/commands/results/open questions. Do not merge.
 - [ ] Verify latest remote CI and paused/blocked Vercel source, capture and finish with clean branch.
