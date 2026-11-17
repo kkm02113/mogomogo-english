@@ -1,3 +1,4 @@
+import { reviewSample } from './helpers/review';
 import { advanceToMockConfirm } from './helpers/mock-wizard';
 import { test, expect } from '@playwright/test';
 import { assertVisualRules } from './helpers/workspace-visual';
@@ -132,7 +133,7 @@ for (const width of [390, 1366]) {
     await expect(page.getByLabel('시험지 제목')).toBeVisible();
     await expect(page.locator('main.workspace [data-primary]')).toBeDisabled();
     await assertVisualRules(page, page.locator('main.workspace'), width, height);
-    await page.getByRole('button', { name: '전체 검토 완료' }).click();
+    await reviewSample(page);
     await page.getByRole('button', { name: /PDF 미리보기/ }).click();
     const dialog = page.getByRole('dialog');
     await expect(dialog.getByRole('button', { name: 'PDF 다운로드' })).toBeEnabled({

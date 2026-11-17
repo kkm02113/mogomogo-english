@@ -1,3 +1,4 @@
+import { reviewSample } from './helpers/review';
 import { test, expect, type Page } from '@playwright/test';
 import { createSampleExam } from '../lib/sample';
 
@@ -48,7 +49,7 @@ test('review and print URLs preserve edits and the human review gate on reload',
     page.getByRole('checkbox', { name: '문제·정답·해설을 확인했어요' }).first(),
   ).toBeChecked();
   await expect(page.getByRole('button', { name: /PDF 미리보기/ })).toBeDisabled();
-  await page.getByRole('button', { name: '전체 검토 완료' }).click();
+  await reviewSample(page);
   await page.getByRole('button', { name: /PDF 미리보기/ }).click();
   await expect(page).toHaveURL(/\/exams\/[^/]+\/print$/);
   await expect(page.getByRole('dialog')).toBeVisible();
@@ -89,9 +90,9 @@ test('account B cannot restore account A writing or review drafts', async ({ pag
   await expect(page.getByLabel('시험지 제목')).toHaveCount(0);
   await page.getByRole('link', { name: '모의고사', exact: true }).click();
   await expect(page.getByLabel(editorName)).toHaveValue('');
-  expect(await page.evaluate(() => sessionStorage.getItem('mogo_workspace_v1'))).not.toContain(
-    'PRIVATE_ACCOUNT_A',
-  );
+  expect(
+    await page.evaluate(() => sessionStorage.getItem('mogo_workspace_v1') || ''),
+  ).not.toContain('PRIVATE_ACCOUNT_A');
 });
 
 test('a late saved-exam response cannot return after logout or reload', async ({ page }) => {

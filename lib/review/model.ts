@@ -18,12 +18,13 @@ export function filterQuestions(exam: Exam, prefs: ReviewPrefs): Question[] {
       (prefs.status === 'all' ||
         (prefs.status === 'unreviewed' && (!q.reviewed || !validQuestion(q))) ||
         (prefs.status === 'warnings' && warned.has(q.id)) ||
-        (prefs.status === 'verification' && needsVerification(q)) ||
+        (prefs.status === 'verification' &&
+          (needsVerification(q) || (modified.has(q.id) && !q.reviewed))) ||
         (prefs.status === 'modified' && modified.has(q.id))),
   );
 }
 
-export function reviewStats(exam: Exam) {
+export function reviewStats(exam: Exam, modifiedIds: string[] = []) {
   const answers = [0, 0, 0, 0, 0];
   let writing = 0;
   for (const q of exam.questions) {
@@ -34,7 +35,9 @@ export function reviewStats(exam: Exam) {
     total: exam.questions.length,
     reviewed: exam.questions.filter((q) => q.reviewed && validQuestion(q)).length,
     warnings: (exam.qualityWarnings || []).filter((w) => !w.acknowledgedAt).length,
-    verification: exam.questions.filter(needsVerification).length,
+    verification: exam.questions.filter(
+      (q) => needsVerification(q) || (modifiedIds.includes(q.id) && !q.reviewed),
+    ).length,
     answers,
     writing,
   };
@@ -58,7 +61,7 @@ export function nextQuestionId(
   );
 }
 
-export function eligibleReviewIds(exam: Exam, ids: string[]): string[] {
+export function eligibleReviewIds(exam: Exam, ids: string[], modifiedIds: string[] = []): string[] {
   const allowed = new Set(ids);
   const warned = new Set((exam.qualityWarnings || []).map((w) => w.questionId));
   return exam.questions
@@ -66,6 +69,7 @@ export function eligibleReviewIds(exam: Exam, ids: string[]): string[] {
       (q) =>
         allowed.has(q.id) &&
         !q.reviewed &&
+        !modifiedIds.includes(q.id) &&
         validQuestion(q) &&
         !warned.has(q.id) &&
         !needsVerification(q),

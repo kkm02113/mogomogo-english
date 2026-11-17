@@ -1,3 +1,4 @@
+import { reviewSample } from './helpers/review';
 import { advanceToMockConfirm } from './helpers/mock-wizard';
 import { test, expect } from '@playwright/test';
 import { createSampleExam } from '../lib/sample';
@@ -15,7 +16,7 @@ test('logout removes private exam, input, preview, and pending drafts', async ({
   await page.goto('/mock/new');
   await page.getByRole('link', { name: '내 시험지', exact: true }).click();
   await page.getByRole('button', { name: /열어보기/ }).click();
-  await page.getByRole('button', { name: '전체 검토 완료' }).click();
+  await reviewSample(page);
   await page.getByRole('button', { name: /PDF 미리보기/ }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.evaluate(() => {

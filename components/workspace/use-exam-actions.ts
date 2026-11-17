@@ -32,12 +32,26 @@ export function useExamActions(
       if (exam) sessionStorage.setItem('mogo_draft', JSON.stringify(exam));
       sessionStorage.setItem(
         'mogo_form',
-        JSON.stringify({ passage, title, types, difficulty, count, mock: mockDraft, loginTarget }),
+        JSON.stringify({
+          passage,
+          title,
+          types,
+          difficulty,
+          count,
+          mock: mockDraft,
+          loginTarget,
+          ui: draft.ui,
+        }),
       );
     } catch {}
     router.push('/login');
   }
   function updateQuestion(id: string, patch: Partial<Question>) {
+    if (exam && Object.keys(patch).some((key) => key !== 'reviewed'))
+      draft.setReviewPrefs(exam.id, (previous) => ({
+        ...previous,
+        modifiedIds: [...new Set([...previous.modifiedIds, id])],
+      }));
     setExam((previous) =>
       previous
         ? {

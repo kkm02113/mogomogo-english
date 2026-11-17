@@ -208,3 +208,16 @@ test('UI preferences have fresh defaults and strict validation without private c
     false,
   );
 });
+
+test('modified unreviewed answers require human verification and cannot be bulk reviewed', () => {
+  const exam = fixture();
+  const prefs = { ...createReviewPrefs(), modifiedIds: [ids[0]], status: 'verification' as const };
+  assert.deepEqual(
+    filterQuestions(exam, prefs).map((q) => q.id),
+    [ids[0]],
+  );
+  assert.equal(reviewStats(exam, prefs.modifiedIds).verification, 1);
+  assert.deepEqual(eligibleReviewIds(exam, ids, prefs.modifiedIds), ids.slice(1));
+  exam.questions[0].reviewed = true;
+  assert.deepEqual(filterQuestions(exam, prefs), []);
+});

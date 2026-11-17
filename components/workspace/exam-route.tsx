@@ -36,5 +36,5 @@ export function ExamRoute() {
         <Button onClick={() => setView('saved')}>내 시험지로</Button>
       </div>
     );
-  return <ReviewScreen />;
+  return <ReviewScreen key={exam.id} />;
 }

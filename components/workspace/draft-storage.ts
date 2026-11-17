@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { readExamDraft, type Exam } from '@/lib/exam';
 import { mockDraftSchema } from '@/lib/mock-exam/draft';
+import { workspaceUiSchema } from '@/lib/review/state';
 
 export const formSchema = z.object({
   passage: z.string().max(12000),
@@ -10,6 +11,7 @@ export const formSchema = z.object({
   count: z.enum(['3', '5', '10']),
   mock: mockDraftSchema.optional().catch(undefined),
   loginTarget: z.enum(['mock', 'review']).optional(),
+  ui: workspaceUiSchema.optional().catch(undefined),
 });
 const snapshotSchema = z.object({
   version: z.literal(1),
@@ -19,6 +21,7 @@ const snapshotSchema = z.object({
   webSources: z.array(z.object({ title: z.string(), url: z.string().url() })).max(50),
   exam: z.unknown(),
   examDrafts: z.record(z.unknown()).default({}),
+  ui: workspaceUiSchema.optional().catch(undefined),
 });
 export type WorkspaceSnapshot = Omit<z.infer<typeof snapshotSchema>, 'exam' | 'examDrafts'> & {
   exam: Exam | null;
@@ -63,7 +66,10 @@ export function readWorkspaceStorage(owner: string | null) {
 export function writeWorkspaceStorage(value: WorkspaceSnapshot) {
   try {
     sessionStorage.setItem(storageKey, JSON.stringify(value));
-  } catch {}
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export function readLoginDraft() {

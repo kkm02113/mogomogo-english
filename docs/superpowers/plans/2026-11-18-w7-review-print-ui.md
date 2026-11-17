@@ -46,13 +46,13 @@
 **Files:** new `components/workspace/review/` focused components/hooks, rewrite `review-screen.tsx`/`question-card.tsx`, modify `draft-storage.ts`/`use-workspace-draft.ts`/`use-exam-actions.ts`; new review CSS and E2E.
 **Interfaces:** model helpers fromTask1; optional `ui` in account snapshot/login form; `useWorkspaceStorage(snapshot,accountEpoch)` → storage status, flush onpagehide; stable per-exam `setReviewPrefs`/`setPrintPrefs`; one-question workbench receives plain props/callbacks and no router/provider dependence so benchmark can exercise the real component.
 
-- [ ] RED E2E: PC reading/edit panes together, phone one question, answer cards/evidence highlighting/not-found state, per-question warnings/verification, editing re-locks review/acks.
-- [ ] Implement filter controls/status counts/distribution, question selector/previous/next, active item pinned after completion until explicit movement/filter change; safe empty state and selected-ID pruning.
-- [ ] Implement J/K navigation, E focus editor, Space markreviewed only, R explicit Mock regeneration; ignore editable targets/composition/repeat/dialog. Main action progresses review→warning wait→next→output, never auto-acknowledges warnings.
-- [ ] Add confirmation for safe bulk review and selected deletion/bulk regeneration; copy; unsupported problem-bank state. Reuse API with auth/quota and account/lifecycle/base-exam guards; do not overwrite edits or unrelated exam onlate response.
-- [ ] Add2s local persistence/status plus pagehide flush, optional UI state recovery, login transfer and logout cancellation. Existing owner checks remain.
-- [ ] GREEN E2E: filters/history/reload/two-exam/guestlogin/account changes, stale regeneration/partial/error/manualretry and print gate. Adapt existing tests only to new navigation/explicit confirmation while preserving assertions.
-- [ ] Commit after focused checks pass.
+- [x] RED E2E: PC reading/edit panes together, phone one question, answer cards/evidence highlighting/not-found state, per-question warnings/verification, editing re-locks review/acks.
+- [x] Implement filter controls/status counts/distribution, question selector/previous/next, active item pinned after completion until explicit movement/filter change; safe empty state and selected-ID pruning.
+- [x] Implement J/K navigation, E focus editor, Space markreviewed only, R explicit Mock regeneration; ignore editable targets/composition/repeat/dialog. Main action progresses review→warning wait→next→output, never auto-acknowledges warnings.
+- [x] Add confirmation for safe bulk review and selected deletion/bulk regeneration; copy; unsupported problem-bank state. Reuse API with auth/quota and account/lifecycle/base-exam guards; do not overwrite edits or unrelated exam onlate response.
+- [x] Add2s local persistence/status plus pagehide flush, optional UI state recovery, login transfer and logout cancellation. Existing owner checks remain.
+- [x] GREEN E2E: filters/history/reload/two-exam/guestlogin/account changes, stale regeneration/partial/error/manualretry and print gate. Adapt existing tests only to new navigation/explicit confirmation while preserving assertions.
+- [x] Commit after focused checks pass.
 
 ## Task 3 — Dedicated output screen
 

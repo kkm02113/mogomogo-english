@@ -1,3 +1,4 @@
+import { reviewSample } from './helpers/review';
 import { test, expect, type Page, type Route } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 
@@ -8,7 +9,7 @@ async function openReviewed(page: Page) {
     .getByRole('button', { name: /예시 시험지 열기/ })
     .first()
     .click();
-  await page.getByRole('button', { name: '전체 검토 완료' }).click();
+  await reviewSample(page);
   await page.getByRole('button', { name: /PDF 미리보기/ }).click();
 }
 const downloadButton = (page: Page) => page.getByRole('button', { name: 'PDF 다운로드' });

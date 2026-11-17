@@ -1,17 +1,25 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { QuestionType } from '@/lib/exam';
 import { useAccount } from './account-provider';
-import { readLoginDraft, readWorkspaceStorage, writeWorkspaceStorage } from './draft-storage';
+import { readLoginDraft, readWorkspaceStorage, type WorkspaceSnapshot } from './draft-storage';
+import { useWorkspaceStorage } from './use-workspace-storage';
+import {
+  createReviewPrefs,
+  createWorkspaceUi,
+  type WorkspaceUi,
+  type ReviewPrefs,
+  type PrintPrefs,
+} from '@/lib/review/state';
 import { examPath } from './routes';
 import { useExamDrafts } from './use-exam-drafts';
 import { useMockDraft } from './mock/use-mock-draft';
 import { applyPreset, createMockDraft } from '@/lib/mock-exam/draft';
 
 export function useWorkspaceDraft() {
-  const { loaded, connected, signedIn, email, accountEpoch } = useAccount();
+  const { loaded, connected, signedIn, email, accountEpoch, passageSession } = useAccount();
   const router = useRouter();
   const mock = useMockDraft();
   const { mockDraft, setMockDraft, passage, passageFile, webSources } = mock;
@@ -19,6 +27,20 @@ export function useWorkspaceDraft() {
   const [types, setTypes] = useState<QuestionType[]>(['order', 'grammar', 'topic']);
   const [difficulty, setDifficulty] = useState('보통');
   const [count, setCount] = useState('5');
+  const [ui, setUi] = useState<WorkspaceUi>(createWorkspaceUi);
+  const setReviewPrefs = useCallback(
+    (id: string, patch: Partial<ReviewPrefs> | ((prefs: ReviewPrefs) => ReviewPrefs)) => {
+      setUi((previous) => {
+        const current = previous.review[id] || createReviewPrefs();
+        const next = typeof patch === 'function' ? patch(current) : { ...current, ...patch };
+        return { ...previous, review: { ...previous.review, [id]: next } };
+      });
+    },
+    [],
+  );
+  const setPrintPrefs = useCallback((id: string, value: PrintPrefs) => {
+    setUi((previous) => ({ ...previous, print: { ...previous.print, [id]: value } }));
+  }, []);
   const { exam, examDrafts, setExam, restoreExams, forgetExam } = useExamDrafts();
   const [hydrated, setHydrated] = useState(false);
   const restored = useRef(false);
@@ -37,6 +59,7 @@ export function useWorkspaceDraft() {
       const snapshot = readWorkspaceStorage(owner);
       const login = readLoginDraft();
       const form = login.form || snapshot?.form;
+      setUi(login.form?.ui || snapshot?.ui || createWorkspaceUi());
       const nextMock =
         form?.mock ||
         (form?.passage.trim()
@@ -61,9 +84,9 @@ export function useWorkspaceDraft() {
     });
   }, [loaded, connected, signedIn, email, owner, accountEpoch, router, restoreExams, setMockDraft]);
 
-  useEffect(() => {
-    if (!hydrated || !connected || (signedIn && !email)) return;
-    writeWorkspaceStorage({
+  const snapshot = useMemo<WorkspaceSnapshot | null>(() => {
+    if (!hydrated || !connected || (signedIn && !email)) return null;
+    return {
       version: 1,
       owner,
       form: {
@@ -78,7 +101,8 @@ export function useWorkspaceDraft() {
       webSources,
       exam,
       examDrafts,
-    });
+      ui,
+    };
   }, [
     hydrated,
     connected,
@@ -95,7 +119,9 @@ export function useWorkspaceDraft() {
     exam,
     examDrafts,
     mockDraft,
+    ui,
   ]);
+  const storageStatus = useWorkspaceStorage(snapshot, accountEpoch, passageSession);
 
   return {
     ...mock,
@@ -112,5 +138,9 @@ export function useWorkspaceDraft() {
     examDrafts,
     forgetExam,
     hydrated,
+    ui,
+    setReviewPrefs,
+    setPrintPrefs,
+    storageStatus,
   };
 }

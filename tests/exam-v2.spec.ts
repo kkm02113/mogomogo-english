@@ -40,11 +40,11 @@ test('v2 reopens, edits and saves native structure while preserving review locks
   await page.getByRole('link', { name: '내 시험지', exact: true }).click();
   await page.getByRole('button', { name: /열어보기/ }).click();
   await expect(page.getByLabel('시험지 제목')).toHaveValue(stored.title);
-  await expect(page.locator('.question-number').first()).toHaveText('18');
-  await expect(page.getByText('18번 · 합성 경고')).toBeVisible();
+  await expect(page.locator('.question-number').first()).toHaveText('18번');
+  await expect(page.getByText('합성 경고', { exact: true })).toBeVisible();
   const preview = page.getByRole('button', { name: /PDF 미리보기/ });
   await expect(preview).toBeDisabled();
-  const first = page.locator('.question-card').first();
+  const first = page.getByRole('region', { name: '문항 편집', exact: true });
   await first.getByRole('button', { name: '문항 수정' }).click();
   for (const field of ['지문', '지문 근거']) {
     const editor = first.getByRole('textbox', { name: field, exact: true });
@@ -52,7 +52,7 @@ test('v2 reopens, edits and saves native structure while preserving review locks
     await editor.fill('   ');
     await expect(first.locator('.error-text')).toBeVisible();
     const reviewed = first.getByRole('checkbox', { name: '문제·정답·해설을 확인했어요' });
-    await reviewed.click();
+    await expect(reviewed).toBeDisabled();
     await expect(reviewed).not.toBeChecked();
     await expect(preview).toBeDisabled();
     if (field === '지문 근거')
@@ -63,10 +63,13 @@ test('v2 reopens, edits and saves native structure while preserving review locks
   await first.getByRole('textbox', { name: '문제', exact: true }).fill('교사가 고친 발문');
   await first.getByRole('button', { name: '수정 닫기' }).click();
   await page.getByRole('checkbox', { name: '문제·정답·해설을 확인했어요' }).nth(0).check();
-  await page.getByRole('checkbox', { name: '문제·정답·해설을 확인했어요' }).nth(1).check();
+
   await expect(preview).toBeDisabled();
   await page.getByRole('button', { name: '문항 검토 후 경고 확인' }).click();
+  await page.getByLabel('다음 문항', { exact: true }).click();
+  await page.getByRole('checkbox', { name: '문제·정답·해설을 확인했어요' }).check();
   await expect(preview).toBeEnabled();
+  await page.getByRole('button', { name: '이전 문항', exact: true }).click();
   await page.getByRole('button', { name: /내 시험지에 저장/ }).click();
   await expect.poll(() => writes).toBe(1);
   expect(stored.questions[0].stem).toBe('교사가 고친 발문');
