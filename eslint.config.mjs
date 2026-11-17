@@ -12,6 +12,11 @@ const eslintConfig = defineConfig([
     'out/**',
     'build/**',
     'next-env.d.ts',
+    'playwright-report/**',
+    'test-results/**',
+    'outputs/**',
+    '.superpowers/**',
+    'private/**',
   ]),
   {
     files: ['components/ui/**/*.{ts,tsx}', 'hooks/use-mobile.ts'],
