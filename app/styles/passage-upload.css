@@ -1,0 +1,142 @@
+.passage-upload {
+  margin-top: 21px;
+  padding: 18px;
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  background: var(--accent);
+  min-width: 0;
+}
+.passage-upload > p {
+  font-size: 14px;
+  color: var(--muted-foreground);
+  line-height: 1.55;
+}
+.passage-upload-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin: 14px 0;
+}
+.passage-file-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--muted-foreground);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.passage-file-label:focus-within {
+  outline: 2px solid var(--muted-foreground);
+  outline-offset: 2px;
+}
+.passage-file-label input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.passage-filename {
+  overflow-wrap: anywhere;
+}
+.passage-upload .reference-rights {
+  margin: 15px 0;
+}
+.passage-upload .reference-primary {
+  margin-top: 5px;
+}
+.passage-selection {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
+.passage-selection > strong {
+  font-size: 15px;
+}
+.passage-selection > p {
+  font-size: 14px;
+  color: var(--muted-foreground);
+  margin: 5px 0 12px;
+}
+.passage-selection-list {
+  display: grid;
+  gap: 8px;
+  max-height: 310px;
+  overflow: auto;
+  margin-bottom: 14px;
+}
+.passage-selection-list label {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 11px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+  min-width: 0;
+}
+.passage-selection-list input {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  margin-top: 2px;
+}
+.passage-selection-list span {
+  min-width: 0;
+}
+.passage-selection-list b {
+  display: block;
+  font-size: 14px;
+}
+.passage-selection-list small {
+  display: block;
+  color: var(--muted-foreground);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  margin-top: 4px;
+}
+.passage-library-link {
+  font-size: 14px;
+  color: var(--muted-foreground);
+  margin-top: 16px;
+  text-decoration: underline;
+  text-align: left;
+}
+.passage-upload + .passage-label {
+  gap: 12px;
+}
+.passage-upload + .passage-label .field-label {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 767px) {
+  .passage-upload {
+    padding: 15px;
+  }
+  .passage-upload-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .passage-file-label {
+    padding: 0 8px;
+  }
+  .passage-upload .reference-primary {
+    width: 100%;
+  }
+  .passage-upload + .passage-label {
+    align-items: flex-start;
+    flex-direction: column;
+    margin-top: 18px;
+  }
+  .passage-upload + .passage-label button {
+    min-height: 44px;
+  }
+  .input-meta {
+    flex-direction: column;
+  }
+}

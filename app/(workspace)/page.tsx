@@ -1,2 +1,2 @@
-import { CreateScreen } from '@/components/workspace/create-screen';
-export default CreateScreen;
+import { HomeScreen } from '@/components/workspace/home-screen';
+export default HomeScreen;

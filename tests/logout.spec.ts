@@ -11,8 +11,8 @@ test('logout removes private exam, input, preview, and pending drafts', async ({
     route.fulfill({ json: { aiReady: true, signedIn: true, email: 'teacher@example.com' } }),
   );
   await page.route('**/api/exams', (route) => route.fulfill({ json: { exams: [exam] } }));
-  await page.goto('/');
-  await page.getByRole('button', { name: '내 시험지' }).click();
+  await page.goto('/mock/new');
+  await page.getByRole('link', { name: '내 시험지', exact: true }).click();
   await page.getByRole('button', { name: /열어보기/ }).click();
   await page.getByRole('button', { name: '전체 검토 완료' }).click();
   await page.getByRole('button', { name: /PDF 미리보기/ }).click();
@@ -63,7 +63,7 @@ test('a generation response arriving after logout cannot restore private materia
       markRequested();
     });
   });
-  await page.goto('/');
+  await page.goto('/mock/new');
   await page
     .getByLabel('지문 텍스트 직접 입력 또는 추출 결과 수정')
     .fill('Students compare evidence carefully in a classroom. '.repeat(12));
@@ -74,5 +74,6 @@ test('a generation response arriving after logout cannot restore private materia
   await finishRequest();
   await expect(page.getByText('LATE_PRIVATE_EXAM_7341')).toHaveCount(0);
   await expect(page.getByRole('button', { name: /PDF 미리보기/ })).toHaveCount(0);
+  await page.getByRole('link', { name: '모의고사', exact: true }).click();
   await expect(page.getByLabel('지문 텍스트 직접 입력 또는 추출 결과 수정')).toHaveValue('');
 });

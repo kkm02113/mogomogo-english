@@ -9,12 +9,14 @@ import { api } from './api';
 import { examPath, pathView, viewPaths, type ViewName } from './routes';
 import { useWorkspaceDraft } from './use-workspace-draft';
 import { useExamActions } from './use-exam-actions';
+import { useModePreference } from './mode-preference';
 
 export function useWorkspaceController() {
   const account = useAccount();
   const { accountEpoch, signedIn, loaded, passageSession } = account;
   const router = useRouter();
   const pathname = usePathname();
+  const lastMode = useModePreference(pathname);
   const view = pathView(pathname);
   const draft = useWorkspaceDraft();
   const { exam, setExam, setWebSources } = draft;
@@ -24,7 +26,6 @@ export function useWorkspaceController() {
   const [savedAttempt, setSavedAttempt] = useState(0);
   const retrySaved = () => setSavedAttempt((value) => value + 1);
   const [referenceNames, setReferenceNames] = useState<Record<string, string>>({});
-  const [settings, setSettings] = useState(false);
   const actions = useExamActions(draft, setSaved);
   function openExam(next: Exam) {
     setExam(Object.hasOwn(draft.examDrafts, next.id) ? draft.examDrafts[next.id] : next);
@@ -145,8 +146,7 @@ export function useWorkspaceController() {
     savedError,
     retrySaved,
     referenceNames,
-    settings,
-    setSettings,
+    lastMode,
     preview: pathname.endsWith('/print'),
     setPreview,
     loadSample,

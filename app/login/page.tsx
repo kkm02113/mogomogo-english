@@ -41,7 +41,9 @@ export default function Login() {
             onChange={(e) => setEmail(e.target.value)}
             placeholder="teacher@example.com"
           />
-          <button disabled={busy}>{busy ? '전송 중…' : '로그인 링크 보내기'}</button>
+          <button data-primary disabled={busy}>
+            {busy ? '전송 중…' : '로그인 링크 보내기'}
+          </button>
         </form>
         {message && <p role="status">{message}</p>}
         <p>링크가 만료되었다면 다시 요청해 주세요.</p>

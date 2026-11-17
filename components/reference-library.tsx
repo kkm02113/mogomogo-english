@@ -159,7 +159,7 @@ export function ReferenceLibrary({ signedIn }: { signedIn: boolean }) {
       <section className="panel reference-panel">
         <h1>교사 자료함</h1>
         <p>로그인하면 지문·시험 파일을 비공개로 보관하고 문제 생성에 참고할 수 있습니다.</p>
-        <Link className="reference-primary" href="/login">
+        <Link data-primary className="reference-primary" href="/login">
           로그인하기
         </Link>
       </section>
@@ -194,6 +194,7 @@ export function ReferenceLibrary({ signedIn }: { signedIn: boolean }) {
         </label>
         <button
           className="reference-primary"
+          data-primary={(!paragraphs.length && textBody.trim().length < 10) || undefined}
           type="button"
           disabled={!file || !rights || busy}
           onClick={() => upload()}
@@ -223,6 +224,7 @@ export function ReferenceLibrary({ signedIn }: { signedIn: boolean }) {
           </small>
           <button
             className="reference-primary"
+            data-primary={(!paragraphs.length && textBody.trim().length >= 10) || undefined}
             type="button"
             disabled={!rights || busy || textBody.trim().length < 10}
             onClick={uploadText}
@@ -301,6 +303,7 @@ export function ReferenceLibrary({ signedIn }: { signedIn: boolean }) {
           </fieldset>
           <button
             className="reference-primary"
+            data-primary
             type="button"
             disabled={busy || !rights || !paragraphs.length}
             onClick={approve}

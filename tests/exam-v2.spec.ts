@@ -36,9 +36,8 @@ test('v2 reopens, edits and saves native structure while preserving review locks
     return route.fulfill({ json: { exams: [stored] } });
   });
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/');
-  await page.getByRole('button', { name: /toggle sidebar/i }).click();
-  await page.getByRole('button', { name: /^내 시험지/ }).click();
+  await page.goto('/mock/new');
+  await page.getByRole('link', { name: '내 시험지', exact: true }).click();
   await page.getByRole('button', { name: /열어보기/ }).click();
   await expect(page.getByLabel('시험지 제목')).toHaveValue(stored.title);
   await expect(page.locator('.question-number').first()).toHaveText('18');
@@ -73,8 +72,7 @@ test('v2 reopens, edits and saves native structure while preserving review locks
   expect(stored.questions[0].stem).toBe('교사가 고친 발문');
   expect(stored.questions[1].data).toEqual(summaryData);
   await page.reload();
-  await page.getByRole('button', { name: /toggle sidebar/i }).click();
-  await page.getByRole('button', { name: /^내 시험지/ }).click();
+  await page.getByRole('link', { name: '내 시험지', exact: true }).click();
   await page.getByRole('button', { name: /열어보기/ }).click();
   await expect(page.getByRole('heading', { name: '교사가 고친 발문' })).toBeVisible();
   await expect(preview).toBeEnabled();

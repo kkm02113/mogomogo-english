@@ -1,13 +1,5 @@
 'use client';
-import {
-  BookOpen,
-  ArrowRight,
-  FileText,
-  Check,
-  Sparkles,
-  LoaderCircle,
-  ShieldCheck,
-} from 'lucide-react';
+import { BookOpen, ArrowRight, FileText, Check, LoaderCircle, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { typeLabel } from '@/lib/exam';
 import { useWorkspace } from './workspace-provider';
@@ -23,7 +15,7 @@ export function CreateSummary() {
           <FileText size={25} />
         </span>
         <h2>이번 시험지</h2>
-        <p>선생님의 선택을 모았어요.</p>
+        <p>생성할 내용을 확인하세요.</p>
         <dl>
           <div>
             <dt>대상</dt>
@@ -49,15 +41,20 @@ export function CreateSummary() {
           <br />
           <Check size={16} /> 정답·해설 별도 다운로드
         </div>
-        <Button className="generate-button" onClick={generate} disabled={busy}>
-          {busy ? <LoaderCircle className="spin" size={19} /> : <Sparkles size={19} />}{' '}
+        <Button
+          data-primary
+          className="generate-button"
+          onClick={generate}
+          disabled={busy || !ready}
+        >
+          {busy ? <LoaderCircle className="spin" size={19} /> : <FileText size={19} />}{' '}
           {busy ? '문항을 만들고 있어요…' : 'AI 문제 만들기'}
           {!busy && <ArrowRight size={18} />}
         </Button>
         <p className="summary-hint">
           {ready
             ? '생성 후 선생님의 검토가 필요해요.'
-            : 'AI 키 연결 전이에요. 아래 예시로 체험해 보세요.'}
+            : '지금은 예시 시험지를 편집하고 출력할 수 있습니다.'}
         </p>
       </section>
       <button className="sample-card" onClick={loadSample}>

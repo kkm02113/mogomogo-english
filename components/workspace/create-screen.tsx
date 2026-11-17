@@ -15,8 +15,8 @@ export function CreateScreen() {
     <>
       <div className="page-heading">
         <p className="eyebrow">고2 영어 수업 준비</p>
-        <h1>오늘은 어떤 문제를 만들까요?</h1>
-        <p>파일·사진·텍스트를 사용하거나, 기출을 조사해 새 지문을 만든 뒤 문제를 생성해요.</p>
+        <h1>모의고사 만들기</h1>
+        <p>지문을 준비하고 유형을 선택해 문항을 만드세요.</p>
       </div>
       <div className="steps">
         <span className="current">
@@ -34,7 +34,7 @@ export function CreateScreen() {
       <div className="demo-start">
         {!ready && (
           <>
-            <span>키 없이 편집과 출력을 먼저 체험해 보세요.</span>
+            <span>예시 시험지로 편집과 출력을 먼저 확인할 수 있습니다.</span>
             <Button variant="outline" onClick={loadSample}>
               예시 시험지 열기 <ArrowRight size={16} />
             </Button>

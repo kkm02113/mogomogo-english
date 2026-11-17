@@ -30,7 +30,7 @@ test.beforeEach(async ({ page }) => {
   await page.route(`**/api/references?id=${documentId}`, (route) =>
     route.fulfill({ json: { deleted: true } }),
   );
-  await page.goto('/');
+  await page.goto('/mock/new');
   await expect(page.getByRole('button', { name: '로그아웃', exact: true })).toBeVisible();
 });
 
@@ -118,6 +118,7 @@ async function holdResponse(page: Page, url: string, json: unknown) {
 }
 
 async function expectNoPrivatePassage(page: Page) {
+  await page.getByRole('link', { name: '모의고사', exact: true }).click();
   await expect(page.getByLabel(editorName)).toHaveValue('');
   await expect(page.getByLabel('시험지 이름')).toHaveValue('');
   await expect(page.getByText(/PRIVATE_(?:UPLOAD|FILE|DRAFT|RESEARCH|SOURCE)/)).toHaveCount(0);
@@ -164,7 +165,7 @@ test('an unmounted passage draft cannot update the parent after logout', async (
   const held = await holdResponse(page, '**/api/passages/draft', draft);
   await startDraft(page);
   await held.requested;
-  await page.getByRole('button', { name: '내 시험지' }).click();
+  await page.getByRole('link', { name: '내 시험지', exact: true }).click();
   await expect(page.getByRole('heading', { name: /내 시험지/ })).toBeVisible();
   await logout(page);
   await held.finish();

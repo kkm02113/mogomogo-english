@@ -1,0 +1,179 @@
+.preview-dialog[data-slot='dialog-content'] {
+  width: min(1100px, calc(100vw - 24px));
+  max-width: calc(100vw - 24px);
+  height: min(940px, calc(100dvh - 24px));
+  max-height: calc(100dvh - 24px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 16px;
+}
+.preview-dialog [data-slot='dialog-header'] {
+  padding-right: 64px;
+}
+.preview-dialog [data-slot='dialog-description'] {
+  font-size: 14px;
+}
+.preview-dialog button,
+.preview-dialog select,
+.preview-dialog input:not([type='checkbox']) {
+  min-height: 44px;
+  font-size: 16px;
+}
+.preview-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+}
+.preview-dialog .preview-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+}
+.preview-dialog [data-slot='tabs'] {
+  min-width: 0;
+  flex: 1;
+}
+.preview-dialog [data-slot='tabs-list'] {
+  height: auto;
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+}
+.preview-dialog [data-slot='tabs-trigger'] {
+  padding: 8px;
+  min-height: 44px;
+  white-space: normal;
+}
+.print-options {
+  flex: none;
+  min-width: 0;
+  max-height: 38%;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0 12px;
+}
+.print-options summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: list-item;
+  align-content: center;
+}
+.print-options p {
+  font-size: 14px;
+  margin: 12px 0;
+}
+.print-option-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.print-option-grid label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.print-option-grid input:not([type='checkbox']),
+.print-option-grid select,
+.preview-zoom select {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 8px;
+  background: white;
+}
+.print-option-grid .print-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+.print-check input {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+.print-option-grid fieldset {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.print-option-grid legend {
+  font-size: 14px;
+}
+.preview-zoom {
+  display: flex;
+  flex: none;
+  gap: 10px;
+  align-items: center;
+  font-size: 14px;
+}
+.preview-zoom select {
+  width: auto;
+  max-width: 100%;
+}
+.preview-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  flex: none;
+}
+.pdf-scroll {
+  min-height: 0;
+  min-width: 0;
+  flex: 1;
+  overflow: auto;
+  background: var(--border);
+  border-radius: 8px;
+  overscroll-behavior: contain;
+}
+.pdf-pages {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 12px;
+  align-items: flex-start;
+}
+.pdf-pages canvas {
+  display: block;
+  background: white;
+  box-shadow: 0 2px 8px #0002;
+  flex: none;
+  max-width: none;
+}
+@media (max-width: 600px) {
+  .preview-dialog[data-slot='dialog-content'] {
+    padding: 16px;
+    gap: 8px;
+  }
+  .preview-dialog .preview-controls {
+    flex-direction: column;
+  }
+  .preview-dialog .preview-controls button {
+    width: auto;
+  }
+  .preview-dialog .preview-controls > button {
+    width: 100%;
+  }
+  .print-option-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.pdf-page {
+  flex: none;
+  background: white;
+  color: var(--muted-foreground);
+  font-size: 14px;
+  overflow: hidden;
+}

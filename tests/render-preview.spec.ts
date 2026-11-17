@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 
 test.setTimeout(120_000);
 async function openReviewed(page: Page) {
-  await page.goto('/');
+  await page.goto('/mock/new');
   await page
     .getByRole('button', { name: /예시 시험지 열기/ })
     .first()

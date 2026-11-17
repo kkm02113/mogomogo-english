@@ -1,0 +1,123 @@
+@media (max-width: 1023px) {
+  .workspace {
+    padding-bottom: 104px;
+  }
+  .workspace [data-primary] {
+    position: fixed;
+    left: 16px;
+    right: 16px;
+    bottom: calc(var(--mobile-tabs-height) + env(safe-area-inset-bottom) + 12px);
+    width: calc(100% - 32px);
+    min-height: 48px;
+    z-index: 35;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .workspace-app:has(.workspace [data-primary])::after {
+    content: '';
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: calc(var(--mobile-tabs-height) + env(safe-area-inset-bottom));
+    height: 72px;
+    background: var(--card);
+    border-top: 1px solid var(--border);
+    z-index: 30;
+  }
+  .create-grid {
+    grid-template-columns: 1fr;
+  }
+  .summary-column {
+    position: static;
+    display: block;
+  }
+  .summary-card {
+    padding: 20px;
+  }
+  .panel,
+  .question-card {
+    padding: 20px 16px;
+  }
+  .review-heading .title-input {
+    font-size: 22px !important;
+  }
+  .review-toolbar {
+    padding: 16px;
+  }
+  .type-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .options-row {
+    grid-template-columns: 1fr;
+  }
+  .type-card {
+    padding: 12px;
+  }
+  .summary-card dl {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .steps {
+    gap: 8px;
+    font-size: 14px;
+  }
+  .steps > span {
+    gap: 4px;
+  }
+  .steps b {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    font-size: 14px;
+  }
+  .steps > svg {
+    width: 12px;
+  }
+  .app-footer {
+    margin-top: auto;
+  }
+  .primary-link {
+    width: 100%;
+  }
+  .mobile-brand {
+    min-width: 44px;
+  }
+  .login-page [data-primary] {
+    position: fixed;
+    bottom: 16px;
+    left: 16px;
+    right: 16px;
+    width: calc(100% - 32px);
+    min-height: 48px;
+    margin: 0;
+  }
+  [role='dialog'] [data-primary],
+  .preview-dialog .preview-controls > button[data-primary],
+  [role='alertdialog'] [data-primary] {
+    position: absolute;
+    bottom: 16px;
+    left: 8px;
+    right: 8px;
+    width: calc(100% - 16px);
+    margin: 0;
+    z-index: 1;
+  }
+  [role='dialog']:has([data-primary]),
+  [role='alertdialog']:has([data-primary]) {
+    padding-bottom: 80px;
+    width: calc(100vw - 16px);
+    max-width: calc(100vw - 16px);
+  }
+  [role='alertdialog']:has([data-primary]) {
+    top: auto;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    translate: -50% 0;
+    max-height: calc(100dvh - 24px);
+    overflow: auto;
+  }
+  .preview-dialog .preview-controls {
+    min-height: 44px;
+  }
+}

@@ -38,7 +38,7 @@ export function GuideScreen() {
         ))}
       </div>
       <section className="panel guide-details">
-        <h2>이번 프로토타입에서 가능한 것</h2>
+        <h2>현재 사용할 수 있는 기능</h2>
         <p>여섯 가지 유형 · 문항 직접 수정 · 시험지 저장 · 한글이 포함된 A4 PDF</p>
         <h2>사용 전에 알아두세요</h2>
         <p>
@@ -54,7 +54,7 @@ export function GuideScreen() {
           예시 시험지는 로그인 없이 편집·출력할 수 있습니다. 시험지 저장과 자료 업로드에는 로그인이
           필요합니다. AI 사용량은 운영자가 설정한 전체 일일 한도 내에서 공유됩니다.
         </p>
-        <Button variant="outline" onClick={loadSample}>
+        <Button data-primary onClick={loadSample}>
           예시로 시작하기 <ArrowRight size={17} />
         </Button>
       </section>

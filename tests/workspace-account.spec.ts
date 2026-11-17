@@ -69,7 +69,7 @@ test('failed logout releases generation controls while rejecting the stale resul
     });
     settled();
   });
-  await page.goto('/');
+  await page.goto('/mock/new');
   await page.getByLabel(editorName).fill(passage);
   await page.getByRole('button', { name: /AI 문제 만들기/ }).click();
   await ready;
@@ -87,9 +87,9 @@ test('malformed saved drafts are discarded without preventing navigation', async
   await page.route('**/api/session', (route) =>
     route.fulfill({ json: { signedIn: false, aiReady: false } }),
   );
-  await page.goto('/');
+  await page.goto('/mock/new');
   await expect(page.getByLabel(editorName)).toHaveValue('');
-  await page.getByRole('button', { name: '이용 안내', exact: true }).click();
+  await page.getByRole('link', { name: '이용 안내', exact: true }).click();
   await expect(page).toHaveURL(/\/guide$/);
   await expect(
     page.getByRole('heading', { name: '지문 한 편에서, 시험지 한 장까지.' }),
@@ -127,13 +127,13 @@ test('failed logout restarts a pending list and never applies its stale private 
     await route.fulfill({ json: { exams: [stale] } });
     settled();
   });
-  await page.goto('/');
+  await page.goto('/mock/new');
   await ready;
   await failLogout(page);
   release();
   await finished;
   await commitResponses(page);
-  await page.getByRole('button', { name: /^내 시험지/ }).click();
+  await page.getByRole('link', { name: '내 시험지', exact: true }).click();
   await expect(page.getByRole('heading', { name: fresh.title, exact: true })).toBeVisible();
   await expect(page.getByText(stale.title)).toHaveCount(0);
 });

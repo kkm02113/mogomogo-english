@@ -20,20 +20,13 @@ export function SavedScreen() {
           </h1>
           <p>저장한 시험지를 다시 열고, 다음 수업에 활용해 보세요.</p>
         </div>
-        <Button onClick={() => setView('create')}>
+        <Button data-primary onClick={() => setView('create')}>
           <Plus size={18} /> 새 시험지
         </Button>
       </div>
       <div className="storage-note">
-        시험지는 로그인한 선생님의 계정에 저장됩니다. 이전 체험판에서 만든 시험지는{' '}
-        <a
-          href="https://mogomogo-english.kkm02113.chatgpt.site/"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          기존 사이트
-        </a>
-        에서 PDF로 내려받아 보관해 주세요.
+        시험지는 로그인한 선생님의 계정에 저장됩니다. 모든 문항과 경고를 확인한 뒤 출력할 수
+        있습니다.
       </div>
       {!signedIn && (
         <div className="info-banner">
