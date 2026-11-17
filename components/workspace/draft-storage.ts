@@ -15,9 +15,11 @@ const snapshotSchema = z.object({
   passageFile: z.string().max(1000),
   webSources: z.array(z.object({ title: z.string(), url: z.string().url() })).max(50),
   exam: z.unknown(),
+  examDrafts: z.record(z.unknown()).default({}),
 });
-export type WorkspaceSnapshot = Omit<z.infer<typeof snapshotSchema>, 'exam'> & {
+export type WorkspaceSnapshot = Omit<z.infer<typeof snapshotSchema>, 'exam' | 'examDrafts'> & {
   exam: Exam | null;
+  examDrafts: Record<string, Exam>;
 };
 const storageKey = 'mogo_workspace_v1';
 
@@ -38,7 +40,17 @@ export function readWorkspaceStorage(owner: string | null) {
       clearWorkspaceStorage();
       return null;
     }
-    return { ...value, exam: value.exam ? readExamDraft(value.exam) : null };
+    const examDrafts = Object.fromEntries(
+      Object.entries(value.examDrafts).flatMap(([id, raw]) => {
+        try {
+          const exam = readExamDraft(raw);
+          return exam.id === id ? [[id, exam]] : [];
+        } catch {
+          return [];
+        }
+      }),
+    );
+    return { ...value, exam: value.exam ? readExamDraft(value.exam) : null, examDrafts };
   } catch {
     clearWorkspaceStorage();
     return null;

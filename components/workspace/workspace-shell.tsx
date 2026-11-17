@@ -42,7 +42,7 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
     remove,
     hydrated,
   } = useWorkspace();
-  const { ready, signedIn, email, signOut, accountEpoch } = useAccount();
+  const { ready, connected, signedIn, email, signOut, accountEpoch } = useAccount();
   const { id } = useParams<{ id?: string }>();
   return (
     <SidebarProvider style={{ '--sidebar-width': '236px' } as React.CSSProperties}>
@@ -90,7 +90,13 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
         <main className="workspace">
-          {hydrated ? children : <p role="status">작업 공간을 불러오고 있습니다.</p>}
+          {!hydrated ? (
+            <p role="status">작업 공간을 불러오고 있습니다.</p>
+          ) : !connected ? (
+            <p role="alert">로그인 상태를 확인하지 못했습니다. 새로고침해 주세요.</p>
+          ) : (
+            children
+          )}
         </main>
         <footer className="main-footer">
           모고모고 <span>선생님과 함께 다듬어 가는 영어 출제 도구</span>

@@ -8,10 +8,12 @@ import { ReviewScreen } from './review-screen';
 
 export function ExamRoute() {
   const { id } = useParams<{ id: string }>();
-  const { exam, setExam, saved, savedLoaded, hydrated, setView } = useWorkspace();
+  const { exam, examDrafts, setExam, saved, savedLoaded, hydrated, setView } = useWorkspace();
   useEffect(() => {
     if (!hydrated || exam?.id === id) return;
-    const found = saved.find((item) => item.id === id);
+    const found = Object.hasOwn(examDrafts, id)
+      ? examDrafts[id]
+      : saved.find((item) => item.id === id);
     if (!found) return;
     let active = true;
     queueMicrotask(() => {
@@ -20,7 +22,7 @@ export function ExamRoute() {
     return () => {
       active = false;
     };
-  }, [id, exam?.id, hydrated, saved, setExam]);
+  }, [id, exam?.id, examDrafts, hydrated, saved, setExam]);
 
   if (!hydrated || (!savedLoaded && exam?.id !== id))
     return <p role="status">시험지를 불러오고 있습니다.</p>;

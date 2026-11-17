@@ -24,7 +24,7 @@ export function useWorkspaceController() {
   const [settings, setSettings] = useState(false);
   const actions = useExamActions(draft, setSaved);
   function openExam(next: Exam) {
-    setExam(next);
+    setExam(Object.hasOwn(draft.examDrafts, next.id) ? draft.examDrafts[next.id] : next);
     router.push(examPath(next.id));
   }
   const setView = (next: ViewName) =>

@@ -21,7 +21,7 @@ export function useExamActions(
   const busy = busyEpoch === accountEpoch.current;
   const saving = savingEpoch === accountEpoch.current;
   const [deleting, setDeleting] = useState<Exam | null>(null);
-  const { exam, setExam, passage, title, types, difficulty, count, webSources } = draft;
+  const { exam, setExam, forgetExam, passage, title, types, difficulty, count, webSources } = draft;
   const words = passage.trim() ? passage.trim().split(/\s+/).length : 0;
 
   function goLogin() {
@@ -120,7 +120,7 @@ export function useExamActions(
       await api('/api/exams?id=' + encodeURIComponent(deleting.id), { method: 'DELETE' });
       if (epoch !== accountEpoch.current) return;
       setSaved((previous) => previous.filter((item) => item.id !== deleting.id));
-      setExam((previous) => (previous?.id === deleting.id ? null : previous));
+      forgetExam(deleting.id);
       setDeleting(null);
       toast.success('시험지를 삭제했습니다.');
     } catch (error) {
