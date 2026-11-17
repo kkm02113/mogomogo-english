@@ -83,8 +83,8 @@ export async function generateUnit(
     result.value.length > unit.slots.length
   )
     throw new Error('INVALID_DRAFT_COUNT');
-  const questions = result.value.map((raw, i) => {
-    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('INVALID_DRAFT');
+  const questions = result.value.flatMap((raw, i) => {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return [];
     const slot = unit.slots[i];
     const candidate = {
       ...raw,
@@ -99,7 +99,8 @@ export async function generateUnit(
     for (const field of ['verification', 'difficulty', 'standardCodes', 'legacyType'])
       delete candidate[field];
     if (slot.legacyType) candidate.legacyType = slot.legacyType;
-    return examV2Schema.parse({ ...examShell(request), questions: [candidate] }).questions[0];
+    const parsed = examV2Schema.safeParse({ ...examShell(request), questions: [candidate] });
+    return parsed.success ? parsed.data.questions : [];
   });
   const warnings: Warning[] = [];
   await Promise.all(
