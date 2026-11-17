@@ -20,6 +20,9 @@ export function useWorkspaceController() {
   const { exam, setExam, setWebSources } = draft;
   const [saved, setSaved] = useState<Exam[]>([]);
   const [savedLoaded, setSavedLoaded] = useState(false);
+  const [savedError, setSavedError] = useState('');
+  const [savedAttempt, setSavedAttempt] = useState(0);
+  const retrySaved = () => setSavedAttempt((value) => value + 1);
   const [referenceNames, setReferenceNames] = useState<Record<string, string>>({});
   const [settings, setSettings] = useState(false);
   const actions = useExamActions(draft, setSaved);
@@ -56,18 +59,26 @@ export function useWorkspaceController() {
         active = false;
       };
     }
+    queueMicrotask(() => {
+      if (!active || epoch !== accountEpoch.current) return;
+      setSavedLoaded(false);
+      setSavedError('');
+    });
     api('/api/exams')
       .then((data) => {
         if (active && epoch === accountEpoch.current) setSaved(data.exams);
       })
-      .catch(() => {})
+      .catch(() => {
+        if (active && epoch === accountEpoch.current)
+          setSavedError('시험지 목록을 불러오지 못했습니다. 다시 시도해 주세요.');
+      })
       .finally(() => {
         if (active && epoch === accountEpoch.current) setSavedLoaded(true);
       });
     return () => {
       active = false;
     };
-  }, [loaded, signedIn, accountEpoch, passageSession]);
+  }, [loaded, signedIn, accountEpoch, passageSession, savedAttempt]);
 
   useEffect(() => {
     if (!signedIn || view !== 'review' || !exam?.generation) return;
@@ -131,6 +142,8 @@ export function useWorkspaceController() {
     setView,
     saved,
     savedLoaded,
+    savedError,
+    retrySaved,
     referenceNames,
     settings,
     setSettings,

@@ -18,17 +18,21 @@
 
 accountEpoch는 AccountProvider로 옮겼다. 로그아웃 성공 시 저장소와 하위 상태를 버리고 늦은 응답을 무시한다. 실패 시에도 옛 응답은 거부하고 생성 제어·목록을 재사용할 수 있다. 계정 소유자를 확인한 시험지별 탭 초안으로 새로고침·뒤/앞 이동·목록 재열기를 복원한다. 세션 조회 오류는 guest로 확정하지 않고 내용만 숨긴 채 저장소를 보존한다. 저장소 불가·손상은 안전하게 건너뛰며 guest의 명시적 로그인 초안은 유지한다. 미검토 print URL과 삭제한 시험지 초안의 재열기를 막았다.
 
-API 응답·생성·조판·CSS·기존 화면 문구·의존성은 바꾸지 않았다. 새 마이그레이션은 없다.
+API 응답·생성·조판·CSS·기존 화면 기본 문구·의존성은 바꾸지 않았다. 세션/목록 실패에는 오류 안내를 추가하고 목록 재시도를 제공한다. 새 마이그레이션은 없다.
 
 ## 검증과 캡처
 
-로컬 Node 22.23.5에서 lint·type·unit·build·format·render-bundle 통과. 단위는 **284 통과·기존 DB 2 생략**, E2E는 **43 통과**다. 기존 mobile/logout/passage-account/render-preview/exam-v2 시나리오를 포함한다. 실제 모델 호출과 운영 DB 검사는 하지 않았다.
+로컬 Node 22.23.5에서 lint·type·unit·build·format·render-bundle 통과. 단위는 **284 통과·기존 DB 2 생략**, E2E는 **47 통과**다. 기존 mobile/logout/passage-account/render-preview/exam-v2 시나리오를 포함한다. 실제 모델 호출과 운영 DB 검사는 하지 않았다.
 
 Chrome 실제 캡처 경로는 `/Users/kkangmay/.codex/visualizations/2026/11/11/01a1c8cf-9871-7113-ba64-c8efc60e16da/`다. `w7-before-structure-2026-11-17.jpg`, `w7-structure-desktop-2026-11-17.jpg`, `w7-structure-mobile-2026-11-17.jpg`를 저장했다. 모바일 제목 수정→새로고침 복원과 미검토 PDF 차단을 확인했다.
 
 ## 운영 제한
 
 Vercel은 계속 일시 중지다. deploy/Resume/Redeploy 명령·운영 환경 변수 변경·운영 SQL·실제 모델 호출은 하지 않았다. 원격 PR에 Vercel 차단 검사가 표시되면 CI 실패와 구분한다.
+
+## GitHub 자동 검토 보완
+
+목록 조회 실패를 빈 목록·없는 시험지로 표시하는 P2도 수정했다. `/api/exams`의 HTTP/네트워크 실패를 별도로 표시하고 목록·직접 검토 URL에서 다시 시도할 수 있다. 신규 4개 실패 회귀를 추가해 최종 E2E는 47개다. 독립 검토 2건과 자동 검토 1건, 총 3건을 수정했다.
 
 ## 다음 단계
 

@@ -4,9 +4,11 @@ import { Plus, FolderOpen, ArrowRight, FileText, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useWorkspace } from './workspace-provider';
 import { useAccount } from './account-provider';
+import { SavedError } from './saved-error';
 
 export function SavedScreen() {
-  const { loadSample, setView, openExam, saved, setDeleting } = useWorkspace();
+  const { loadSample, setView, openExam, saved, savedLoaded, savedError, setDeleting } =
+    useWorkspace();
   const { signedIn, connected } = useAccount();
   return (
     <>
@@ -43,7 +45,11 @@ export function SavedScreen() {
           저장 서버 연결을 확인하지 못했습니다. 페이지를 새로고침해 주세요.
         </div>
       )}
-      {saved.length ? (
+      {!savedLoaded ? (
+        <p role="status">시험지 목록을 불러오고 있습니다.</p>
+      ) : savedError ? (
+        <SavedError />
+      ) : saved.length ? (
         <div className="saved-grid">
           {saved.map((e) => (
             <article className="saved-card" key={e.id}>

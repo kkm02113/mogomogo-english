@@ -5,10 +5,12 @@ import { useParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { useWorkspace } from './workspace-provider';
 import { ReviewScreen } from './review-screen';
+import { SavedError } from './saved-error';
 
 export function ExamRoute() {
   const { id } = useParams<{ id: string }>();
-  const { exam, examDrafts, setExam, saved, savedLoaded, hydrated, setView } = useWorkspace();
+  const { exam, examDrafts, setExam, saved, savedLoaded, savedError, hydrated, setView } =
+    useWorkspace();
   useEffect(() => {
     if (!hydrated || exam?.id === id) return;
     const found = Object.hasOwn(examDrafts, id)
@@ -26,6 +28,7 @@ export function ExamRoute() {
 
   if (!hydrated || (!savedLoaded && exam?.id !== id))
     return <p role="status">시험지를 불러오고 있습니다.</p>;
+  if (exam?.id !== id && savedError) return <SavedError />;
   if (exam?.id !== id)
     return (
       <div className="empty-state">
