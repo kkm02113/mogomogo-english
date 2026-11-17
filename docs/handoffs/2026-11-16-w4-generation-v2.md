@@ -1,5 +1,7 @@
 # W4 생성 파이프라인 v2 핸드오프
 
+> 최신 상태는 [2026-11-17 PR #8 병합 핸드오프](2026-11-17-w4-pr8-merge.md)를 본다. 아래는 2026-11-16 구현 PR 생성 시점의 기록이다.
+
 ## 작업 위치와 범위
 
 사용자가 2026-11-16 W4 구현·Mock 검증·구현 PR·캡처·핸드오프 갱신을 요청했다. 기준은 최신 remote main `fed8267fff0f9674390f45533a053e236f9c0892`, 브랜치는 `codex/w4-generation-v2`, 작업 폴더는 `/Users/kkangmay/.codex/worktrees/w0-b-cleanup-ci/web`다. 이번 단계에서 main 병합·다음 WP 구현은 하지 않는다.
