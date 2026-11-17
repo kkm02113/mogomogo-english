@@ -38,7 +38,7 @@ export function buildMockRequest(
   difficulty: GenerationRequest['difficulty'],
   requestId = crypto.randomUUID(),
 ): MockGenerationInput {
-  mockDraftSchema.parse(draft);
+  if (!mockDraftSchema.safeParse(draft).success) throw new Error('구성표 초안을 확인해 주세요.');
   const errors = [...validatePassages(draft), ...validateBlueprint(draft)];
   if (errors.length) throw new Error(errors[0]);
   const selected = draft.rows.filter((row) => row.enabled).sort((a, b) => a.number - b.number);

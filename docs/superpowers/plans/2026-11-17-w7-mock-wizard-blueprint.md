@@ -38,27 +38,27 @@
 **Interfaces:** `createMockDraft()`, `mockDraftSchema`, `updateRowPassage(draft,number,passageId)`, `applyPreset(draft,preset)`, `removePassage(draft,id)`, `validatePassages(draft)`, `validateBlueprint(draft)`, `buildMockRequest(draft,title,difficulty,requestId?)` → canonical schemaVersion2 request.
 
 - [x] Node22 baseline284pass/2DBskip; isolated branch from latestmain.
-- [ ] Write and run wizard E2E against existing build; expect missing next-step button failure.
-- [ ] Write model assertions for 28rows/25supported/57points, hard8/20points, groups, deletes, missing/short/large bodies and source limits; see failure before implementation.
-- [ ] Implement catalog, strict persisted state, preset/group assignment and canonical payload helpers. Confirm API parser/buildGenerationUnits and real MockGenerator accept the whole/partial configurations without real calls.
-- [ ] Commit model and tests after checks pass.
+- [x] Write and run wizard E2E against existing build; expect missing next-step button failure.
+- [x] Write model assertions for 28rows/25supported/57points, hard8/20points, groups, deletes, missing/short/large bodies and source limits; see failure before implementation.
+- [x] Implement catalog, strict persisted state, preset/group assignment and canonical payload helpers. Confirm API parser/buildGenerationUnits and real MockGenerator accept the whole/partial configurations without real calls.
+- [x] Commit model and tests after checks pass.
 
 ## Task2 — Three-step UI and private state
 
 **Files:** new `components/workspace/mock/{use-mock-draft,passage-list,blueprint-screen,confirm-screen}.tsx/ts`, modify `use-workspace-draft`, `draft-storage`, `use-exam-actions`, `create-screen`, `passage-section`, `home-screen`, route page; new CSS and wizard E2E.
 **Interfaces:** mock draft is authoritative for active passage/text/source fields, exposed through existing passage setters. Optional `form.mock` preserves old storage shape. Action `generateMock()` builds/validates v2 input, retains source metadata and handles partial results with existing epoch checks.
 
-- [ ] Implement schema restoration/login handoff and stable setters; test legacy/signed/guest/private reset.
-- [ ] Implement URL steps, focus/scroll, edit passages with upload/research keyed by active passage, and next/back actions with validation.
-- [ ] Implement accessible responsive blueprint rows/presets/group links and confirmation/output settings/Mock disclosure.
-- [ ] Replace obsolete flat create components; migrate existing E2E through the new steps while preserving the behaviors under test.
-- [ ] Test URL/direct entry, history/reload, multiple passages, invalid/group data, sources, request payload, partial/failure/retry, logout/account switches and the existing review/export gate.
-- [ ] Check 390×844 and1366×768 all three steps against existing visual helper; capture actual Chrome UI.
-- [ ] Commit UI after relevant checks pass.
+- [x] Implement schema restoration/login handoff and stable setters; test legacy/signed/guest/private reset.
+- [x] Implement URL steps, focus/scroll, edit passages with upload/research keyed by active passage, and next/back actions with validation.
+- [x] Implement accessible responsive blueprint rows/presets/group links and confirmation/output settings/Mock disclosure.
+- [x] Replace obsolete flat create components; migrate existing E2E through the new steps while preserving the behaviors under test.
+- [x] Test URL/direct entry, history/reload, multiple passages, invalid/group data, sources, request payload, partial/failure/retry, logout/account switches and the existing review/export gate.
+- [x] Check 390×844 and1366×768 all three steps against existing visual helper; capture actual Chrome UI.
+- [x] Commit UI after relevant checks pass.
 
 ## Task3 — Verification and PR
 
-- [ ] Run Node22 lint/type/unit/build/format/render-bundle/full E2E with synthetic auth and Mock only.
+- [x] Run Node22 lint/type/unit/build/format/render-bundle/full E2E with synthetic auth and Mock only.
 - [ ] Fresh whole-branch review, grade findings and fix important defects RED→GREEN with appropriate rechecks.
 - [ ] Update implementation report/handoff and previous handoff pointer, with unsupported3 rows/unmeasured estimates and remaining W7 scope explicit.
 - [ ] Commit/push new branch, create/attach W7 PR with acceptance checklist/commands/results/open questions. Do not merge.

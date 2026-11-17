@@ -1,3 +1,4 @@
+import { advanceToMockConfirm } from './helpers/mock-wizard';
 import { test, expect } from '@playwright/test';
 import { assertVisualRules } from './helpers/workspace-visual';
 import { createSampleExam, samplePassage } from '../lib/sample';
@@ -95,7 +96,8 @@ for (const width of [390, 1366]) {
     await page.getByRole('button', { name: '기출 조사해 새 지문 만들기', exact: true }).click();
     await expect(page.locator('.passage-research-result a')).toHaveCount(1);
     await assertVisualRules(page, page.locator('main.workspace'), width, height);
-    await page.getByRole('button', { name: /AI 문제 만들기/ }).click();
+    await advanceToMockConfirm(page);
+    await page.getByRole('button', { name: /예시 문항 생성/ }).click();
     await expect(page.locator('.generation-meta a')).toHaveCount(1);
     await assertVisualRules(page, page.locator('main.workspace'), width, height);
   });

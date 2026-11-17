@@ -1,3 +1,4 @@
+import { advanceToMockConfirm } from './helpers/mock-wizard';
 import { test, expect, type Page } from '@playwright/test';
 import { createSampleExam } from '../lib/sample';
 
@@ -71,13 +72,16 @@ test('failed logout releases generation controls while rejecting the stale resul
   });
   await page.goto('/mock/new');
   await page.getByLabel(editorName).fill(passage);
-  await page.getByRole('button', { name: /AI 문제 만들기/ }).click();
+  await advanceToMockConfirm(page);
+  await page.getByRole('button', { name: /예시 문항 생성/ }).click();
   await ready;
   await failLogout(page);
   release();
   await finished;
   await commitResponses(page);
-  await expect(page.getByRole('button', { name: /AI 문제 만들기/ })).toBeEnabled();
+  await expect(page.getByRole('button', { name: /예시 문항 생성/ })).toBeEnabled();
+  await page.getByRole('button', { name: '이전 단계', exact: true }).click();
+  await page.getByRole('button', { name: '이전 단계', exact: true }).click();
   await expect(page.getByLabel(editorName)).toHaveValue(passage);
   await expect(page.getByLabel('시험지 제목')).toHaveCount(0);
 });

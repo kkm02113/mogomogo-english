@@ -1,3 +1,4 @@
+import { advanceToMockConfirm } from './helpers/mock-wizard';
 import { test, expect } from '@playwright/test';
 import { createSampleExam } from '../lib/sample';
 
@@ -32,7 +33,8 @@ for (const origin of ['saved', 'generated'] as const) {
         .fill(
           'Teachers compare evidence carefully before preparing classroom questions. '.repeat(12),
         );
-      await page.getByRole('button', { name: /AI 문제 만들기/ }).click();
+      await advanceToMockConfirm(page);
+      await page.getByRole('button', { name: /예시 문항 생성/ }).click();
     }
     await page.getByLabel('시험지 제목').fill('수정한 A 보존');
     await page.getByRole('checkbox', { name: '문제·정답·해설을 확인했어요' }).first().check();

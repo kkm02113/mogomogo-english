@@ -21,6 +21,15 @@ import { canExportV2 } from '../lib/domain/exam-v2.ts';
 const text =
   'Teachers compare original classroom evidence before preparing a careful lesson. '.repeat(8);
 
+test('an unfinished optional label and a partial-generation receipt survive storage validation', () => {
+  const draft = createMockDraft(text);
+  draft.passages[0].label = '';
+  assert.equal(mockDraftSchema.safeParse(draft).success, true);
+  const receipt = { examId: crypto.randomUUID(), expected: 25, generated: 12, failed: 13 };
+  const restored = mockDraftSchema.parse({ ...draft, result: receipt });
+  assert.deepEqual(restored.result, receipt);
+});
+
 test('catalog retains 18–45, locks only unsupported3 and full preset is25 questions57points', () => {
   const draft = createMockDraft(text);
   assert.deepEqual(

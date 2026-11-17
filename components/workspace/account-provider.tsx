@@ -1,6 +1,14 @@
 'use client';
 
-import { createContext, Fragment, useContext, useEffect, useRef, useState } from 'react';
+import {
+  createContext,
+  Fragment,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  useTransition,
+} from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { getBrowserSupabase } from '@/lib/supabase/browser';
@@ -10,6 +18,7 @@ import { clearWorkspaceStorage } from './draft-storage';
 function useAccountController() {
   const router = useRouter();
   const accountEpoch = useRef(0);
+  const [redirecting, startRedirect] = useTransition();
   const [session, setSession] = useState({
     loaded: false,
     ready: false,
@@ -52,7 +61,7 @@ function useAccountController() {
       clearWorkspaceStorage();
       setSession((previous) => ({ ...previous, signedIn: false, email: '' }));
       setResetVersion((value) => value + 1);
-      router.replace('/');
+      startRedirect(() => router.replace('/'));
       toast.info('로그아웃했습니다.');
     } catch {
       if (epoch === accountEpoch.current) {
@@ -61,7 +70,7 @@ function useAccountController() {
       }
     }
   }
-  return { ...session, accountEpoch, signOut, passageSession, resetVersion };
+  return { ...session, accountEpoch, signOut, passageSession, resetVersion, redirecting };
 }
 
 const AccountContext = createContext<ReturnType<typeof useAccountController> | null>(null);

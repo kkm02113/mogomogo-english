@@ -1,3 +1,4 @@
+import { advanceToMockConfirm } from './helpers/mock-wizard';
 import { test, expect } from '@playwright/test';
 import { createSampleExam } from '../lib/sample';
 
@@ -67,7 +68,8 @@ test('a generation response arriving after logout cannot restore private materia
   await page
     .getByLabel('지문 텍스트 직접 입력 또는 추출 결과 수정')
     .fill('Students compare evidence carefully in a classroom. '.repeat(12));
-  await page.getByRole('button', { name: /AI 문제 만들기/ }).click();
+  await advanceToMockConfirm(page);
+  await page.getByRole('button', { name: /예시 문항 생성/ }).click();
   await requested;
   await page.getByRole('button', { name: '로그아웃' }).click();
   await expect(page.locator('a.account-button')).toHaveCount(1);

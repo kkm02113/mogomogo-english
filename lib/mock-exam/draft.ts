@@ -9,7 +9,7 @@ const sourceSchema = z
 export const mockPassageSchema = z
   .object({
     id,
-    label: z.string().min(1).max(160),
+    label: z.string().max(160),
     text: z.string().max(12000),
     sourceName: z.string().max(1000),
     webSources: z.array(sourceSchema).max(4),
@@ -20,6 +20,7 @@ export const mockDraftSchema = z
     version: z.literal(1),
     step: z.enum(wizardSteps),
     preset: z.enum(['full', 'hard', 'custom']),
+    migratedLegacy: z.boolean().optional(),
     activePassageId: id,
     passages: z.array(mockPassageSchema).min(1).max(28),
     rows: z
@@ -36,6 +37,15 @@ export const mockDraftSchema = z
       .length(28),
     paper: z.enum(['A4', 'B4']),
     numbering: z.enum(['original', 'sequential']),
+    result: z
+      .object({
+        examId: z.string().uuid(),
+        expected: z.number().int().min(1).max(60),
+        generated: z.number().int().min(1).max(60),
+        failed: z.number().int().min(0).max(60),
+      })
+      .strict()
+      .optional(),
   })
   .strict()
   .superRefine((draft, ctx) => {
@@ -77,6 +87,7 @@ export function applyPreset(draft: MockDraft, preset: MockPreset): MockDraft {
   return {
     ...draft,
     preset,
+    migratedLegacy: false,
     rows: draft.rows.map((row) => {
       const slot = mockSlots.find((item) => item.number === row.number)!;
       return {

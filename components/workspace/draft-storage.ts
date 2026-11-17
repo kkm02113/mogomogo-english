@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { readExamDraft, type Exam } from '@/lib/exam';
+import { mockDraftSchema } from '@/lib/mock-exam/draft';
 
 export const formSchema = z.object({
   passage: z.string().max(12000),
@@ -7,6 +8,8 @@ export const formSchema = z.object({
   types: z.array(z.enum(['order', 'grammar', 'topic', 'content', 'bracket', 'writing'])).max(6),
   difficulty: z.enum(['기본', '보통', '심화']),
   count: z.enum(['3', '5', '10']),
+  mock: mockDraftSchema.optional().catch(undefined),
+  loginTarget: z.enum(['mock', 'review']).optional(),
 });
 const snapshotSchema = z.object({
   version: z.literal(1),
