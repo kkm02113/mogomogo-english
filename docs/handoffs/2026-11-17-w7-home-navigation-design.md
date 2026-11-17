@@ -4,7 +4,7 @@
 
 최신 main `11c45ffb18c1a4b97dc8688b84d960c8c8fdf8bf`에서 `codex/w7-home-navigation-design`을 만들고, 사용자가 요청한 W7 두 모드 홈·PC 사이드바·휴대폰 5탭과 디자인 개편을 구현했다. 이번 요청은 PR 생성까지이며 main 병합은 하지 않는다.
 
-PR 생성과 원격 CI 확인 결과는 이 문서의 배달 기록을 갱신해 남긴다. 기준 main은 작업 중 GitHub API로도 같은 SHA를 확인했다.
+[PR #10](https://github.com/kkm02113/mogomogo-english/pull/10)을 생성했고 열어 둔 상태다. 구현 head는 `19efd8b16912caf4f45bc72f39a04cfc119ba9e4`다. 기준 main은 작업 중 GitHub API로도 같은 SHA를 확인했다.
 
 ## 구현과 보장
 
@@ -26,6 +26,8 @@ PR 생성과 원격 CI 확인 결과는 이 문서의 배달 기록을 갱신해
 
 검증 로그는 Git 제외 `outputs/w7-home-design/`에 있다. 실제 모델·운영 DB·실제 계정/이메일·강사/실물 출력 검사는 실행하지 않았다. `.env`·키 내용을 읽거나 출력하지 않았으며 가짜 localhost 인증/공개 placeholder만 사용했다.
 
+구현 head의 [GitHub CI #32](https://github.com/kkm02113/mogomogo-english/actions/runs/44082178743)는 전체 성공했다. Ubuntu/Node 22에서 단위 284 통과·2 생략·실패/취소 0, E2E 83 통과(3.1분)를 확인했다. Linux 함수 번들은 266파일·42,697,831바이트이며 worker/글꼴 검사와 250MB 한도를 통과했다. 이 기록을 추가한 문서 커밋도 CI를 실행하므로 **최종 head와 최신 CI 링크는 PR 본문 검증 결과**를 확인한다.
+
 독립 전체 검토에서 P2 2건(PDF 버튼 잘림, 결과 출처 링크 터치 영역)을 확인해 회귀 실패를 먼저 재현하고 수정했다. 후속 검사에서 제목 글자 크기와 삭제 확인창 주 버튼 위치도 수정했다. 재검토에서 실제 390px PDF 버튼 너비356px/오른쪽373px·출처 링크44px·모바일/PC 제목22/24px·삭제 취소 버튼 비겹침을 확인했고 추가 중요 발견 없이 승인됐다.
 
 ## 캡처와 배포
@@ -39,8 +41,10 @@ Chrome에서 PC/390px 홈·작성·검토·더보기를 직접 확인했다. 캡
 - `w7-more-mobile-2026-11-17.jpg`
 - `w7-review-desktop-2026-11-17.jpg`
 - `w7-pdf-mobile-fixed-2026-11-17.jpg`
+- `w7-pr10-ci32-passed-2026-11-17.jpg`
+- `w7-pr10-vercel-paused-2026-11-17.jpg`
 
-Vercel은 계속 중지한다. deploy/Resume/Redeploy·운영 환경 변수 변경·운영 SQL은 금지다. GitHub CI 성공과 의도된 Vercel 배포 차단은 구분한다. PR 생성 뒤 최신 head의 실제 차단 화면을 확인해 배달 기록에 남긴다.
+Vercel 중지를 유지했다. [구현 head의 배포 기록](https://vercel.com/kkm02113s-projects/mogomogo-english/EZxdP7PmGnDxZAPas6Q7DUSTNv7N)에서 **프로젝트가 일시 중지되어 빌드하지 않았음**을 실제 대시보드와 캡처로 확인했다. deploy/Resume/Redeploy·운영 환경 변수 변경·운영 SQL은 실행하지 않았다. GitHub CI 성공과 의도된 Vercel 배포 차단은 구분한다. 문서 커밋의 최신 배포 차단 확인도 PR 본문에 기록한다.
 
 ## 다음 작업
 

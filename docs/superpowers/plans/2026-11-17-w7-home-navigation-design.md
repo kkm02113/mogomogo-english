@@ -61,4 +61,4 @@
 - [x] lint·tsc·unit·build·format·render-bundle·전체 E2E를 Node22/Mock으로 통과시킨다.
 - [x] 독립 전체 diff 검토 후 중요한 결함을 수정하고 재검증한다.
 - [x] 핸드오프와 다음 단계(새 모의고사 흐름/검토/출력·학교/작업 API 미완료)를 갱신한다.
-- [ ] PR 생성·연결 후 원격 CI를 확인하고 Vercel paused/blocked를 캡처한다. 병합하지 않는다.
+- [x] PR 생성·연결 후 원격 CI를 확인하고 Vercel paused/blocked를 캡처한다. 병합하지 않는다.
