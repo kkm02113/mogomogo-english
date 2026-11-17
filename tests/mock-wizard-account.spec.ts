@@ -210,3 +210,31 @@ test('explicit guest sign-in handoff resumes the confirmation and all passages',
   await expect(page.getByRole('group', { name: '준비한 지문' }).getByRole('button')).toHaveCount(2);
   await expect(page.getByLabel(editor)).toHaveValue(wizardPassage + 'Second.');
 });
+
+for (const entry of ['header', 'upload', 'research']) {
+  test(`guest ${entry} login preserves the current step and multiple passages`, async ({
+    page,
+  }) => {
+    let signedIn = false;
+    await page.route('**/api/session', (route) =>
+      route.fulfill({
+        json: { signedIn, aiReady: false, email: signedIn ? 'teacher@example.test' : null },
+      }),
+    );
+    await page.route('**/api/exams', (route) => route.fulfill({ json: { exams: [] } }));
+    await page.goto('/mock/new');
+    await page.getByLabel(editor).fill(wizardPassage);
+    await page.getByRole('button', { name: '지문 추가', exact: true }).click();
+    await page.getByLabel(editor).fill(wizardPassage + 'Second.');
+    const region = page.locator(entry === 'header' ? 'header' : `.passage-${entry}`);
+    await region.getByRole('link', { name: '로그인', exact: true }).click();
+    await expect(page).toHaveURL(/\/login$/);
+    signedIn = true;
+    await page.goto('/');
+    await expect(page).toHaveURL(/\/mock\/new\?step=passages$/);
+    await expect(page.getByRole('group', { name: '준비한 지문' }).getByRole('button')).toHaveCount(
+      2,
+    );
+    await expect(page.getByLabel(editor)).toHaveValue(wizardPassage + 'Second.');
+  });
+}

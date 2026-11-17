@@ -2,6 +2,8 @@ import type { GenerationRequest } from '../contracts/generation.ts';
 import { defaultExamSettings } from '../domain/exam-v2.ts';
 import { mockSlots } from './catalog.ts';
 import { mockDraftSchema, type MockDraft } from './draft.ts';
+import { parseLegacySegments } from '../domain/legacy-segments.ts';
+import { segmentsSchema } from '../domain/annotations.ts';
 
 export function validatePassages(draft: MockDraft): string[] {
   return draft.passages.flatMap((passage) => {
@@ -9,6 +11,8 @@ export function validatePassages(draft: MockDraft): string[] {
       return [`${passage.label}: 지문은 12,000자까지 입력할 수 있습니다.`];
     if (passage.text.trim().split(/\s+/).filter(Boolean).length < 50)
       return [`${passage.label}: 50단어 이상 입력해 주세요.`];
+    if (!segmentsSchema.safeParse(parseLegacySegments(passage.text)).success)
+      return [`${passage.label}: 지문의 표식이 너무 많습니다. 지문을 나눠 주세요.`];
     return [];
   });
 }
@@ -66,7 +70,7 @@ export function buildMockRequest(
       .filter((passage) => used.has(passage.id))
       .map((passage) => ({
         id: passage.id,
-        segments: [{ text: passage.text }],
+        segments: parseLegacySegments(passage.text),
         provenance: passage.webSources.length
           ? { origin: 'ai-draft' as const, url: passage.webSources[0].url }
           : { origin: 'teacher' as const },

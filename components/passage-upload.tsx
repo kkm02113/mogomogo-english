@@ -12,12 +12,14 @@ export function PassageUpload({
   onPassage,
   onClear,
   onOpenLibrary,
+  onLogin,
 }: {
   signedIn: boolean;
   getAccountEpoch: () => number;
   onPassage: (text: string, filename: string, epoch: number) => void;
   onClear: () => void;
   onOpenLibrary: () => void;
+  onLogin?: () => void;
 }) {
   const [file, setFile] = useState<File | null>(null);
   const [rights, setRights] = useState(false);
@@ -147,7 +149,18 @@ export function PassageUpload({
         </button>
       ) : (
         <p>
-          파일을 올리려면 <Link href="/login">로그인</Link>해 주세요.
+          파일을 올리려면{' '}
+          <Link
+            href="/login"
+            onNavigate={(event) => {
+              if (!onLogin) return;
+              event.preventDefault();
+              onLogin();
+            }}
+          >
+            로그인
+          </Link>
+          해 주세요.
         </p>
       )}
       {status && (

@@ -148,6 +148,7 @@ export function useExamActions(
     save,
     remove,
     updateQuestion,
+    goLogin,
     words,
     generationNotice: notice?.examId === exam?.id ? notice?.message || '' : '',
   };

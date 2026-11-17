@@ -17,9 +17,18 @@ import {
 import { parseGenerationInput } from '../lib/generation/api-input.ts';
 import { MockGenerator } from '../lib/generation/pipeline.ts';
 import { canExportV2 } from '../lib/domain/exam-v2.ts';
+import { renderSegments } from '../lib/domain/legacy-segments.ts';
 
 const text =
   'Teachers compare original classroom evidence before preparing a careful lesson. '.repeat(8);
+
+test('marked teacher text becomes canonical segments without changing its displayed bytes', () => {
+  const marked = `(A) ${text} (a) First detail. ① Second detail.`;
+  const request = buildMockRequest(createMockDraft(marked), '표식 보존', '보통');
+  assert.equal(parseGenerationInput(request).canonical, true);
+  assert.equal(renderSegments(request.passages[0].segments), marked);
+  assert.equal(request.passages[0].segments.filter((segment) => segment.mark).length, 3);
+});
 
 test('an unfinished optional label and a partial-generation receipt survive storage validation', () => {
   const draft = createMockDraft(text);

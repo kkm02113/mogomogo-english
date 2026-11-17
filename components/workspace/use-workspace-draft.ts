@@ -55,7 +55,8 @@ export function useWorkspaceDraft() {
       }
       restoreExams(login.exam || snapshot?.exam || null, snapshot?.examDrafts || {});
       setHydrated(true);
-      if (login.form?.loginTarget === 'mock') router.replace('/mock/new?step=confirm');
+      if (login.form?.loginTarget === 'mock')
+        router.replace(`/mock/new?step=${login.form.mock?.step || 'passages'}`);
       else if (login.exam) router.replace(examPath(login.exam.id));
     });
   }, [loaded, connected, signedIn, email, owner, accountEpoch, router, restoreExams, setMockDraft]);

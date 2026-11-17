@@ -23,6 +23,7 @@ export function PassageSection() {
     difficulty,
     words,
     setView,
+    goLogin,
   } = useWorkspace();
   const { signedIn, ready, accountEpoch, passageSession } = useAccount();
   const getPassageEpoch = usePassageScope(accountEpoch);
@@ -97,6 +98,7 @@ export function PassageSection() {
         </div>
       </>
       <PassageUpload
+        onLogin={() => goLogin('mock')}
         key={`${signedIn ? 'signed-in' : 'guest'}-upload-${passageSession}`}
         signedIn={signedIn}
         getAccountEpoch={getPassageEpoch}
@@ -115,6 +117,7 @@ export function PassageSection() {
         }}
       />
       <PassageResearch
+        onLogin={() => goLogin('mock')}
         key={`${signedIn ? 'signed-in' : 'guest'}-research-${passageSession}`}
         signedIn={signedIn}
         getAccountEpoch={getPassageEpoch}

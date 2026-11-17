@@ -17,6 +17,7 @@ export function PassageResearch({
   types,
   getAccountEpoch,
   onPassage,
+  onLogin,
 }: {
   signedIn: boolean;
   ready: boolean;
@@ -25,6 +26,7 @@ export function PassageResearch({
   types: string[];
   getAccountEpoch: () => number;
   onPassage: (result: DraftResult, epoch: number) => void;
+  onLogin?: () => void;
 }) {
   const [topic, setTopic] = useState('');
   const [busy, setBusy] = useState(false);
@@ -95,7 +97,18 @@ export function PassageResearch({
         </button>
       ) : (
         <p>
-          새 지문을 만들려면 <Link href="/login">로그인</Link>해 주세요.
+          새 지문을 만들려면{' '}
+          <Link
+            href="/login"
+            onNavigate={(event) => {
+              if (!onLogin) return;
+              event.preventDefault();
+              onLogin();
+            }}
+          >
+            로그인
+          </Link>
+          해 주세요.
         </p>
       )}
       {!ready && <small>AI 연결이 확인되면 사용할 수 있습니다.</small>}
