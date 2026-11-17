@@ -1,0 +1,46 @@
+.mock-blueprint-header,
+.mock-blueprint-row {
+  display: grid;
+  grid-template-columns: 92px minmax(130px, 1fr) minmax(150px, 1fr) 88px;
+  gap: 16px;
+  align-items: center;
+}
+.mock-blueprint-header {
+  padding: 16px;
+  background: var(--secondary);
+  font-size: 14px;
+}
+.mock-blueprint-row {
+  padding: 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--card);
+}
+.mock-row-number {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.mock-row-number input {
+  margin: 0;
+}
+.mock-row-type {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.mock-row-type span {
+  font-size: 14px;
+  color: var(--muted-foreground);
+}
+.mock-row-passage > span,
+.mock-row-points > span {
+  display: none;
+}
+.mock-blueprint-row.is-unavailable {
+  background: var(--secondary);
+}
+.mock-blueprint-row :disabled {
+  opacity: 1;
+  color: var(--muted-foreground);
+}

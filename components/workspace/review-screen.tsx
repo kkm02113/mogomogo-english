@@ -26,8 +26,18 @@ export function ReviewScreen() {
     referenceNames,
     updateQuestion,
     setPreview,
+    generationNotice,
+    mockDraft,
   } = useWorkspace();
   if (!exam) return null;
+  const receipt = mockDraft.result?.examId === exam.id ? mockDraft.result : undefined;
+  const notice =
+    generationNotice ||
+    (receipt?.failed
+      ? `${receipt.expected}문항 중 ${receipt.generated}문항만 생성했습니다. 실패 ${receipt.failed}문항은 구성표를 확인하고 다시 생성해 주세요.`
+      : exam.generation?.model.startsWith('mock/')
+        ? '합성 예시 문항입니다. 입력 지문의 실제 출제 결과가 아닙니다. 모든 문항과 경고를 확인해 주세요.'
+        : '');
   return (
     <>
       <button className="back-link" onClick={() => setView('create')}>
@@ -50,6 +60,12 @@ export function ReviewScreen() {
           시험지에 저장
         </Button>
       </div>
+      {!!notice && (
+        <div className="info-banner" role="status">
+          <BookOpen size={21} />
+          <p>{notice}</p>
+        </div>
+      )}
       {exam.sample && (
         <div className="info-banner">
           <BookOpen size={21} />

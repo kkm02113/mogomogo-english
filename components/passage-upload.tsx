@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import Link from 'next/link';
+import { toast } from 'sonner';
 import type { ReferenceParagraph } from '@/lib/references/types';
 import { discardReferenceFile, uploadReferenceFile } from '@/lib/references/client-upload';
 
@@ -9,15 +10,19 @@ const accepted = '.pdf,.docx,.txt,.hwpx,.jpg,.jpeg,.png,.webp,image/jpeg,image/p
 export function PassageUpload({
   signedIn,
   getAccountEpoch,
+  getPassageEpoch = getAccountEpoch,
   onPassage,
   onClear,
   onOpenLibrary,
+  onLogin,
 }: {
   signedIn: boolean;
   getAccountEpoch: () => number;
+  getPassageEpoch?: () => number;
   onPassage: (text: string, filename: string, epoch: number) => void;
   onClear: () => void;
   onOpenLibrary: () => void;
+  onLogin?: () => void;
 }) {
   const [file, setFile] = useState<File | null>(null);
   const [rights, setRights] = useState(false);
@@ -40,31 +45,35 @@ export function PassageUpload({
     setWarnings([]);
     setExtractionEpoch(null);
     try {
-      const result = await uploadReferenceFile(file, setStatus);
+      const result = await uploadReferenceFile(file, (message) => {
+        if (epoch === getPassageEpoch()) setStatus(message);
+      });
       if (epoch !== getAccountEpoch()) return;
-      setParagraphs(result.paragraphs);
-      setWarnings(result.warnings);
-      setSelected(result.paragraphs.length === 1 ? [0] : []);
-      setExtractionEpoch(epoch);
+      if (epoch === getPassageEpoch()) {
+        setParagraphs(result.paragraphs);
+        setWarnings(result.warnings);
+        setSelected(result.paragraphs.length === 1 ? [0] : []);
+        setExtractionEpoch(epoch);
+      }
       try {
         await discardReferenceFile(result.id);
-        if (epoch === getAccountEpoch())
+        if (epoch === getPassageEpoch())
           setStatus('추출했습니다. 사용할 지문 문단을 선택해 주세요.');
       } catch {
-        if (epoch === getAccountEpoch())
-          setStatus(
-            '추출했습니다. 임시 원본을 자동 삭제하지 못했습니다. 교사 자료함에서 삭제해 주세요.',
-          );
+        if (epoch !== getAccountEpoch()) return;
+        const warning = '임시 원본을 자동 삭제하지 못했습니다. 교사 자료함에서 삭제해 주세요.';
+        if (epoch === getPassageEpoch()) setStatus(`추출했습니다. ${warning}`);
+        else toast.warning(warning);
       }
     } catch (error) {
-      if (epoch === getAccountEpoch()) setStatus((error as Error).message);
+      if (epoch === getPassageEpoch()) setStatus((error as Error).message);
     } finally {
-      if (epoch === getAccountEpoch()) setBusy(false);
+      if (epoch === getPassageEpoch()) setBusy(false);
     }
   }
 
   function choose() {
-    if (!signedIn || extractionEpoch === null || extractionEpoch !== getAccountEpoch()) return;
+    if (!signedIn || extractionEpoch === null || extractionEpoch !== getPassageEpoch()) return;
     const text = [...selected]
       .sort((a, b) => a - b)
       .map((index) => paragraphs[index]?.text || '')
@@ -147,7 +156,18 @@ export function PassageUpload({
         </button>
       ) : (
         <p>
-          파일을 올리려면 <Link href="/login">로그인</Link>해 주세요.
+          파일을 올리려면{' '}
+          <Link
+            href="/login"
+            onNavigate={(event) => {
+              if (!onLogin) return;
+              event.preventDefault();
+              onLogin();
+            }}
+          >
+            로그인
+          </Link>
+          해 주세요.
         </p>
       )}
       {status && (

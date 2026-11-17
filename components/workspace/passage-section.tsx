@@ -7,6 +7,8 @@ import { PassageUpload } from '@/components/passage-upload';
 import { PassageResearch } from '@/components/passage-research';
 import { useWorkspace } from './workspace-provider';
 import { useAccount } from './account-provider';
+import { usePassageScope } from './mock/use-passage-scope';
+import { toast } from 'sonner';
 
 export function PassageSection() {
   const {
@@ -21,17 +23,12 @@ export function PassageSection() {
     difficulty,
     words,
     setView,
+    goLogin,
   } = useWorkspace();
   const { signedIn, ready, accountEpoch, passageSession } = useAccount();
+  const getPassageEpoch = usePassageScope(accountEpoch);
   return (
     <section className="panel">
-      <div className="section-title">
-        <span className="section-number">01</span>
-        <div>
-          <h2>지문을 준비해 주세요</h2>
-          <p>파일·사진·텍스트 또는 기출을 참고한 새 지문을 사용할 수 있어요.</p>
-        </div>
-      </div>
       <label className="field-label" htmlFor="exam-title">
         시험지 이름 <span>선택</span>
       </label>
@@ -42,28 +39,31 @@ export function PassageSection() {
         onChange={(e) => setTitle(e.target.value)}
         placeholder="예: 2학년 3반 · 10월 독해 연습"
       />
-      <PassageUpload
-        key={`${signedIn ? 'signed-in' : 'guest'}-upload-${passageSession}`}
-        signedIn={signedIn}
-        getAccountEpoch={() => accountEpoch.current}
-        onClear={() => {
-          setPassage('');
-          setPassageFile('');
-          setWebSources([]);
-        }}
-        onOpenLibrary={() => setView('references')}
-        onPassage={(text, filename, epoch) => {
-          if (epoch !== accountEpoch.current) return;
-          setPassage(text);
-          setPassageFile(filename);
-          setWebSources([]);
-          if (!title) setTitle(filename.replace(/\.[^.]+$/, ''));
-        }}
-      />
       <div className="passage-label">
         <label className="field-label" htmlFor="passage">
           {passageFile ? `${passageFile} · 지문 검토` : '지문 텍스트 직접 입력·붙여넣기'}
         </label>
+        <button
+          type="button"
+          onClick={async () => {
+            const epoch = getPassageEpoch();
+            try {
+              const text = await navigator.clipboard.readText();
+              if (epoch !== getPassageEpoch()) return;
+              if (text.length > 12000) {
+                toast.info('12,000자 이하로 나눠서 붙여넣어 주세요.');
+                return;
+              }
+              setPassage(text);
+              setPassageFile('붙여넣은 지문');
+              setWebSources([]);
+            } catch {
+              if (epoch === getPassageEpoch()) toast.info('입력창에 직접 붙여넣어 주세요.');
+            }
+          }}
+        >
+          붙여넣기
+        </button>
         <button
           type="button"
           onClick={() => {
@@ -97,22 +97,46 @@ export function PassageSection() {
           </span>
         </div>
       </>
-      <PassageResearch
-        key={`${signedIn ? 'signed-in' : 'guest'}-research-${passageSession}`}
+      <PassageUpload
+        onLogin={() => goLogin('mock')}
+        key={`${signedIn ? 'signed-in' : 'guest'}-upload-${passageSession}`}
         signedIn={signedIn}
         getAccountEpoch={() => accountEpoch.current}
+        getPassageEpoch={getPassageEpoch}
+        onClear={() => {
+          setPassage('');
+          setPassageFile('');
+          setWebSources([]);
+        }}
+        onOpenLibrary={() => setView('references')}
+        onPassage={(text, filename, epoch) => {
+          if (epoch !== getPassageEpoch()) return;
+          setPassage(text);
+          setPassageFile(filename);
+          setWebSources([]);
+          if (!title) setTitle(filename.replace(/\.[^.]+$/, ''));
+        }}
+      />
+      <PassageResearch
+        onLogin={() => goLogin('mock')}
+        key={`${signedIn ? 'signed-in' : 'guest'}-research-${passageSession}`}
+        signedIn={signedIn}
+        getAccountEpoch={getPassageEpoch}
         ready={ready}
         seedText={passage}
         difficulty={difficulty}
         types={types}
         onPassage={(result, epoch) => {
-          if (epoch !== accountEpoch.current) return;
+          if (epoch !== getPassageEpoch()) return;
           setPassage(result.passage);
           setPassageFile('웹 조사로 만든 새 지문');
           setWebSources(result.sources);
           setTitle(result.title);
         }}
       />
+      <p className="mock-help">
+        학교 프로젝트에서 가져오기는 준비 중입니다. 파일·사진이나 기존 자료함을 이용해 주세요.
+      </p>
     </section>
   );
 }

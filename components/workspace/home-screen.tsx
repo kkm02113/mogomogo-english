@@ -26,7 +26,7 @@ const modes = {
 };
 
 export function HomeScreen() {
-  const { lastMode, exam, passage, title, saved, savedLoaded, savedError, openExam, setView } =
+  const { lastMode, exam, mockDraft, title, saved, savedLoaded, savedError, openExam, setView } =
     useWorkspace();
   const { signedIn } = useAccount();
   const preferred = modes[lastMode];
@@ -76,7 +76,7 @@ export function HomeScreen() {
               <ArrowRight size={17} />
             </Button>
           </div>
-        ) : passage.trim() ? (
+        ) : mockDraft.passages.some((passage) => passage.text.trim()) ? (
           <div className="resume-row">
             <div>
               <strong>{title || '작성 중인 모의고사'}</strong>

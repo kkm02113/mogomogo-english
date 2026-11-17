@@ -7,13 +7,14 @@ import { useAccount } from './account-provider';
 import { readLoginDraft, readWorkspaceStorage, writeWorkspaceStorage } from './draft-storage';
 import { examPath } from './routes';
 import { useExamDrafts } from './use-exam-drafts';
+import { useMockDraft } from './mock/use-mock-draft';
+import { applyPreset, createMockDraft } from '@/lib/mock-exam/draft';
 
 export function useWorkspaceDraft() {
   const { loaded, connected, signedIn, email, accountEpoch } = useAccount();
   const router = useRouter();
-  const [passage, setPassage] = useState('');
-  const [passageFile, setPassageFile] = useState('');
-  const [webSources, setWebSources] = useState<{ title: string; url: string }[]>([]);
+  const mock = useMockDraft();
+  const { mockDraft, setMockDraft, passage, passageFile, webSources } = mock;
   const [title, setTitle] = useState('');
   const [types, setTypes] = useState<QuestionType[]>(['order', 'grammar', 'topic']);
   const [difficulty, setDifficulty] = useState('보통');
@@ -36,20 +37,29 @@ export function useWorkspaceDraft() {
       const snapshot = readWorkspaceStorage(owner);
       const login = readLoginDraft();
       const form = login.form || snapshot?.form;
+      const nextMock =
+        form?.mock ||
+        (form?.passage.trim()
+          ? { ...applyPreset(createMockDraft(form.passage), 'custom'), migratedLegacy: true }
+          : createMockDraft());
+      if (!form?.mock) {
+        nextMock.passages[0].sourceName = snapshot?.passageFile || '';
+        nextMock.passages[0].webSources = (snapshot?.webSources || []).slice(0, 4);
+      }
+      setMockDraft(nextMock);
       if (form) {
-        setPassage(form.passage);
         setTitle(form.title);
         setTypes(form.types);
         setDifficulty(form.difficulty);
         setCount(form.count);
       }
-      setPassageFile(snapshot?.passageFile || '');
-      setWebSources(snapshot?.webSources || []);
       restoreExams(login.exam || snapshot?.exam || null, snapshot?.examDrafts || {});
       setHydrated(true);
-      if (login.exam) router.replace(examPath(login.exam.id));
+      if (login.form?.loginTarget === 'mock')
+        router.replace(`/mock/new?step=${login.form.mock?.step || 'passages'}`);
+      else if (login.exam) router.replace(examPath(login.exam.id));
     });
-  }, [loaded, connected, signedIn, email, owner, accountEpoch, router, restoreExams]);
+  }, [loaded, connected, signedIn, email, owner, accountEpoch, router, restoreExams, setMockDraft]);
 
   useEffect(() => {
     if (!hydrated || !connected || (signedIn && !email)) return;
@@ -62,6 +72,7 @@ export function useWorkspaceDraft() {
         types,
         difficulty: difficulty as '기본' | '보통' | '심화',
         count: count as '3' | '5' | '10',
+        mock: mockDraft,
       },
       passageFile,
       webSources,
@@ -83,15 +94,11 @@ export function useWorkspaceDraft() {
     webSources,
     exam,
     examDrafts,
+    mockDraft,
   ]);
 
   return {
-    passage,
-    setPassage,
-    passageFile,
-    setPassageFile,
-    webSources,
-    setWebSources,
+    ...mock,
     title,
     setTitle,
     types,

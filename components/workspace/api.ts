@@ -9,6 +9,8 @@ export async function api(url: string, options?: RequestInit) {
     email?: string;
     exams: Exam[];
     exam: Exam;
+    partial?: boolean;
+    failedSlots?: string[];
   };
   try {
     data = (await response.json()) as typeof data;

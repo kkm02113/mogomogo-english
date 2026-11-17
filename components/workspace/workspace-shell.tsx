@@ -9,7 +9,7 @@ import { WorkspaceDialogs } from './workspace-dialogs';
 import { viewLabels } from './routes';
 
 export function WorkspaceShell({ children }: { children: React.ReactNode }) {
-  const { view, hydrated } = useWorkspace();
+  const { view, hydrated, goLogin } = useWorkspace();
   const { ready, connected, signedIn, email, signOut } = useAccount();
   const StatusIcon = ready ? CircleCheck : Info;
   return (
@@ -33,7 +33,14 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
                 로그아웃
               </button>
             ) : (
-              <Link className="account-button" href="/login">
+              <Link
+                className="account-button"
+                href="/login"
+                onNavigate={(event) => {
+                  event.preventDefault();
+                  goLogin(view === 'create' ? 'mock' : 'review');
+                }}
+              >
                 로그인
               </Link>
             )}

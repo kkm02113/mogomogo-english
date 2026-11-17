@@ -17,6 +17,8 @@
 @import './styles/controls.css';
 @import './styles/content-design.css';
 @import './styles/mobile-actions.css';
+@import './styles/mock-blueprint.css';
+@import './styles/mock-wizard.css';
 :root {
   --background: #f6f7f6;
   --foreground: #24332e;

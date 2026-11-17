@@ -1,3 +1,4 @@
+import { advanceToMockConfirm } from './helpers/mock-wizard';
 import { test, expect } from '@playwright/test';
 import { createSampleExam, samplePassage } from '../lib/sample';
 
@@ -74,7 +75,8 @@ test('quality warning keeps generated PDF locked until question review and ackno
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/mock/new');
   await page.getByRole('button', { name: /예시 지문으로 체험/ }).click();
-  await page.getByRole('button', { name: /AI 문제 만들기/ }).click();
+  await advanceToMockConfirm(page);
+  await page.getByRole('button', { name: /예시 문항 생성/ }).click();
   await expect(page.getByText('근거 재확인')).toBeVisible();
   await expect(page.getByRole('button', { name: /PDF 미리보기/ })).toBeDisabled();
   await page.getByText('문제·정답·해설을 확인했어요').click();
