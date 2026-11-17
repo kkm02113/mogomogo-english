@@ -1,8 +1,7 @@
 import { requireUser } from '@/lib/auth';
 import { getGenerationContext } from '@/lib/generation/context';
 import { createGenerationHandler } from '@/lib/generation/handler';
-import { generateQuestions, reserveGenerationAttempt } from '@/lib/generation/provider';
-import { critiqueExam } from '@/lib/generation/quality';
+import { reserveGenerationAttempt } from '@/lib/generation/provider';
 
 export const POST = createGenerationHandler({
   authenticate: requireUser,
@@ -13,6 +12,4 @@ export const POST = createGenerationHandler({
   }),
   getContext: getGenerationContext,
   reserveAttempt: reserveGenerationAttempt,
-  callModel: generateQuestions,
-  critique: critiqueExam,
 });

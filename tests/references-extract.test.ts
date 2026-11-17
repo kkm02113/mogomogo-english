@@ -59,8 +59,9 @@ test('photo transcription sends image bytes to vision model and yields reviewabl
         choices: [
           {
             message: {
-              content:
-                'Learning improves when students explain their reasoning.\n\nThey compare evidence before choosing an answer.',
+              content: JSON.stringify({
+                text: 'Learning improves when students explain their reasoning.\n\nThey compare evidence before choosing an answer.',
+              }),
             },
             finish_reason: 'stop',
           },
@@ -88,7 +89,7 @@ test('photo transcription sends image bytes to vision model and yields reviewabl
 test('photo transcription rejects empty or cut-off OCR results', async () => {
   const bytes = Uint8Array.from([0xff, 0xd8, 0xff, 0xe0, 0, 1]);
   for (const choice of [
-    { message: { content: '' }, finish_reason: 'stop' },
+    { message: { content: JSON.stringify({ text: '' }) }, finish_reason: 'stop' },
     { message: { content: 'partial' }, finish_reason: 'length' },
   ]) {
     await assert.rejects(

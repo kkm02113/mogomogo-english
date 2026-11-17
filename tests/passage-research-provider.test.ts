@@ -13,7 +13,9 @@ test('web research searches only official EBSi material and returns citation-bac
         {
           finish_reason: 'stop',
           message: {
-            content: '고2 영어 지문은 사회·과학 개념을 설명하고 중심 생각을 추론하게 합니다.',
+            content: JSON.stringify({
+              text: '고2 영어 지문은 사회·과학 개념을 설명하고 중심 생각을 추론하게 합니다.',
+            }),
             annotations: [
               {
                 type: 'url_citation',
@@ -60,7 +62,10 @@ test('web research rejects an uncited model summary', async () => {
       choices: [
         {
           finish_reason: 'stop',
-          message: { content: 'I found official sources.', annotations: [] },
+          message: {
+            content: JSON.stringify({ text: 'I found official sources.' }),
+            annotations: [],
+          },
         },
       ],
     })) as never;
