@@ -31,17 +31,17 @@
 4. 저장 지연·pagehide·로그아웃 실패/성공·guest 로그인·시험지 이동·재생성 늦은 응답에서도 계정 간 데이터가 섞이지 않는다.
 5. 출력 설정/종류/배율/URL 변경·실패·로그아웃 후 오래된 PDF canvas/다운로드가 살아나지 않고 모바일 입력과 주 동작이 가리지 않는다.
 
-## Task1 — Pure review model and safe mutations
+## Task 1 — Pure review model and safe mutations
 
 **Files:** new `lib/review/{model,mutations,regeneration,state}.ts`, new `tests/review-model.test.ts`.
 **Interfaces:** `ReviewPrefs`(activeId/status/type/passageId/modifiedIds/selectedIds/editing), `filterQuestions(exam,prefs)`, `reviewStats(exam)`, `nextQuestionId(exam,ids,currentId,direction)`, `eligibleReviewIds(exam,ids)`, `deleteQuestions(exam,ids)`, `buildRegenerationRequest(exam,ids)`, `mergeRegeneration(exam,result,ids)`, `workspaceUiSchema`(review/print records).
 
-- [ ] RED: tests for status/type/passage/modified filters, counts/distribution, safe bulk review, current-after-filter movement, deleting partial/full groups and warning/verification references, last-question rejection.
-- [ ] RED: tests for regeneration group expansion and existing API parser; reject missing/foreign/partial replacements; preserve IDs/settings/unaffected questions and old warnings while resetting affected review/acks.
-- [ ] Implement helpers without changing API/domain schemas. Parse through existing canonical validators at supported boundaries; preserve editable drafts for ordinary selection/deletion.
-- [ ] GREEN: Node22 focused tests and full `npm test`; commit pure helpers/tests.
+- [x] RED: tests for status/type/passage/modified filters, counts/distribution, safe bulk review, current-after-filter movement, deleting partial/full groups and warning/verification references, last-question rejection.
+- [x] RED: tests for regeneration group expansion and existing API parser; reject missing/foreign/partial replacements; preserve IDs/settings/unaffected questions and old warnings while resetting affected review/acks.
+- [x] Implement helpers without changing API/domain schemas. Parse through existing canonical validators at supported boundaries; preserve editable drafts for ordinary selection/deletion.
+- [x] GREEN: Node22 focused tests and full `npm test`; commit pure helpers/tests.
 
-## Task2 — Review workbench, persistence and actions
+## Task 2 — Review workbench, persistence and actions
 
 **Files:** new `components/workspace/review/` focused components/hooks, rewrite `review-screen.tsx`/`question-card.tsx`, modify `draft-storage.ts`/`use-workspace-draft.ts`/`use-exam-actions.ts`; new review CSS and E2E.
 **Interfaces:** model helpers fromTask1; optional `ui` in account snapshot/login form; `useWorkspaceStorage(snapshot,accountEpoch)` → storage status, flush onpagehide; stable per-exam `setReviewPrefs`/`setPrintPrefs`; one-question workbench receives plain props/callbacks and no router/provider dependence so benchmark can exercise the real component.
@@ -54,7 +54,7 @@
 - [ ] GREEN E2E: filters/history/reload/two-exam/guestlogin/account changes, stale regeneration/partial/error/manualretry and print gate. Adapt existing tests only to new navigation/explicit confirmation while preserving assertions.
 - [ ] Commit after focused checks pass.
 
-## Task3 — Dedicated output screen
+## Task 3 — Dedicated output screen
 
 **Files:** new `components/print/` screen/PDF lifecycle hook, refactor existing print options, modify `exam-route.tsx`/`workspace-dialogs.tsx` and print CSS; new/migrated output E2E.
 **Interfaces:** Task2 per-exam print prefs; existing `requestExamPdf()`/`PdfPages` and unchanged `RenderVariant`/`LayoutProfile`/canExport.
@@ -64,7 +64,7 @@
 - [ ] Extract and retain request abort/key/epoch/objectURL/download-byte/ready guards. Invalid settings give actionable local errors; retries retaininputs. Every setting/variant/zoom change invalidates stale readiness immediately.
 - [ ] GREEN: existing realPDF bytes/canvas/download/retry/logout/close tests and390/1366 geometry after adapting screen scope; commit.
 
-## Task4 — Performance, verification and PR
+## Task 4 — Performance, verification and PR
 
 **Files:** benchmark entry under `tests/fixtures/`, standalone measurement script/loader using existing webpack+TypeScript, report/handoff.
 
