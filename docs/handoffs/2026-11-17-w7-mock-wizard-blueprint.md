@@ -4,7 +4,7 @@
 
 최신 main `e70ae8e1fbd25bf948b18a579f458df746137150`에서 `codex/w7-mock-wizard-blueprint`를 만들었다. 지문 → 구성표 → 확인·Mock 생성까지 구현했다. 이 작업은 PR 작성까지이며 main 병합은 하지 않는다.
 
-구현 커밋은 `2f50f9e`(순수 초안 모델), `5c95143`(UI·복원·Mock 연결·회귀 검사), `8e0dd7b`(검토 3건 수정)다. PR 링크·최종 검토/CI/배포 차단 결과는 아래와 PR 본문에 이어 기록한다.
+구현 커밋은 `2f50f9e`(순수 초안 모델), `5c95143`(UI·복원·Mock 연결·회귀 검사), `8e0dd7b`(검토 3건 수정)다. [PR #11](https://github.com/kkm02113/mogomogo-english/pull/11)을 열었다. main은 그대로이며 병합하지 않았다. 마지막 문서 커밋을 포함한 최신 head·원격 CI·배포 차단 결과는 PR 본문의 최종 확인을 본다. 문서 갱신으로 대체된 CI의 취소를 성공으로 기록하지 않는다.
 
 ## 다음 사람이 알아야 할 것
 
@@ -28,7 +28,7 @@ Node22/macOS 린트·타입·빌드·포맷·PDF 번들 통과. 단위 **295 통
 
 ## Vercel·작업 환경
 
-Vercel 중지 원칙을 유지했다. Resume/Redeploy/배포 명령/운영 환경 변수/운영 SQL을 실행하지 않는다. 원격 push가 만든 배포 기록의 차단 상태는 PR 본문과 최종 캡처로 확인한다.
+Vercel 중지 원칙을 유지했다. Resume/Redeploy/배포 명령/운영 환경 변수/운영 SQL을 실행하지 않는다. 실제 프로젝트 대시보드의 **This project is paused / Resume Project** 배너를 확인하고 `w7-wizard-vercel-paused-2026-11-17.jpg`로 캡처했다. 구현 보고서 커밋 `1212610`의 [Vercel 기록](https://vercel.com/kkm02113s-projects/mogomogo-english/FYwuQ3ZDLX4Xw5veC9MZ9poLYVjG)은 `Deployment was blocked`였다. 마지막 문서 커밋의 최종 차단 상태는 PR 본문과 캡처를 본다.
 
 작업 위치는 `/Users/kkangmay/.codex/worktrees/w0-b-cleanup-ci/web`다. 원본 `/Users/kkangmay/Project/mogomogo/web`의 main은 건드리지 않았다. 캡처는 `/Users/kkangmay/.codex/visualizations/2026/11/11/01a1c8cf-9871-7113-ba64-c8efc60e16da/`에 `w7-wizard-*`로 남긴다. 검토용 로컬 서버는 작업 종료 시 끈다.
 

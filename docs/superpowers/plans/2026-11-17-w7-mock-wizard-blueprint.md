@@ -61,5 +61,5 @@
 - [x] Run Node22 lint/type/unit/build/format/render-bundle/full E2E with synthetic auth and Mock only.
 - [x] Fresh whole-branch review, grade findings and fix important defects RED→GREEN with appropriate rechecks.
 - [x] Update implementation report/handoff and previous handoff pointer, with unsupported3 rows/unmeasured estimates and remaining W7 scope explicit.
-- [ ] Commit/push new branch, create/attach W7 PR with acceptance checklist/commands/results/open questions. Do not merge.
-- [ ] Verify latest remote CI and paused/blocked Vercel source, capture and finish with clean branch.
+- [x] Commit/push new branch, create/attach W7 PR with acceptance checklist/commands/results/open questions. Do not merge.
+- [최종 원격 확인 결과](https://github.com/kkm02113/mogomogo-english/pull/11): 마지막 문서 push 뒤의 CI·Vercel 차단·캡처·clean 상태는 PR 본문에 기록한다.
