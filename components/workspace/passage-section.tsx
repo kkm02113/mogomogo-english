@@ -101,7 +101,8 @@ export function PassageSection() {
         onLogin={() => goLogin('mock')}
         key={`${signedIn ? 'signed-in' : 'guest'}-upload-${passageSession}`}
         signedIn={signedIn}
-        getAccountEpoch={getPassageEpoch}
+        getAccountEpoch={() => accountEpoch.current}
+        getPassageEpoch={getPassageEpoch}
         onClear={() => {
           setPassage('');
           setPassageFile('');
