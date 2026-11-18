@@ -21,7 +21,7 @@ export function safeNextPath(value: string | null): string {
     !value.startsWith('/') ||
     value.startsWith('//') ||
     value.includes('\\') ||
-    /[\r\n]/.test(value)
+    /\p{Cc}/u.test(value)
   )
     return '/';
   return value;
