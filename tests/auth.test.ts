@@ -32,3 +32,8 @@ test('post-login navigation stays on this origin', () => {
     assert.equal(safeNextPath(value), '/');
   }
 });
+
+test('post-login navigation rejects ASCII control characters', () => {
+  assert.equal(safeNextPath('/exams/\tlesson'), '/');
+  assert.equal(safeNextPath('/exams/\u0000lesson'), '/');
+});

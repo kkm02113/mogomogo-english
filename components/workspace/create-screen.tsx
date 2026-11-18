@@ -92,7 +92,7 @@ export function CreateScreen() {
       {index === 1 && <MockBlueprintScreen />}
       {index === 2 && <MockConfirmScreen />}
       {!!errors.length && (
-        <div className="mock-feedback" role="status">
+        <div className="mock-feedback" id="mock-step-issues" role="status">
           <Info size={20} />
           <div>
             {errors.slice(0, 3).map((error) => (
@@ -111,14 +111,25 @@ export function CreateScreen() {
           <span />
         )}
         {index < 2 ? (
-          <Button data-primary disabled={!!errors.length || busy} onClick={() => go(index + 1)}>
+          <Button
+            data-primary
+            disabled={!!errors.length || busy}
+            aria-describedby={errors.length ? 'mock-step-issues' : undefined}
+            onClick={() => go(index + 1)}
+          >
             {index === 0 ? '구성표로' : '확인으로'} <ArrowRight size={18} />
           </Button>
         ) : (
-          <Button data-primary disabled={!!errors.length || busy} onClick={generate}>
+          <Button
+            data-primary
+            disabled={!!errors.length || busy}
+            aria-busy={busy}
+            aria-describedby={errors.length ? 'mock-step-issues' : undefined}
+            onClick={generate}
+          >
             {busy ? (
               <>
-                <LoaderCircle className="spin" size={18} /> 예시 문항 생성 중
+                <LoaderCircle className="spin" size={18} aria-hidden="true" /> 예시 문항 생성 중
               </>
             ) : signedIn ? (
               '예시 문항 생성'
@@ -128,7 +139,9 @@ export function CreateScreen() {
           </Button>
         )}
       </div>
-      {busy && <p role="status">합성 예시 문항을 생성하고 검증하고 있습니다.</p>}
+      <div className="sr-only" role="status">
+        {busy ? '합성 예시 문항을 생성하고 검증하고 있습니다.' : ''}
+      </div>
     </div>
   );
 }

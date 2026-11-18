@@ -47,6 +47,8 @@ function ReadyPrintScreen({ exam }: { exam: Exam }) {
       ? '인쇄 설정의 빈 항목과 선택 값을 확인해 주세요.'
       : '';
   const pdf = usePrintPdf(exam, options, variant, () => accountEpoch.current, !error);
+  const printError = error || pdf.current?.error;
+  const loading = !printError && !pdf.current?.ready;
   function update(value: typeof prefs) {
     pdf.invalidate();
     setPrintPrefs(exam.id, value);
@@ -63,8 +65,18 @@ function ReadyPrintScreen({ exam }: { exam: Exam }) {
           <h1>출력 미리보기</h1>
           <p>{exam.title} · 화면에 표시한 PDF를 그대로 다운로드합니다.</p>
         </div>
-        <Button data-primary disabled={!!error || !pdf.current?.ready} onClick={pdf.download}>
-          <Download size={18} />
+        <Button
+          data-primary
+          disabled={!!printError || !pdf.current?.ready}
+          aria-busy={loading}
+          aria-describedby={loading || printError ? 'print-download-status' : undefined}
+          onClick={pdf.download}
+        >
+          {loading ? (
+            <LoaderCircle className="spin" size={18} aria-hidden="true" />
+          ) : (
+            <Download size={18} aria-hidden="true" />
+          )}
           PDF 다운로드
         </Button>
       </header>
@@ -105,9 +117,9 @@ function ReadyPrintScreen({ exam }: { exam: Exam }) {
           </p>
         </aside>
         <div className="print-pages-panel">
-          {error || pdf.current?.error ? (
+          {printError ? (
             <div className="preview-status" role="alert">
-              <p>{error || pdf.current?.error}</p>
+              <p id="print-download-status">{printError}</p>
               {!error && (
                 <Button variant="outline" onClick={pdf.retry}>
                   다시 시도
@@ -117,8 +129,7 @@ function ReadyPrintScreen({ exam }: { exam: Exam }) {
           ) : (
             <>
               {!pdf.current?.ready && (
-                <p className="preview-status" role="status">
-                  <LoaderCircle className="spin" size={18} />
+                <p className="preview-status" id="print-download-status" role="status">
                   PDF 미리보기를 준비하고 있습니다.
                 </p>
               )}
