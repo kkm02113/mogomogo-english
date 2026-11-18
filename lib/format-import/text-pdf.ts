@@ -34,11 +34,14 @@ export type TextPdfPage = {
 };
 export type TextPdfDocument = { pages: TextPdfPage[] };
 
-export function groupTextRuns(runs: TextRun[], width: number): PdfLine[] {
+export function groupTextRuns(runs: TextRun[], width: number, splitColumns = true): PdfLine[] {
   const groups: { column: number; baseline: number; runs: TextRun[] }[] = [];
   for (const run of [...runs].sort((a, b) => a.baseline - b.baseline || a.x - b.x)) {
-    const column =
-      run.x < width / 2 && run.x + run.width > width / 2 ? 2 : Number(run.x >= width / 2);
+    const column = !splitColumns
+      ? 0
+      : run.x < width / 2 && run.x + run.width > width / 2
+        ? 2
+        : Number(run.x >= width / 2);
     let group = groups.find(
       (group) =>
         group.column === column &&
@@ -81,7 +84,15 @@ export function groupTextRuns(runs: TextRun[], width: number): PdfLine[] {
 }
 
 /** Raw text never leaves the in-memory analysis boundary; do not serialize this value. */
-export async function readTextPdf(bytes: Uint8Array): Promise<TextPdfDocument> {
+export async function readTextPdf(
+  bytes: Uint8Array,
+  options: {
+    pages?: number;
+    itemsPerPage?: number;
+    operatorsPerPage?: number;
+    inferFontWeight?: boolean;
+  } = {},
+): Promise<TextPdfDocument> {
   const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
   const task = pdfjs.getDocument({
     data: Uint8Array.from(bytes),
@@ -92,12 +103,16 @@ export async function readTextPdf(bytes: Uint8Array): Promise<TextPdfDocument> {
   const pages: TextPdfPage[] = [];
   try {
     const pdf = await task.promise;
-    if (pdf.numPages > 100) throw new RangeError('PDF_PAGE_LIMIT');
+    if (pdf.numPages > (options.pages ?? 100)) throw new RangeError('PDF_PAGE_LIMIT');
     for (let number = 1; number <= pdf.numPages; number++) {
       const page = await pdf.getPage(number);
       const viewport = page.getViewport({ scale: 1 });
       const content = await page.getTextContent();
+      if (options.itemsPerPage && content.items.length > options.itemsPerPage)
+        throw new RangeError('PDF_COMPLEXITY_LIMIT');
       const operators = await page.getOperatorList();
+      if (options.operatorsPerPage && operators.fnArray.length > options.operatorsPerPage)
+        throw new RangeError('PDF_COMPLEXITY_LIMIT');
       const runs: TextRun[] = [];
       let hasNonHorizontalText = false;
       for (const item of content.items) {
@@ -139,7 +154,14 @@ export async function readTextPdf(bytes: Uint8Array): Promise<TextPdfDocument> {
           height: Math.max(...corners.map((corner) => corner[1])) - y,
           size,
           familyCode,
-          boldCode: typeof font?.bold === 'boolean' ? Number(font.bold) : null,
+          boldCode:
+            options.inferFontWeight && /bold|black|heavy/i.test(font?.name ?? '')
+              ? 1
+              : typeof font?.bold === 'boolean'
+                ? Number(font.bold)
+                : options.inferFontWeight && /regular|normal|book|roman/i.test(font?.name ?? '')
+                  ? 0
+                  : null,
           fontMetricsFallback: fallback,
         });
       }
