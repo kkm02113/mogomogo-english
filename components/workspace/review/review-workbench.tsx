@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Copy, LoaderCircle, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { validQuestion, type Exam, type Question } from '@/lib/exam';
+import { modifiedQuestionIds } from '@/lib/review/warnings';
 import type { ReviewPrefs } from '@/lib/review/state';
 import { eligibleReviewIds, filterQuestions, nextQuestionId } from '@/lib/review/model';
 import { QuestionReader } from './question-reader';
@@ -45,6 +46,7 @@ export function ReviewWorkbench({
 }: ReviewWorkbenchProps) {
   const [confirmation, setConfirmation] = useState<ReviewConfirmation | null>(null);
   const filtered = useMemo(() => filterQuestions(exam, prefs), [exam, prefs]);
+  const modifiedIds = modifiedQuestionIds(exam, prefs.modifiedIds);
   const ids = filtered.map((q) => q.id);
   const current = exam.questions.find((q) => q.id === prefs.activeId) || filtered[0];
   const index = current ? exam.questions.indexOf(current) : -1;
@@ -208,7 +210,7 @@ export function ReviewWorkbench({
               acknowledge={onAcknowledge}
               warnings={warnings}
               busy={busy}
-              modified={prefs.modifiedIds.includes(current.id)}
+              modified={modifiedIds.includes(current.id)}
             />
           </div>
         </>

@@ -65,6 +65,8 @@ test('v2 reopens, edits and saves native structure while preserving review locks
   await page.getByRole('checkbox', { name: '문제·정답·해설을 확인했어요' }).nth(0).check();
 
   await expect(preview).toBeDisabled();
+  await expect(page.getByRole('button', { name: '문항 검토 후 경고 확인' })).toHaveCount(2);
+  await page.getByRole('button', { name: '문항 검토 후 경고 확인' }).first().click();
   await page.getByRole('button', { name: '문항 검토 후 경고 확인' }).click();
   await page.getByLabel('다음 문항', { exact: true }).click();
   await page.getByRole('checkbox', { name: '문제·정답·해설을 확인했어요' }).check();

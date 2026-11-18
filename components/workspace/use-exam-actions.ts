@@ -1,4 +1,5 @@
 'use client';
+import { editQuestion } from '@/lib/review/mutations';
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -52,22 +53,9 @@ export function useExamActions(
         ...previous,
         modifiedIds: [...new Set([...previous.modifiedIds, id])],
       }));
-    setExam((previous) =>
-      previous
-        ? {
-            ...previous,
-            questions: previous.questions.map((question) =>
-              question.id === id
-                ? { ...question, ...patch, reviewed: patch.reviewed ?? false }
-                : question,
-            ),
-            qualityWarnings: previous.qualityWarnings?.map((warning) =>
-              warning.questionId === id ? { ...warning, acknowledgedAt: null } : warning,
-            ),
-          }
-        : previous,
-    );
+    setExam((previous) => (previous ? editQuestion(previous, id, patch) : previous));
   }
+
   async function generate() {
     if (busy) return;
     if (!signedIn) {

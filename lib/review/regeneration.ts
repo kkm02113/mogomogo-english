@@ -1,3 +1,4 @@
+import { regenerationReviewReason } from './warnings.ts';
 import { toExamV2, toExamView, type Exam } from '../exam.ts';
 import { examV2Schema, type ExamV2 } from '../domain/exam-v2.ts';
 import { displayPassage } from '../domain/question-view.ts';
@@ -90,7 +91,7 @@ export function mergeRegeneration(exam: Exam, result: Exam, ids: string[]): Exam
   warnings.push({
     id: crypto.randomUUID(),
     questionId: [...selected][0],
-    reason: '모의 재생성은 합성 예시입니다. 전체 정답 분포와 근거 중복을 다시 확인해 주세요.',
+    reason: regenerationReviewReason,
     evidence: '',
     acknowledgedAt: null,
   });

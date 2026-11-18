@@ -1,4 +1,5 @@
 'use client';
+import { effectiveSegments } from '@/lib/domain/question-body';
 import { Check, Pencil, TriangleAlert } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -30,7 +31,7 @@ export function QuestionEditor({
     source &&
     source.typeId !== 'legacy' &&
     (['order', 'long_order', 'insertion', 'summary'].includes(source.typeId) ||
-      source.segments?.some((s) => s.mark || s.style));
+      effectiveSegments(source, q.sourceV2?.passage).some((s) => s.mark || s.style));
   return (
     <section
       className={'review-editor ' + (editing ? 'is-editing' : '')}
@@ -178,7 +179,7 @@ export function QuestionEditor({
         </strong>
         {q.verification?.votes.map((vote, index) => (
           <p key={index}>
-            독립 풀이 {index + 1}:{' '}
+            {modified ? '수정 전 독립 풀이' : '독립 풀이'} {index + 1}:{' '}
             {vote.kind === 'choice'
               ? vote.chosen
                 ? `${vote.chosen}번`

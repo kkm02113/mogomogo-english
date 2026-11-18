@@ -104,9 +104,9 @@ test('keyboard navigation ignores edits, repeat and dialogs; reload restores act
   await expect(
     page.getByRole('checkbox', { name: '문제·정답·해설을 확인했어요' }),
   ).not.toBeChecked();
-  await expect(
-    page.getByRole('button', { name: '문항 검토 후 경고 확인', exact: true }),
-  ).toBeDisabled();
+  const acknowledgments = page.getByRole('button', { name: '문항 검토 후 경고 확인', exact: true });
+  await expect(acknowledgments).toHaveCount(2);
+  for (const button of await acknowledgments.all()) await expect(button).toBeDisabled();
   await page.getByLabel('검토 상태', { exact: true }).selectOption('modified');
   await expect(page.getByLabel('문항 이동', { exact: true })).toHaveValue(exam.questions[0].id);
   await page.reload();
@@ -255,4 +255,59 @@ test('failed logout releases regeneration controls and rejects its older respons
   await expect(
     page.getByRole('heading', { name: exam.questions[0].prompt, exact: true }),
   ).toBeVisible();
+});
+
+test('shared annotated passages use the canonical adapter read-only protection', async ({
+  page,
+}) => {
+  const { examFixture } = await import('./fixtures/exam-v2');
+  const { questionFixture } = await import('./fixtures/question-v2');
+  const { examV2Schema } = await import('../lib/domain/exam-v2');
+  const question = questionFixture('implied_meaning');
+  const exam = examV2Schema.parse({
+    ...examFixture(),
+    questions: [{ ...question, segments: undefined }],
+    passages: [{ id: 'p1', segments: question.segments }],
+  });
+  await mockTeacher(page);
+  await page.route('**/api/exams', (route) => route.fulfill({ json: { exams: [exam] } }));
+  await page.goto(`/exams/${exam.id}`);
+  await page.getByRole('button', { name: '문항 수정', exact: true }).click();
+  await expect(page.getByLabel('지문', { exact: true })).toHaveJSProperty('readOnly', true);
+  await expect(page.getByText(/구조화된 지문은 읽기 전용/)).toBeVisible();
+  await page.getByLabel('문제', { exact: true }).fill('교사가 고친 합성 발문');
+  await expect(page.getByRole('checkbox', { name: '문제·정답·해설을 확인했어요' })).toBeEnabled();
+});
+
+test('a server-saved edited answer stays outside safe bulk review after browser preferences are cleared', async ({
+  page,
+}) => {
+  const { toExamV2 } = await import('../lib/exam');
+  let stored = toExamV2(createSampleExam());
+  stored.questions[0].verification = { verdict: 'pass', agreed: true, votes: [], reasons: [] };
+  await mockTeacher(page);
+  let writes = 0;
+  await page.route('**/api/exams', (route) => {
+    if (route.request().method() === 'POST') {
+      stored = route.request().postDataJSON().exam;
+      writes++;
+      return route.fulfill({ json: { saved: true } });
+    }
+    return route.fulfill({ json: { exams: [stored] } });
+  });
+  await page.goto(`/exams/${stored.id}`);
+  await page.getByRole('button', { name: '정답 4번', exact: true }).click();
+  await page.getByRole('button', { name: '내 시험지에 저장', exact: true }).click();
+  await expect.poll(() => writes).toBe(1);
+  await page.addInitScript(() => sessionStorage.clear());
+  await page.reload();
+  await expect(page.getByText(/검증 결과: 수정 후 사람 확인 필요/)).toBeVisible();
+  await expect(page.getByText('검증 확인 필요 1건', { exact: true })).toBeVisible();
+  await page.getByLabel('검토 상태', { exact: true }).selectOption('verification');
+  await page.locator('.review-bulk > summary').click();
+  await expect(page.getByRole('button', { name: '전체 검토 완료', exact: true })).toBeDisabled();
+  await page.getByRole('checkbox', { name: '문제·정답·해설을 확인했어요' }).check();
+  await expect(
+    page.getByRole('button', { name: '문항 검토 후 경고 확인', exact: true }),
+  ).toBeEnabled();
 });

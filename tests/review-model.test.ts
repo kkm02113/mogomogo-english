@@ -221,3 +221,89 @@ test('modified unreviewed answers require human verification and cannot be bulk 
   exam.questions[0].reviewed = true;
   assert.deepEqual(filterQuestions(exam, prefs), []);
 });
+
+async function generateSelection(exam: Exam, selected: string[], partial = false) {
+  const input = parseGenerationInput(buildRegenerationRequest(exam, selected)).request;
+  for await (const event of new MockGenerator(
+    partial ? { scenario: 'partial-failure' } : {},
+  ).generate(input, {}))
+    if (event.type === 'done') return toExamView(event.exam);
+  throw new Error('Synthetic generation returned no result');
+}
+
+test('Mock regeneration followed by deletion retains effective numbers and canonical draft roundtrips', async () => {
+  const exam = createSampleExam();
+  const regenerated = mergeRegeneration(
+    exam,
+    await generateSelection(exam, [exam.questions[1].id]),
+    [exam.questions[1].id],
+  );
+  const next = deleteQuestions(regenerated, [regenerated.questions[0].id]);
+  assert.doesNotThrow(() => toExamV2(next));
+  const { readExamDraft } = await import('../lib/exam.ts');
+  assert.doesNotThrow(() => readExamDraft(next));
+  assert.deepEqual(
+    toExamV2(next).questions.map((q) => q.number),
+    [2, 3, 4, 5, 6],
+  );
+  assert.deepEqual(
+    next.questions.map((q) => q.sourceV2?.question),
+    next.sourceV2?.questions,
+  );
+});
+
+test('edited answer retains durable human review protection after canonical save and reopen without UI prefs', async () => {
+  const canonical = toExamV2(fixture());
+  canonical.questions[0].verification = { verdict: 'pass', agreed: true, votes: [], reasons: [] };
+  const original = toExamView(canonical);
+  const mutations = await import('../lib/review/mutations.ts');
+  assert.equal(typeof mutations.editQuestion, 'function');
+  const edited = mutations.editQuestion(original, ids[0], { answer: '4' });
+  const reopened = toExamView(toExamV2(edited));
+  const prefs = createReviewPrefs();
+  assert.equal(reopened.questions[0].answer, '4');
+  assert.deepEqual(reopened.questions[0].verification, original.questions[0].verification);
+  assert.ok(!eligibleReviewIds(reopened, ids).includes(ids[0]));
+  assert.equal(reviewStats(reopened).verification, 1);
+  assert.deepEqual(
+    filterQuestions(reopened, { ...prefs, status: 'verification' }).map((q) => q.id),
+    [ids[0]],
+  );
+  assert.deepEqual(
+    filterQuestions(reopened, { ...prefs, status: 'modified' }).map((q) => q.id),
+    [ids[0]],
+  );
+});
+
+test('deleting the omission-warning anchor preserves complete partial-Mock details in the saved exam', async () => {
+  const exam = createSampleExam();
+  exam.questions = exam.questions.slice(0, 4);
+  const partial = await generateSelection(
+    exam,
+    exam.questions.map((q) => q.id),
+    true,
+  );
+  const omission = partial.qualityWarnings!.find((w) => w.reason.startsWith('생성 누락 '))!;
+  assert.ok(omission);
+  omission.acknowledgedAt = new Date().toISOString();
+  const next = deleteQuestions(partial, [omission.questionId]);
+  const saved = toExamV2(next);
+  assert.deepEqual(
+    saved.qualityWarnings!.find((w) => w.id === omission.id),
+    { ...omission, questionId: next.questions[0].id, acknowledgedAt: null },
+  );
+  assert.equal(canExport(next), false);
+});
+
+test('deleting a question also preserves display numbers in the unconverted legacy sample', () => {
+  const exam = createSampleExam();
+  const next = deleteQuestions(exam, [exam.questions[0].id]);
+  assert.deepEqual(
+    next.questions.map((q) => q.number),
+    [2, 3, 4, 5, 6],
+  );
+  assert.deepEqual(
+    toExamV2(next).questions.map((q) => q.number),
+    [2, 3, 4, 5, 6],
+  );
+});

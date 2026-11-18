@@ -75,5 +75,7 @@
 
 ## Finish — Branch review and PR
 
-- [ ] Fresh whole-branch review per executing-plans; fix important findings RED→GREEN, ledger deferred minors/rulings.
-- [ ] Update reports/handoff and previous pointer; create/attach W7 PR with acceptance checklist/results/open questions. Do not merge. Verify latest CI and Vercel paused/blocked, capture, clean and stop own servers.
+- [x] Fresh whole-branch review per executing-plans; fix important findings RED→GREEN, ledger deferred minors/rulings.
+- [ ] Update reports/handoff and previous pointer; create/attach W7 PR with acceptance checklist/results/open questions. Do not merge.
+
+Final operational verification (recorded in the PR body to avoid a CI-result documentation commit retriggering CI): latest head CI, Vercel paused/blocked, capture, clean tree and owned servers stopped.

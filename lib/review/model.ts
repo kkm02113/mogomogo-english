@@ -1,4 +1,5 @@
 import { validQuestion, type Exam, type Question } from '../exam.ts';
+import { modifiedQuestionIds } from './warnings.ts';
 import type { ReviewPrefs } from './state.ts';
 
 export const passageKey = (question: Question) =>
@@ -10,7 +11,7 @@ export function filterQuestions(exam: Exam, prefs: ReviewPrefs): Question[] {
   const warned = new Set(
     (exam.qualityWarnings || []).filter((w) => !w.acknowledgedAt).map((w) => w.questionId),
   );
-  const modified = new Set(prefs.modifiedIds);
+  const modified = new Set(modifiedQuestionIds(exam, prefs.modifiedIds));
   return exam.questions.filter(
     (q) =>
       (prefs.type === 'all' || q.type === prefs.type) &&
@@ -25,6 +26,7 @@ export function filterQuestions(exam: Exam, prefs: ReviewPrefs): Question[] {
 }
 
 export function reviewStats(exam: Exam, modifiedIds: string[] = []) {
+  const modified = new Set(modifiedQuestionIds(exam, modifiedIds));
   const answers = [0, 0, 0, 0, 0];
   let writing = 0;
   for (const q of exam.questions) {
@@ -36,7 +38,7 @@ export function reviewStats(exam: Exam, modifiedIds: string[] = []) {
     reviewed: exam.questions.filter((q) => q.reviewed && validQuestion(q)).length,
     warnings: (exam.qualityWarnings || []).filter((w) => !w.acknowledgedAt).length,
     verification: exam.questions.filter(
-      (q) => needsVerification(q) || (modifiedIds.includes(q.id) && !q.reviewed),
+      (q) => needsVerification(q) || (modified.has(q.id) && !q.reviewed),
     ).length,
     answers,
     writing,
