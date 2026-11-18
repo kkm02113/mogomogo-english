@@ -1,3 +1,4 @@
+import { reviewSample } from './helpers/review';
 import { advanceToMockConfirm } from './helpers/mock-wizard';
 import { test, expect } from '@playwright/test';
 import { createSampleExam } from '../lib/sample';
@@ -15,9 +16,9 @@ test('logout removes private exam, input, preview, and pending drafts', async ({
   await page.goto('/mock/new');
   await page.getByRole('link', { name: '내 시험지', exact: true }).click();
   await page.getByRole('button', { name: /열어보기/ }).click();
-  await page.getByRole('button', { name: '전체 검토 완료' }).click();
+  await reviewSample(page);
   await page.getByRole('button', { name: /PDF 미리보기/ }).click();
-  await expect(page.getByRole('dialog')).toBeVisible();
+  await expect(page.getByRole('region', { name: '출력 미리보기', exact: true })).toBeVisible();
   await page.evaluate(() => {
     sessionStorage.setItem('mogo_draft', 'PRIVATE_DRAFT_7341');
     sessionStorage.setItem('mogo_form', 'PRIVATE_FORM_7341');
@@ -26,7 +27,7 @@ test('logout removes private exam, input, preview, and pending drafts', async ({
     .locator('button.account-button')
     .evaluate((element) => (element as HTMLButtonElement).click());
   await expect(page.locator('a.account-button')).toHaveCount(1);
-  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByRole('region', { name: '출력 미리보기', exact: true })).toHaveCount(0);
   await expect(page.getByText('PRIVATE_TEACHER_EXAM_7341')).toHaveCount(0);
   await expect(page.getByText('PRIVATE_SOURCE_PASSAGE_7341')).toHaveCount(0);
   await expect(page.getByRole('button', { name: /PDF 미리보기/ })).toHaveCount(0);

@@ -1,13 +1,15 @@
 'use client';
 
 import { useEffect } from 'react';
-import { useParams } from 'next/navigation';
+import { useParams, usePathname } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { useWorkspace } from './workspace-provider';
 import { ReviewScreen } from './review-screen';
+import { PrintScreen } from '@/components/print/print-screen';
 import { SavedError } from './saved-error';
 
 export function ExamRoute() {
+  const pathname = usePathname();
   const { id } = useParams<{ id: string }>();
   const { exam, examDrafts, setExam, saved, savedLoaded, savedError, hydrated, setView } =
     useWorkspace();
@@ -36,5 +38,9 @@ export function ExamRoute() {
         <Button onClick={() => setView('saved')}>내 시험지로</Button>
       </div>
     );
-  return <ReviewScreen />;
+  return pathname.endsWith('/print') ? (
+    <PrintScreen key={exam.id} exam={exam} />
+  ) : (
+    <ReviewScreen key={exam.id} />
+  );
 }

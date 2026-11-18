@@ -1,4 +1,5 @@
 'use client';
+import { editQuestion } from '@/lib/review/mutations';
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -27,33 +28,35 @@ export function useExamActions(
   const words = passage.trim() ? passage.trim().split(/\s+/).length : 0;
 
   function goLogin(loginTarget: 'mock' | 'review' = 'review') {
+    draft.suspendStorage();
     clearWorkspaceStorage();
     try {
       if (exam) sessionStorage.setItem('mogo_draft', JSON.stringify(exam));
       sessionStorage.setItem(
         'mogo_form',
-        JSON.stringify({ passage, title, types, difficulty, count, mock: mockDraft, loginTarget }),
+        JSON.stringify({
+          passage,
+          title,
+          types,
+          difficulty,
+          count,
+          mock: mockDraft,
+          loginTarget,
+          ui: draft.ui,
+        }),
       );
     } catch {}
     router.push('/login');
   }
   function updateQuestion(id: string, patch: Partial<Question>) {
-    setExam((previous) =>
-      previous
-        ? {
-            ...previous,
-            questions: previous.questions.map((question) =>
-              question.id === id
-                ? { ...question, ...patch, reviewed: patch.reviewed ?? false }
-                : question,
-            ),
-            qualityWarnings: previous.qualityWarnings?.map((warning) =>
-              warning.questionId === id ? { ...warning, acknowledgedAt: null } : warning,
-            ),
-          }
-        : previous,
-    );
+    if (exam && Object.keys(patch).some((key) => key !== 'reviewed'))
+      draft.setReviewPrefs(exam.id, (previous) => ({
+        ...previous,
+        modifiedIds: [...new Set([...previous.modifiedIds, id])],
+      }));
+    setExam((previous) => (previous ? editQuestion(previous, id, patch) : previous));
   }
+
   async function generate() {
     if (busy) return;
     if (!signedIn) {

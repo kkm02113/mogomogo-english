@@ -1,0 +1,105 @@
+.print-screen {
+  min-width: 0;
+}
+.print-heading {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  justify-content: space-between;
+  margin: 16px 0 24px;
+}
+.print-heading h1 {
+  font-size: 28px;
+  margin: 4px 0 12px;
+}
+.print-heading p {
+  overflow-wrap: anywhere;
+}
+.print-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 24px;
+  margin-top: 20px;
+  align-items: start;
+}
+.print-sidebar {
+  grid-column: 2;
+  grid-row: 1;
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.print-pages-panel {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+}
+.print-screen .pdf-scroll {
+  height: 70dvh;
+  min-height: 320px;
+}
+.print-screen .print-options {
+  max-height: none;
+}
+.print-screen .print-option-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.print-screen [data-slot='tabs-list'] {
+  height: auto;
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+.print-screen [role='tab'] {
+  min-height: 48px;
+  padding: 10px 16px;
+  white-space: normal;
+}
+.print-screen input,
+.print-screen select,
+.print-screen button {
+  min-height: 44px;
+  font-size: 16px;
+}
+.print-screen [type='checkbox'] {
+  min-width: 44px;
+  width: 44px;
+  height: 44px;
+  accent-color: var(--primary);
+}
+.print-screen .preview-zoom {
+  display: grid;
+  gap: 8px;
+}
+.print-screen .preview-zoom select {
+  width: 100%;
+}
+@media (max-width: 1023px) {
+  .print-heading {
+    display: block;
+  }
+  .print-heading h1 {
+    font-size: 24px;
+  }
+  .print-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .print-sidebar,
+  .print-pages-panel {
+    width: 100%;
+  }
+  .print-screen .pdf-scroll {
+    height: 65dvh;
+  }
+  .print-screen [role='tab'] {
+    padding: 8px 10px;
+    font-size: 14px;
+    flex: 1;
+  }
+  .print-screen [data-slot='tabs-list'] {
+    width: 100%;
+  }
+}

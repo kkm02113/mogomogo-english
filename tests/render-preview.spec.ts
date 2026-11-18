@@ -1,3 +1,4 @@
+import { reviewSample } from './helpers/review';
 import { test, expect, type Page, type Route } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 
@@ -8,7 +9,7 @@ async function openReviewed(page: Page) {
     .getByRole('button', { name: /예시 시험지 열기/ })
     .first()
     .click();
-  await page.getByRole('button', { name: '전체 검토 완료' }).click();
+  await reviewSample(page);
   await page.getByRole('button', { name: /PDF 미리보기/ }).click();
 }
 const downloadButton = (page: Page) => page.getByRole('button', { name: 'PDF 다운로드' });
@@ -158,7 +159,7 @@ for (const action of ['close', 'logout'] as const) {
         .locator('button.account-button')
         .evaluate((button: HTMLButtonElement) => button.click());
     held.release();
-    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(page.getByRole('region', { name: '출력 미리보기', exact: true })).toHaveCount(0);
     await expect(page.locator('canvas')).toHaveCount(0);
     await expect(downloadButton(page)).toHaveCount(0);
     if (action === 'logout')
@@ -177,14 +178,16 @@ test('render failure gives a Korean retry and keeps download locked until real P
     return route.fulfill({ status: 503, json: { error: '일시적인 오류' } });
   });
   await openReviewed(page);
-  await expect(page.getByRole('alert')).toContainText('PDF를 만들지 못했습니다');
+  await expect(
+    page.getByRole('region', { name: '출력 미리보기', exact: true }).getByRole('alert'),
+  ).toContainText('PDF를 만들지 못했습니다');
   await expect(downloadButton(page)).toBeDisabled();
   await page.getByRole('button', { name: '다시 시도' }).click();
   await expect(downloadButton(page)).toBeEnabled({ timeout: 30000 });
   await expect(page.getByRole('img', { name: 'PDF 1쪽', exact: true })).toBeVisible();
 });
 
-test('header, family, points and student fields apply locally and reset when preview reopens', async ({
+test('header, family, points and student fields apply locally and restore when preview reopens', async ({
   page,
 }) => {
   await openReviewed(page);
@@ -221,9 +224,9 @@ test('header, family, points and student fields apply locally and reset when pre
   const reopened = page.waitForRequest('**/api/render');
   await page.getByRole('button', { name: /PDF 미리보기/ }).click();
   const original = (await reopened).postDataJSON();
-  expect(original.exam.settings.academyName).toBe('');
-  expect(original.exam.settings.grade).toBe(2);
-  expect(original.exam.settings.round).toBe(1);
-  expect(original.profile.family).toBe('mock');
+  expect(original.exam.settings.academyName).toBe('합성 학원');
+  expect(original.exam.settings.grade).toBe(3);
+  expect(original.exam.settings.round).toBe(7);
+  expect(original.profile.family).toBe('worksheet');
   await expect(downloadButton(page)).toBeEnabled({ timeout: 30000 });
 });

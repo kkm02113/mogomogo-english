@@ -1,3 +1,4 @@
+import { reviewSample } from './helpers/review';
 import { advanceToMockConfirm } from './helpers/mock-wizard';
 import { test, expect } from '@playwright/test';
 import { createSampleExam, samplePassage } from '../lib/sample';
@@ -33,9 +34,9 @@ test('reviewed sample can download student and teacher PDFs on a phone', async (
     .getByRole('button', { name: /예시 시험지 열기/ })
     .first()
     .click();
-  await page.getByRole('button', { name: '전체 검토 완료' }).click();
+  await reviewSample(page);
   await page.getByRole('button', { name: /PDF 미리보기/ }).click();
-  await expect(page.getByRole('dialog')).toBeVisible();
+  await expect(page.getByRole('region', { name: '출력 미리보기', exact: true })).toBeVisible();
   await expect
     .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
     .toBeLessThanOrEqual(390);

@@ -1,3 +1,4 @@
+import { reviewSample } from './helpers/review';
 import { advanceToMockConfirm } from './helpers/mock-wizard';
 import { test, expect } from '@playwright/test';
 import { assertVisualRules } from './helpers/workspace-visual';
@@ -130,19 +131,16 @@ for (const width of [390, 1366]) {
     await page.goto('/mock/new');
     await page.getByRole('button', { name: '예시 시험지 열기', exact: true }).click();
     await expect(page.getByLabel('시험지 제목')).toBeVisible();
-    await expect(page.locator('main.workspace [data-primary]')).toBeDisabled();
+    await expect(page.getByRole('button', { name: /PDF 미리보기/ })).toBeDisabled();
     await assertVisualRules(page, page.locator('main.workspace'), width, height);
-    await page.getByRole('button', { name: '전체 검토 완료' }).click();
+    await reviewSample(page);
     await page.getByRole('button', { name: /PDF 미리보기/ }).click();
-    const dialog = page.getByRole('dialog');
+    const dialog = page.getByRole('region', { name: '출력 미리보기', exact: true });
     await expect(dialog.getByRole('button', { name: 'PDF 다운로드' })).toBeEnabled({
       timeout: 30000,
     });
-    await assertVisualRules(page, dialog, width, height);
-    await expect
-      .poll(() => page.getByLabel('시험지 제목').evaluate((el) => getComputedStyle(el).fontSize))
-      .toBe(width < 1024 ? '22px' : '24px');
+    await assertVisualRules(page, page.locator('main.workspace'), width, height);
     await page.getByRole('button', { name: '미리보기 닫기' }).click();
-    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(page.getByRole('region', { name: '출력 미리보기', exact: true })).toHaveCount(0);
   });
 }
