@@ -52,10 +52,10 @@ test('review and print URLs preserve edits and the human review gate on reload',
   await reviewSample(page);
   await page.getByRole('button', { name: /PDF 미리보기/ }).click();
   await expect(page).toHaveURL(/\/exams\/[^/]+\/print$/);
-  await expect(page.getByRole('dialog')).toBeVisible();
+  await expect(page.getByRole('region', { name: '출력 미리보기', exact: true })).toBeVisible();
   await page.getByRole('button', { name: '미리보기 닫기' }).click();
   await expect(page).toHaveURL(/\/exams\/[^/]+$/);
-  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByRole('region', { name: '출력 미리보기', exact: true })).toHaveCount(0);
 });
 
 test('a direct unreviewed print URL keeps PDF rendering locked', async ({ page }) => {
@@ -69,8 +69,10 @@ test('a direct unreviewed print URL keeps PDF rendering locked', async ({ page }
   await expect(page).toHaveURL(/\/exams\/[^/]+$/);
   const reviewUrl = page.url();
   await page.goto(reviewUrl + '/print');
-  await expect(page.getByRole('button', { name: /PDF 미리보기/ })).toBeDisabled();
-  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(
+    page.getByRole('heading', { name: '출력 전 검토가 필요합니다.', exact: true }),
+  ).toBeVisible();
+  await expect(page.getByRole('region', { name: '출력 미리보기', exact: true })).toHaveCount(0);
   expect(renders).toBe(0);
 });
 

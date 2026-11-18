@@ -1,5 +1,6 @@
 'use client';
 
+import { defaultLayoutProfile } from '@/lib/render/defaults';
 import type { ExamV2 } from '@/lib/domain/exam-v2';
 import type { LayoutProfile } from '@/lib/render/profile';
 
@@ -97,7 +98,17 @@ export function PrintOptions({
           양식
           <select
             value={profile.family}
-            onChange={(event) => layout({ family: event.target.value as LayoutProfile['family'] })}
+            onChange={(event) => {
+              const family = event.target.value as LayoutProfile['family'];
+              const nextSettings = {
+                ...settings,
+                columns: (family === 'worksheet' ? 1 : 2) as 1 | 2,
+              };
+              onChange({
+                settings: nextSettings,
+                profile: defaultLayoutProfile(nextSettings, family),
+              });
+            }}
           >
             <option value="mock">모의고사</option>
             <option value="worksheet">학습지</option>
@@ -158,7 +169,7 @@ export function PrintOptions({
           ))}
         </fieldset>
       </div>
-      <p>인쇄 설정은 이번 출력에만 적용됩니다.</p>
+      <p>인쇄 설정은 이 브라우저에 저장되며 시험지 원본은 바뀌지 않습니다.</p>
     </details>
   );
 }

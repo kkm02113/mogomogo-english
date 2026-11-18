@@ -59,10 +59,10 @@
 **Files:** new `components/print/` screen/PDF lifecycle hook, refactor existing print options, modify `exam-route.tsx`/`workspace-dialogs.tsx` and print CSS; new/migrated output E2E.
 **Interfaces:** Task2 per-exam print prefs; existing `requestExamPdf()`/`PdfPages` and unchanged `RenderVariant`/`LayoutProfile`/canExport.
 
-- [ ] RED: direct locked print URL fetches noPDF, return keepsreviewstate; authorized output restoresoptions/variant acrossclose/reload while canonical/save payload stays unchanged.
-- [ ] Replace overlay-only output with a screen at existing `/exams/[id]/print`: actualPDF + controls for3variants, built-in layouts, academy/round/A4/B4/columns/student fields, zoom, disabled DOCX/importedtemplate labels.
-- [ ] Extract and retain request abort/key/epoch/objectURL/download-byte/ready guards. Invalid settings give actionable local errors; retries retaininputs. Every setting/variant/zoom change invalidates stale readiness immediately.
-- [ ] GREEN: existing realPDF bytes/canvas/download/retry/logout/close tests and390/1366 geometry after adapting screen scope; commit.
+- [x] RED: direct locked print URL fetches noPDF, return keepsreviewstate; authorized output restoresoptions/variant acrossclose/reload while canonical/save payload stays unchanged.
+- [x] Replace overlay-only output with a screen at existing `/exams/[id]/print`: actualPDF + controls for3variants, built-in layouts, academy/round/A4/B4/columns/student fields, zoom, disabled DOCX/importedtemplate labels.
+- [x] Extract and retain request abort/key/epoch/objectURL/download-byte/ready guards. Invalid settings give actionable local errors; retries retaininputs. Every setting/variant/zoom change invalidates stale readiness immediately.
+- [x] GREEN: existing realPDF bytes/canvas/download/retry/logout/close tests and390/1366 geometry after adapting screen scope; commit.
 
 ## Task 4 — Performance, verification and PR
 

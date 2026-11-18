@@ -36,7 +36,7 @@ test('reviewed sample can download student and teacher PDFs on a phone', async (
     .click();
   await reviewSample(page);
   await page.getByRole('button', { name: /PDF 미리보기/ }).click();
-  await expect(page.getByRole('dialog')).toBeVisible();
+  await expect(page.getByRole('region', { name: '출력 미리보기', exact: true })).toBeVisible();
   await expect
     .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
     .toBeLessThanOrEqual(390);

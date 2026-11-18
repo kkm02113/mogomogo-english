@@ -1,5 +1,4 @@
 'use client';
-import { useParams } from 'next/navigation';
 import {
   AlertDialog,
   AlertDialogContent,
@@ -10,23 +9,11 @@ import {
   AlertDialogCancel,
   AlertDialogAction,
 } from '@/components/ui/alert-dialog';
-import { canExport } from '@/lib/exam';
-import { PrintPreviewDialog } from '@/components/print-preview-dialog';
-import { useAccount } from './account-provider';
 import { useWorkspace } from './workspace-provider';
 export function WorkspaceDialogs() {
-  const { exam, preview, setPreview, deleting, setDeleting, remove, hydrated } = useWorkspace();
-  const { accountEpoch } = useAccount();
-  const { id } = useParams<{ id?: string }>();
+  const { deleting, setDeleting, remove } = useWorkspace();
   return (
     <>
-      {hydrated && exam && exam.id === id && preview && canExport(exam) && (
-        <PrintPreviewDialog
-          exam={exam}
-          onOpenChange={setPreview}
-          getAccountEpoch={() => accountEpoch.current}
-        />
-      )}
       <AlertDialog
         open={!!deleting}
         onOpenChange={(open) => {

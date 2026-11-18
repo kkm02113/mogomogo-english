@@ -15,8 +15,9 @@ export function useReviewActions() {
   const { accountEpoch, signedIn } = useAccount();
   const alive = useRef(true);
   const latest = useRef(exam);
-  const pending = useRef(false);
-  const [busy, setBusy] = useState(false);
+  const pending = useRef<{ epoch: number } | null>(null);
+  const [busyEpoch, setBusyEpoch] = useState<number | null>(null);
+  const busy = busyEpoch === accountEpoch.current;
   useLayoutEffect(() => {
     latest.current = exam;
   }, [exam]);
@@ -27,7 +28,7 @@ export function useReviewActions() {
     };
   }, []);
   function reviewMany(ids: string[]) {
-    if (!exam || pending.current) return;
+    if (!exam || pending.current?.epoch === accountEpoch.current) return;
     const eligible = new Set(eligibleReviewIds(exam, ids, ui.review[exam.id]?.modifiedIds));
     setExam((previous) =>
       previous?.id === exam.id
@@ -41,7 +42,7 @@ export function useReviewActions() {
     );
   }
   function acknowledge(id: string) {
-    if (!exam || pending.current) return;
+    if (!exam || pending.current?.epoch === accountEpoch.current) return;
     setExam((previous) => {
       if (previous?.id !== exam.id) return previous;
       const warning = previous.qualityWarnings?.find((w) => w.id === id);
@@ -56,7 +57,7 @@ export function useReviewActions() {
     });
   }
   function removeQuestions(ids: string[]) {
-    if (!exam || pending.current) return;
+    if (!exam || pending.current?.epoch === accountEpoch.current) return;
     try {
       const next = deleteQuestions(exam, ids);
       setExam((previous) => (previous === exam ? next : previous));
@@ -74,15 +75,16 @@ export function useReviewActions() {
     }
   }
   async function regenerate(ids: string[]) {
-    if (!exam || pending.current) return;
+    if (!exam || pending.current?.epoch === accountEpoch.current) return;
     if (!signedIn) {
       goLogin();
       return;
     }
     const epoch = accountEpoch.current;
     const base = exam;
-    pending.current = true;
-    setBusy(true);
+    const operation = { epoch };
+    pending.current = operation;
+    setBusyEpoch(epoch);
     try {
       const request = buildRegenerationRequest(base, ids);
       const data = await api('/api/generate', {
@@ -115,8 +117,8 @@ export function useReviewActions() {
             : (error as Error).message || '다시 만들지 못했습니다.',
         );
     } finally {
-      pending.current = false;
-      if (alive.current && epoch === accountEpoch.current) setBusy(false);
+      if (pending.current === operation) pending.current = null;
+      if (alive.current) setBusyEpoch((previous) => (previous === epoch ? null : previous));
     }
   }
   async function copy(question: Question) {

@@ -113,17 +113,17 @@ export function ReviewWorkbench({
       ? '검토 완료'
       : pendingWarnings
         ? '경고를 확인해 주세요'
-        : nextId
-          ? '다음 문항'
-          : canOutput
-            ? '시험지 출력하기'
+        : canOutput
+          ? '시험지 출력하기'
+          : nextId
+            ? '다음 문항'
             : '검토할 문항 찾기';
   function advance() {
     if (!current) changeFilters({ status: 'all', type: 'all', passageId: 'all' });
     else if (!current.reviewed) review();
     else if (pendingWarnings) return;
-    else if (nextId) select(nextId);
     else if (canOutput) onOutput();
+    else if (nextId) select(nextId);
     else
       changeFilters({
         status: (exam.qualityWarnings || []).some((w) => !w.acknowledgedAt)

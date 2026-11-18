@@ -167,7 +167,9 @@ export function QuestionEditor({
         <strong>
           검증 결과:{' '}
           {modified
-            ? '수정 후 사람 확인 필요'
+            ? q.reviewed
+              ? '수정 후 사람 검토 완료 · 자동 재검증 없음'
+              : '수정 후 사람 확인 필요'
             : q.verification?.verdict === 'pass'
               ? '독립 풀이 통과'
               : q.verification

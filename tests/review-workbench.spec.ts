@@ -1,3 +1,4 @@
+import { failLogout } from './helpers/failed-logout';
 import { test, expect, type Page } from '@playwright/test';
 import { createSampleExam } from '../lib/sample';
 import { mockTeacher } from './helpers/mock-generation';
@@ -215,4 +216,43 @@ test('partial regeneration never replaces original questions and allows explicit
   await expect(
     page.getByRole('button', { name: '예시 문항 다시 만들기', exact: true }),
   ).toBeEnabled();
+});
+
+test('when every question is reviewed the main action opens output instead of cycling questions', async ({
+  page,
+}) => {
+  await openReview(page);
+  await page.locator('.review-bulk > summary').click();
+  await page.getByRole('button', { name: '전체 검토 완료', exact: true }).click();
+  await page
+    .getByRole('alertdialog')
+    .getByRole('button', { name: '검토 완료로 표시', exact: true })
+    .click();
+  await expect(page.locator('main.workspace [data-primary]')).toHaveText('시험지 출력하기');
+});
+
+test('failed logout releases regeneration controls and rejects its older response', async ({
+  page,
+}) => {
+  const exam = await openReview(page);
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  let started = false;
+  await page.route('**/api/generate', async (route) => {
+    started = true;
+    await gate;
+    await route.fulfill({ json: { exam } });
+  });
+  const button = page.getByRole('button', { name: '예시 문항 다시 만들기', exact: true });
+  await button.click();
+  await expect.poll(() => started).toBe(true);
+  await failLogout(page);
+  await expect(button).toBeEnabled();
+  release();
+  await expect(page.getByText(/합성 예시 문항을 확인하고/)).toHaveCount(0);
+  await expect(
+    page.getByRole('heading', { name: exam.questions[0].prompt, exact: true }),
+  ).toBeVisible();
 });
