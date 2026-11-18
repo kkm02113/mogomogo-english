@@ -15,7 +15,7 @@ OPENROUTER_API_KEY= OPENROUTER_MODEL= NEXT_TELEMETRY_DISABLED=1 npm run build
 npx playwright test --config scripts/w10a/pilot.config.ts
 ```
 
-새 Chromium 창에 모고모고 홈과 관찰 기록 탭이 열린다. 이 창의 앱은 합성 계정, 준비된 예시 지문, Mock 생성과 실제 Typst PDF를 사용한다. 운영 계정과 자료 대신 이 창에서 화면을 탐색한다. 실습이 끝나면 기록을 먼저 내려받고 Playwright Inspector에서 Resume을 누른다. 기록 파일은 저장소 밖이나 Git에서 제외된 `outputs/w10a/`에 보관한다.
+새 Chromium 창에 모고모고 홈과 관찰 기록 탭이 열린다. 이 창의 앱은 합성 계정, 준비된 예시 지문, Mock 생성과 실제 Typst PDF를 사용한다. 운영 계정과 자료 대신 이 창에서 화면을 탐색한다. 실습이 끝나면 PDF와 관찰 기록 JSON을 내려받고 Playwright Inspector에서 Resume을 누른다. 브라우저가 닫힌 뒤에도 두 파일은 터미널에 표시되는 `outputs/w10a/observations/session-…/`에 남는다. 세션을 다시 실행해도 이전 기록은 보존된다.
 
 ## 강사에게 전달할 과제
 

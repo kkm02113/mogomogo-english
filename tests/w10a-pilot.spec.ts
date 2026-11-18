@@ -1,5 +1,6 @@
 import { mkdir, readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
+import { trackPilotDownloads } from '../scripts/w10a/downloads';
 import { pilotOrigin, preparePilot } from '../scripts/w10a/fixture';
 import { advanceToMockConfirm } from './helpers/mock-wizard';
 
@@ -12,10 +13,12 @@ async function capture(page: Page, name: string) {
   await page.screenshot({ path: evidenceDir + '/' + name + '.png', animations: 'disabled' });
 }
 
-test('W10a rehearses the supported 25 questions through review and a real PDF download', async ({
+test('W10a rehearses the supported 25 questions through review and retains a real PDF', async ({
   page,
-}) => {
+  context,
+}, testInfo) => {
   test.setTimeout(180_000);
+  const finish = trackPilotDownloads(page, testInfo.outputDir, 'pdf');
   await page.setViewportSize({ width: 1366, height: 900 });
   const teacher = await preparePilot(page);
   await page.goto(pilotOrigin + '/mock/new');
@@ -53,14 +56,20 @@ test('W10a rehearses the supported 25 questions through review and a real PDF do
   await expect(download).toHaveAttribute('aria-busy', 'true');
   await expect(download).toBeDisabled();
   await expect(download).toBeEnabled({ timeout: 30_000 });
-  const [file] = await Promise.all([page.waitForEvent('download'), download.click()]);
-  expect((await readFile((await file.path())!)).subarray(0, 5).toString()).toBe('%PDF-');
+  await Promise.all([page.waitForEvent('download'), download.click()]);
   await capture(page, 'w10a-03-first-pdf');
+  await finish();
+  await context.close();
+  expect((await readFile(testInfo.outputPath('exam-01.pdf'))).subarray(0, 5).toString()).toBe(
+    '%PDF-',
+  );
 });
 
 test('observer records first PDF time and omits comparison unless consent is active', async ({
   page,
-}) => {
+  context,
+}, testInfo) => {
+  const finish = trackPilotDownloads(page, testInfo.outputDir, 'json');
   await page.goto(observerUrl);
   const exportButton = page.getByRole('button', { name: '관찰 기록 JSON 다운로드' });
   await expect(exportButton).toBeDisabled();
@@ -103,6 +112,12 @@ test('observer records first PDF time and omits comparison unless consent is act
   expect(result.firstPdfSeconds).toBe(result.stageSeconds.firstPdf);
   expect(result).not.toHaveProperty('comparison');
   await capture(page, 'w10a-04-observer');
+  await finish();
+  await context.close();
+  const saved = (number: string) =>
+    readFile(testInfo.outputPath('observation-' + number + '.json'), 'utf8').then(JSON.parse);
+  expect((await saved('01')).comparison).toEqual({ beforeAnswerErrors: 1, afterAnswerErrors: 0 });
+  expect(await saved('02')).toEqual(result);
 });
 
 test('the built application sends browser hardening headers on pages and API responses', async ({
