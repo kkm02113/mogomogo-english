@@ -307,3 +307,49 @@ test('deleting a question also preserves display numbers in the unconverted lega
     [2, 3, 4, 5, 6],
   );
 });
+
+test('exam-only failed audit prevents bulk completion and survives an unrelated Mock regeneration', async () => {
+  const exam = toExamV2(fixture());
+  exam.verification = [
+    {
+      questionId: ids[0],
+      index: 0,
+      verdict: 'fail',
+      votes: [],
+      agreed: false,
+      reasons: ['합성 풀이 실패'],
+    },
+  ];
+  const view = toExamView(exam);
+  assert.equal(reviewStats(view).verification, 1);
+  assert.deepEqual(
+    filterQuestions(view, { ...createReviewPrefs(), status: 'verification' }).map((q) => q.id),
+    [ids[0]],
+  );
+  assert.deepEqual(eligibleReviewIds(view, ids), ids.slice(1));
+  const next = mergeRegeneration(view, await generateSelection(view, [ids[1]]), [ids[1]]);
+  assert.deepEqual(
+    toExamV2(next).verification?.find((v) => v.questionId === ids[0]),
+    exam.verification[0],
+  );
+});
+
+test('repeated Mock regeneration keeps one copy of each warning, original IDs and durable modified state', async () => {
+  const exam = fixture();
+  const once = mergeRegeneration(exam, await generateSelection(exam, [ids[0]]), [ids[0]]);
+  once.qualityWarnings!.forEach((w) => {
+    w.acknowledgedAt = new Date().toISOString();
+  });
+  const twice = mergeRegeneration(once, await generateSelection(once, [ids[0]]), [ids[0]]);
+  assert.equal(twice.qualityWarnings!.length, once.qualityWarnings!.length);
+  assert.deepEqual(
+    twice.qualityWarnings!.map((w) => w.id).sort(),
+    once.qualityWarnings!.map((w) => w.id).sort(),
+  );
+  assert.ok(twice.qualityWarnings!.every((w) => w.acknowledgedAt === null));
+  const reopened = toExamView(toExamV2(twice));
+  assert.deepEqual(
+    filterQuestions(reopened, { ...createReviewPrefs(), status: 'modified' }).map((q) => q.id),
+    [ids[0]],
+  );
+});

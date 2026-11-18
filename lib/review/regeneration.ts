@@ -1,11 +1,18 @@
-import { regenerationReviewReason } from './warnings.ts';
+import {
+  regenerationReviewReason,
+  regeneratedQuestionReason,
+  deduplicateWarnings,
+} from './warnings.ts';
 import { toExamV2, toExamView, type Exam } from '../exam.ts';
 import { examV2Schema, type ExamV2 } from '../domain/exam-v2.ts';
 import { displayPassage } from '../domain/question-view.ts';
 import { parseLegacySegments } from '../domain/legacy-segments.ts';
 import type { GenerationRequest } from '../contracts/generation.ts';
 
-function expandedIds(exam: ExamV2, ids: string[]): Set<string> {
+function expandedIds(
+  exam: { questions: { id: string }[]; groups: { questionIds: string[] }[] },
+  ids: string[],
+): Set<string> {
   if (!ids.length || ids.some((id) => !exam.questions.some((q) => q.id === id)))
     throw new Error('다시 만들 문항을 확인해 주세요.');
   const selected = new Set(ids);
@@ -13,6 +20,10 @@ function expandedIds(exam: ExamV2, ids: string[]): Set<string> {
     if (group.questionIds.some((id) => selected.has(id)))
       group.questionIds.forEach((id) => selected.add(id));
   return selected;
+}
+
+export function regenerationIds(exam: Exam, ids: string[]): string[] {
+  return [...expandedIds({ questions: exam.questions, groups: exam.sourceV2?.groups || [] }, ids)];
 }
 
 export function buildRegenerationRequest(
@@ -95,6 +106,14 @@ export function mergeRegeneration(exam: Exam, result: Exam, ids: string[]): Exam
     evidence: '',
     acknowledgedAt: null,
   });
+  for (const id of selected)
+    warnings.push({
+      id: crypto.randomUUID(),
+      questionId: id,
+      reason: regeneratedQuestionReason,
+      evidence: '',
+      acknowledgedAt: null,
+    });
   const questions = original.questions.map((q) =>
     selected.has(q.id) ? { ...replacements.get(q.id)!, reviewed: false } : q,
   );
@@ -105,10 +124,12 @@ export function mergeRegeneration(exam: Exam, result: Exam, ids: string[]): Exam
       generation: original.generation || replacement.generation,
       passages: [...passages.values()],
       questions,
-      qualityWarnings: warnings,
-      verification: questions.flatMap((q, index) =>
-        q.verification ? [{ ...q.verification, questionId: q.id, index }] : [],
-      ),
+      qualityWarnings: deduplicateWarnings(warnings),
+      verification: questions.flatMap((q, index) => {
+        const records = selected.has(q.id) ? replacement.verification : original.verification;
+        const record = records?.find((record) => record.questionId === q.id) || q.verification;
+        return record ? [{ ...record, questionId: q.id, index }] : [];
+      }),
     }),
   );
 }

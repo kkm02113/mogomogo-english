@@ -3,6 +3,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { Copy, LoaderCircle, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { validQuestion, type Exam, type Question } from '@/lib/exam';
+import { regenerationIds } from '@/lib/review/regeneration';
+import { verificationRecords } from '@/lib/review/verification';
 import { modifiedQuestionIds } from '@/lib/review/warnings';
 import type { ReviewPrefs } from '@/lib/review/state';
 import { eligibleReviewIds, filterQuestions, nextQuestionId } from '@/lib/review/model';
@@ -95,6 +97,16 @@ export function ReviewWorkbench({
     if (current && !current.reviewed && validQuestion(current) && !busy)
       onUpdate(current.id, { reviewed: true });
   };
+  function requestRegeneration(ids: string[]) {
+    const targets = regenerationIds(exam, ids);
+    if (targets.length > 1) setConfirmation({ kind: 'regenerate', ids: targets });
+    else onRegenerate(targets);
+  }
+  function requestConfirmation(action: ReviewConfirmation) {
+    setConfirmation(
+      action.kind === 'regenerate' ? { ...action, ids: regenerationIds(exam, action.ids) } : action,
+    );
+  }
   useReviewKeyboard({
     next: () => {
       if (nextId) select(nextId);
@@ -105,7 +117,7 @@ export function ReviewWorkbench({
     edit: () => edit(true),
     review,
     regenerate: () => {
-      if (current) onRegenerate([current.id]);
+      if (current) requestRegeneration([current.id]);
     },
     busy,
   });
@@ -160,7 +172,7 @@ export function ReviewWorkbench({
         busy={busy}
         sample={exam.sample}
         onPrefs={onPrefs}
-        onConfirm={setConfirmation}
+        onConfirm={requestConfirmation}
       />
       {current ? (
         <>
@@ -184,7 +196,11 @@ export function ReviewWorkbench({
               <Copy size={17} />
               문항 복사
             </Button>
-            <Button variant="ghost" disabled={busy} onClick={() => onRegenerate([current.id])}>
+            <Button
+              variant="ghost"
+              disabled={busy}
+              onClick={() => requestRegeneration([current.id])}
+            >
               <RefreshCw size={17} />
               예시 문항 다시 만들기
             </Button>
@@ -202,6 +218,7 @@ export function ReviewWorkbench({
             <QuestionEditor
               key={`edit-${current.id}`}
               question={current}
+              records={verificationRecords(current, exam)}
               editing={prefs.editing}
               onEdit={() => edit(!prefs.editing)}
               update={(patch) => {

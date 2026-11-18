@@ -51,7 +51,7 @@ export function ReviewConfirmationDialog({
               ? '경고·검증 실패가 없고 형식이 올바른 문항만 표시합니다.'
               : action?.kind === 'delete'
                 ? '남은 번호는 유지하며 번호·누락·정답 분포를 다시 확인해야 합니다.'
-                : '비용 없는 Mock 합성 예시로 바꾸며 장문 묶음은 함께 처리합니다. 검토와 경고 확인을 다시 진행해야 합니다.'}
+                : '비용 없는 Mock 합성 예시로 바꾸며 장문 묶음 전체를 처리합니다. 선택하지 않은 형제 문항의 수정 내용도 바뀝니다. 검토와 경고 확인을 다시 진행해야 합니다.'}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <p className="review-confirm-numbers">

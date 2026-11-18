@@ -1,11 +1,11 @@
+import { verificationNeedsReview } from './verification.ts';
 import { validQuestion, type Exam, type Question } from '../exam.ts';
 import { modifiedQuestionIds } from './warnings.ts';
 import type { ReviewPrefs } from './state.ts';
 
 export const passageKey = (question: Question) =>
   question.sourceV2?.question.passageId || question.id;
-export const needsVerification = (question: Question) =>
-  question.verification?.verdict === 'fail' || question.verification?.verdict === 'review';
+export { verificationNeedsReview as needsVerification } from './verification.ts';
 
 export function filterQuestions(exam: Exam, prefs: ReviewPrefs): Question[] {
   const warned = new Set(
@@ -20,7 +20,7 @@ export function filterQuestions(exam: Exam, prefs: ReviewPrefs): Question[] {
         (prefs.status === 'unreviewed' && (!q.reviewed || !validQuestion(q))) ||
         (prefs.status === 'warnings' && warned.has(q.id)) ||
         (prefs.status === 'verification' &&
-          (needsVerification(q) || (modified.has(q.id) && !q.reviewed))) ||
+          (verificationNeedsReview(q, exam) || (modified.has(q.id) && !q.reviewed))) ||
         (prefs.status === 'modified' && modified.has(q.id))),
   );
 }
@@ -38,7 +38,7 @@ export function reviewStats(exam: Exam, modifiedIds: string[] = []) {
     reviewed: exam.questions.filter((q) => q.reviewed && validQuestion(q)).length,
     warnings: (exam.qualityWarnings || []).filter((w) => !w.acknowledgedAt).length,
     verification: exam.questions.filter(
-      (q) => needsVerification(q) || (modified.has(q.id) && !q.reviewed),
+      (q) => verificationNeedsReview(q, exam) || (modified.has(q.id) && !q.reviewed),
     ).length,
     answers,
     writing,
@@ -74,7 +74,7 @@ export function eligibleReviewIds(exam: Exam, ids: string[], modifiedIds: string
         !modifiedIds.includes(q.id) &&
         validQuestion(q) &&
         !warned.has(q.id) &&
-        !needsVerification(q),
+        !verificationNeedsReview(q, exam),
     )
     .map((q) => q.id);
 }

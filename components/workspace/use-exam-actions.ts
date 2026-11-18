@@ -28,6 +28,7 @@ export function useExamActions(
   const words = passage.trim() ? passage.trim().split(/\s+/).length : 0;
 
   function goLogin(loginTarget: 'mock' | 'review' = 'review') {
+    draft.suspendStorage();
     clearWorkspaceStorage();
     try {
       if (exam) sessionStorage.setItem('mogo_draft', JSON.stringify(exam));

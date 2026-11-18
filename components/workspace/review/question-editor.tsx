@@ -16,6 +16,7 @@ export function QuestionEditor({
   warnings,
   busy,
   modified,
+  records,
 }: {
   question: Question;
   editing: boolean;
@@ -25,7 +26,12 @@ export function QuestionEditor({
   warnings: QualityWarning[];
   busy: boolean;
   modified: boolean;
+  records: NonNullable<Question['verification']>[];
 }) {
+  const verification =
+    records.find((record) => record.verdict === 'fail') ||
+    records.find((record) => record.verdict === 'review') ||
+    records[0];
   const source = q.sourceV2?.question;
   const structured =
     source &&
@@ -169,25 +175,27 @@ export function QuestionEditor({
           검증 결과:{' '}
           {modified
             ? q.reviewed
-              ? '수정 후 사람 검토 완료 · 자동 재검증 없음'
+              ? '수정 문항 사람 검토 완료 · 자동 풀이 기록 참고'
               : '수정 후 사람 확인 필요'
-            : q.verification?.verdict === 'pass'
+            : verification?.verdict === 'pass'
               ? '독립 풀이 통과'
-              : q.verification
+              : verification
                 ? '사람 확인 필요'
                 : '검증 기록 없음'}
         </strong>
-        {q.verification?.votes.map((vote, index) => (
-          <p key={index}>
-            {modified ? '수정 전 독립 풀이' : '독립 풀이'} {index + 1}:{' '}
-            {vote.kind === 'choice'
-              ? vote.chosen
-                ? `${vote.chosen}번`
-                : '정답 확정 못함'
-              : `${vote.spans?.length ?? 0}개 구간 · ${vote.sentenceIntact ? '원문 유지' : '원문 확인 필요'}`}
-          </p>
-        ))}
-        {q.verification?.reasons.map((reason) => (
+        {records
+          .flatMap((record) => record.votes)
+          .map((vote, index) => (
+            <p key={index}>
+              {modified ? '저장된 독립 풀이' : '독립 풀이'} {index + 1}:{' '}
+              {vote.kind === 'choice'
+                ? vote.chosen
+                  ? `${vote.chosen}번`
+                  : '정답 확정 못함'
+                : `${vote.spans?.length ?? 0}개 구간 · ${vote.sentenceIntact ? '원문 유지' : '원문 확인 필요'}`}
+            </p>
+          ))}
+        {[...new Set(records.flatMap((record) => record.reasons))].map((reason) => (
           <p key={reason}>{reason}</p>
         ))}
       </div>

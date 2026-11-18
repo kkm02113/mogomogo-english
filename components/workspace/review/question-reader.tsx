@@ -1,10 +1,10 @@
 'use client';
 import { TriangleAlert } from 'lucide-react';
 import { typeLabel, type Question } from '@/lib/exam';
-import { highlightEvidence } from '@/lib/review/model';
+import { readingView } from '@/lib/review/reading';
 
 export function QuestionReader({ question: q, index }: { question: Question; index: number }) {
-  const spans = highlightEvidence(q.passage, q.evidence);
+  const reading = readingView(q);
   return (
     <section
       className="question-card review-reading"
@@ -20,11 +20,22 @@ export function QuestionReader({ question: q, index }: { question: Question; ind
         {q.prompt || '문제를 입력해 주세요.'}
       </h2>
       <div className="question-passage">
-        {spans.map((span, index) =>
-          span.marked ? <mark key={index}>{span.text}</mark> : <span key={index}>{span.text}</span>,
-        )}
+        {reading.blocks.map((block, blockIndex) => (
+          <div key={blockIndex} className="review-passage-block">
+            {block.runs.map((run, index) => {
+              const text = run.blank ? (
+                <span aria-label="빈칸">________</span>
+              ) : run.marked ? (
+                <mark>{run.text}</mark>
+              ) : (
+                run.text
+              );
+              return run.underline ? <u key={index}>{text}</u> : <span key={index}>{text}</span>;
+            })}
+          </div>
+        ))}
       </div>
-      {!spans.some((span) => span.marked) && (
+      {!reading.found && (
         <p className="review-evidence-missing" data-status>
           <TriangleAlert size={18} />
           근거를 지문에서 찾지 못했습니다.

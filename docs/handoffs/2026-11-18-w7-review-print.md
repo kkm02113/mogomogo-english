@@ -45,3 +45,5 @@ Node22 린트·타입·단위307통과/DB2생략·빌드·PDF번들·포맷·E2E
 로컬 서버3210과 Playwright/측정 서버는 종료했다. Chrome viewport도 원복했다. main과 운영 환경은 변경하지 않았다. 다음은 PR #12 검토·최신 CI 확인 후 승인된 병합이며 W10a/새 WP는 자동 시작하지 않는다.
 
 수정 회귀는 모델12개, 신규 UI의 공유 표식 보호/서버 저장 후 preference 초기화2개를 포함한다. 전체 단위309개 중307통과·기존DB2생략, E2E122개 통과. 모든 필수 검사와 수정 뒤 UI측정도 통과했다. raw 로그는 `outputs/w7-review-print/final-fixes-suite2.log`, 집중 UI2개는 `final-focused-green.log`다.
+
+후속 병합 검토: [PR #12 재검토 보고서](../reports/pr12-review-2026-11-18.md)에 이번에 재현한5건과 수정 검증을 기록한다. 이전 작성 검토4건과 별개이며 수정된 최신 head의 CI를 확인하기 전에는 병합하지 않는다.

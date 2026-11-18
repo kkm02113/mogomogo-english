@@ -365,3 +365,7 @@
     padding-bottom: 24px;
   }
 }
+
+.review-passage-block + .review-passage-block {
+  margin-top: 1em;
+}

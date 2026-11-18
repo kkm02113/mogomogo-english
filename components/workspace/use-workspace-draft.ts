@@ -121,7 +121,11 @@ export function useWorkspaceDraft() {
     mockDraft,
     ui,
   ]);
-  const storageStatus = useWorkspaceStorage(snapshot, accountEpoch, passageSession);
+  const { status: storageStatus, suspend: suspendStorage } = useWorkspaceStorage(
+    snapshot,
+    accountEpoch,
+    passageSession,
+  );
 
   return {
     ...mock,
@@ -142,5 +146,6 @@ export function useWorkspaceDraft() {
     setReviewPrefs,
     setPrintPrefs,
     storageStatus,
+    suspendStorage,
   };
 }
