@@ -1,6 +1,6 @@
 # W7 검토·출력 UI 핸드오프
 
-최신 main `345605d`에서 `codex/w7-review-print-ui`로 시작했다. [검증 보고서](../reports/w7-review-print-2026-11-18.md)와 [실행 계획](../superpowers/plans/2026-11-18-w7-review-print-ui.md)을 함께 본다. PR/최종 CI/독립 검토 결과는 완료 후 아래에 기록한다. 아직 main에 병합하지 않는다.
+최신 main `345605d`에서 `codex/w7-review-print-ui`로 시작했다. [검증 보고서](../reports/w7-review-print-2026-11-18.md)와 [실행 계획](../superpowers/plans/2026-11-18-w7-review-print-ui.md)을 함께 본다. [PR #12](https://github.com/kkm02113/mogomogo-english/pull/12)을 생성했다. 아직 main에 병합하지 않았다. 최신 head/CI/Vercel 확인 결과는 PR 본문의 최종 확인 절에 갱신한다.
 
 PC2단/휴대폰 한 문항 검토, 상태/유형/지문 필터, 키보드, 확인 창이 있는 일괄 작업, 계정별2초 브라우저 초안, 전용 출력 화면/설정 복원을 구현했다. 실제 모델 호출 없이 기존 Mock/API와 실제 PDF renderer를 검증한다. 브라우저 초안 저장과 서버의 명시적 저장 버튼을 구분한다.
 
@@ -37,5 +37,11 @@ Node22 린트·타입·단위307통과/DB2생략·빌드·PDF번들·포맷·E2E
 14. 운영 배포·DB 동작은 사용자/AGENTS의 금지 조건으로 검증하지 않았다. Vercel 재개나 운영SQL 적용이 필요한 단계는 이번 작업에 포함되지 않는다.
 
 독립 검토의 Important3건과 공유 표식 지문의 편집 불가 문제(검토자의 Minor를 사용자 기능 영향상 Important로 상향)를 한 번의 수정 작업으로 처리했다. 이후 새 독립 검토를 반복하지 않고 재현 회귀와 전체 검증으로 확인한다. 보류하는 Minor는 없다.
+
+## PR과 최종 확인 위치
+
+[PR #12](https://github.com/kkm02113/mogomogo-english/pull/12), base `main`/`345605d`, head `codex/w7-review-print-ui`. 독립 검토 범위는 `345605d..a428d74`,4건 수정 커밋은 `7d6fe58915bfaccbc054b1e787ecfe58c6401dee`다. 이 문서 기록을 포함한 최신 PR head의 GitHub CI/실행 링크와 Vercel 차단 상태는 **PR 본문**에 기록한다. CI 결과 기록을 위해 다시 문서 커밋해 새 CI를 반복시키지 않는다. 실행 전 단계/취소된 이전 head의 결과를 최신 성공으로 간주하지 않는다.
+
+로컬 서버3210과 Playwright/측정 서버는 종료했다. Chrome viewport도 원복했다. main과 운영 환경은 변경하지 않았다. 다음은 PR #12 검토·최신 CI 확인 후 승인된 병합이며 W10a/새 WP는 자동 시작하지 않는다.
 
 수정 회귀는 모델12개, 신규 UI의 공유 표식 보호/서버 저장 후 preference 초기화2개를 포함한다. 전체 단위309개 중307통과·기존DB2생략, E2E122개 통과. 모든 필수 검사와 수정 뒤 UI측정도 통과했다. raw 로그는 `outputs/w7-review-print/final-fixes-suite2.log`, 집중 UI2개는 `final-focused-green.log`다.
