@@ -33,7 +33,7 @@ export function ReviewScreen() {
   const notice =
     generationNotice ||
     (receipt?.failed
-      ? `최초 생성: ${receipt.expected}문항 중 ${receipt.generated}문항 생성, 실패 ${receipt.failed}문항. 구성표를 확인하고 다시 생성해 주세요.`
+      ? `${receipt.expected}문항 중 ${receipt.generated}문항만 생성했습니다. 실패 ${receipt.failed}문항은 구성표를 확인하고 다시 생성해 주세요.`
       : exam.generation?.model.startsWith('mock/')
         ? '합성 예시 문항입니다. 입력 지문의 실제 출제 결과가 아닙니다.'
         : '');

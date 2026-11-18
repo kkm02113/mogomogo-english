@@ -68,8 +68,12 @@
 
 **Files:** benchmark entry under `tests/fixtures/`, standalone measurement script/loader using existing webpack+TypeScript, report/handoff.
 
-- [ ] Bundle the real provider-free workbench into an ignored standalone browser harness with150 original synthetic questions and actual production CSS. Measure browser input event→committed/painted state for filter and question movement; record repeats/p50/p95/max and200ms target honestly. No production benchmark route, API expansion or real models.
-- [ ] Verify viewport390×844/1366×768 and capture actual Chrome screens using synthetic state. Keep raw materials/outputs Git excluded.
-- [ ] Run lint/type/unit/build/format/render-bundle/full E2E onNode22, Mock only. Fix failures based on reproduced causes.
+- [x] Bundle the real provider-free workbench into an ignored standalone browser harness with150 original synthetic questions and actual production CSS. Measure browser input event→committed/painted state for filter and question movement; record repeats/p50/p95/max and200ms target honestly. No production benchmark route, API expansion or real models.
+- [x] Verify viewport390×844/1366×768 and capture actual Chrome screens using synthetic state. Keep raw materials/outputs Git excluded.
+- [x] Run lint/type/unit/build/format/render-bundle/full E2E onNode22, Mock only. Fix failures based on reproduced causes.
+- [x] Record the measured report and handoff; commit verified implementation and run the task completion checks.
+
+## Finish — Branch review and PR
+
 - [ ] Fresh whole-branch review per executing-plans; fix important findings RED→GREEN, ledger deferred minors/rulings.
 - [ ] Update reports/handoff and previous pointer; create/attach W7 PR with acceptance checklist/results/open questions. Do not merge. Verify latest CI and Vercel paused/blocked, capture, clean and stop own servers.
