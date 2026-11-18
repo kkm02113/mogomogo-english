@@ -9,7 +9,7 @@
 | W0–W4 CI·기준·문항 모델·PDF·Mock 생성 | `main`에 반영 |
 | W7 홈·탐색·만들기·검토·출력 | `main`에 반영. [휴대폰 표시 순서 PR #14](https://github.com/kkm02113/mogomogo-english/pull/14)는 별도 검토 |
 | W10a 강사 관찰 | PR #13으로 준비 완료. 지원되는 25문항으로 자동 리허설 완료. 실제 강사 관찰·실물 인쇄, W2b의 남은 3문항 지원 대기 |
-| W11 양식 가져오기 | 텍스트 PDF 측정기, 로컬 명령, Typst 재출력 검증을 이 브랜치에 구현 |
+| W11 양식 가져오기 | 텍스트 PDF 측정기, 로컬 명령, Typst 재출력 검증을 PR #15로 `main`에 반영 |
 | W5·W6 내신 작업 큐 및 대량 생성 | W5 실행 방식 선택 후 이어서 진행 |
 | W8·W9·W12 DOCX, 모델 실측, 채팅 도우미 | 후속 계획 |
 
@@ -35,4 +35,8 @@ W11에서 스캔·사진의 결정적 픽셀 측정 및 회귀 픽스처, 비교
 - 좌우 여백이 다른 2단 양식에서 실제 본문 두 단을 나누는 위치를 사용한다. 머리말 가로선의 중점과 구분선에서 근거를 얻는다. 합성 PDF에서 오른쪽 선택지 표기와 28문항의 유형 초안을 확인한다.
 - 페이지 대부분을 차지하는 이미지에 머리말이나 쪽 번호만 선택되는 경우 본문 텍스트층을 기준으로 판단한다. 스캔과 혼합 문서는 각각 `NO_TEXT_LAYER`, `MIXED_TEXT_LAYER`로 표시한다.
 
-기준 PDF 3개의 용지 크기·단 수·본문 크기·줄 간격 및 유형 추정 수가 수정 전과 같은지 재확인했다. 가이드 선이 없는 상하 여백은 확인 표시를 남긴다. 최종 커밋의 CI 및 병합 상태는 PR 검사 탭에서 확인한다.
+기준 PDF 3개의 용지 크기·단 수·본문 크기·줄 간격 및 유형 추정 수가 수정 전과 같은지 재확인했다. 가이드 선이 없는 상하 여백은 확인 표시를 남긴다. 수정 커밋 `5bfd074`에서 [전체 CI](https://github.com/kkm02113/mogomogo-english/actions/runs/44393077082)가 통과했다. Ubuntu·Node 22에서 단위 324개 중 322개 통과, 기존 실DB 검사 2개 생략, Playwright E2E 131개 통과다. 빌드, PDF 번들, 린트, 타입, 포맷도 통과했다.
+
+2026-11-19 05:55 KST에 `main`에 병합했다. 병합 커밋은 `b228718cc1416c1bbe546140ebbf6b29241a591d`이고 트리는 CI에서 검증한 `5bfd074`와 일치했다. [병합 결과의 main CI](https://github.com/kkm02113/mogomogo-english/actions/runs/44396039611)에서 병합 이후 실행을 확인할 수 있다.
+
+병합 전후 Vercel 대시보드에서 프로젝트 일시 중지를 확인했다. [병합 커밋 배포는 차단](https://vercel.com/kkm02113s-projects/mogomogo-english/8QCmEn28Z4S9qXv8tfBNwiRFPwV3)됐다. 캡처는 로컬 작업 증거 폴더의 `w11-text-layout/`에 보관했다. `pr15-ci-rerun-success.jpg`, `pr15-final-ci-success.jpg`, `pr15-merged.jpg`, `pr15-vercel-paused-after.jpg`에서 순서대로 볼 수 있다.
