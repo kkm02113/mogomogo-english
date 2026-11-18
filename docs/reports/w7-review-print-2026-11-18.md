@@ -67,3 +67,5 @@ fresh-context gpt-6-astra가 `345605d..a428d74` 전체 변경과 관련 경로�
 ## PR
 
 [PR #12](https://github.com/kkm02113/mogomogo-english/pull/12)을 main 대상으로 생성했다. 독립 검토 후4건 수정은 `7d6fe58`이다. 최신 문서 포함 head/CI와 Vercel 최종 증거 링크는 PR 본문에 기록한다. PR은 병합하지 않았다.
+
+후속 현황: 이번 작성 기록 이후 [병합 재검토](pr12-review-2026-11-18.md)에서5건을 추가로 고치고 최신 CI #43 성공 후 main에 병합했다(`6ce111d`). 현재 상태는 [병합 핸드오프](../handoffs/2026-11-18-w7-pr12-merge.md)를 본다.

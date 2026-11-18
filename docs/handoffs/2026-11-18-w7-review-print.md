@@ -1,6 +1,8 @@
 # W7 검토·출력 UI 핸드오프
 
-최신 main `345605d`에서 `codex/w7-review-print-ui`로 시작했다. [검증 보고서](../reports/w7-review-print-2026-11-18.md)와 [실행 계획](../superpowers/plans/2026-11-18-w7-review-print-ui.md)을 함께 본다. [PR #12](https://github.com/kkm02113/mogomogo-english/pull/12)을 생성했다. 아직 main에 병합하지 않았다. 최신 head/CI/Vercel 확인 결과는 PR 본문의 최종 확인 절에 갱신한다.
+현재 상태: PR #12는 2026-11-18 13:43:20 KST에 main으로 병합됐다(`6ce111d`). 이번 병합 재검토5건의 수정·CI·최신 main 상태는 [병합 핸드오프](2026-11-18-w7-pr12-merge.md)를 본다. 아래 작성 단계의 검증/미병합 상태 기록과 구분한다.
+
+최신 main `345605d`에서 `codex/w7-review-print-ui`로 시작했다. [검증 보고서](../reports/w7-review-print-2026-11-18.md)와 [실행 계획](../superpowers/plans/2026-11-18-w7-review-print-ui.md)을 함께 본다. [PR #12](https://github.com/kkm02113/mogomogo-english/pull/12)을 생성했고 작성 당시에는 미병합이었다. 현재는 main 병합을 완료했으며 최신 CI/Vercel 결과는 병합 핸드오프와 PR 본문을 본다.
 
 PC2단/휴대폰 한 문항 검토, 상태/유형/지문 필터, 키보드, 확인 창이 있는 일괄 작업, 계정별2초 브라우저 초안, 전용 출력 화면/설정 복원을 구현했다. 실제 모델 호출 없이 기존 Mock/API와 실제 PDF renderer를 검증한다. 브라우저 초안 저장과 서버의 명시적 저장 버튼을 구분한다.
 
