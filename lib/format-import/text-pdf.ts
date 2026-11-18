@@ -31,17 +31,23 @@ export type TextPdfPage = {
   lines: PdfLine[];
   segments: Segment[];
   rectangles: Rectangle[];
+  largestRasterArea?: number;
 };
 export type TextPdfDocument = { pages: TextPdfPage[] };
 
-export function groupTextRuns(runs: TextRun[], width: number, splitColumns = true): PdfLine[] {
+export function groupTextRuns(
+  runs: TextRun[],
+  width: number,
+  splitAt: number | null = width / 2,
+): PdfLine[] {
   const groups: { column: number; baseline: number; runs: TextRun[] }[] = [];
   for (const run of [...runs].sort((a, b) => a.baseline - b.baseline || a.x - b.x)) {
-    const column = !splitColumns
-      ? 0
-      : run.x < width / 2 && run.x + run.width > width / 2
-        ? 2
-        : Number(run.x >= width / 2);
+    const column =
+      splitAt === null
+        ? 0
+        : run.x < splitAt && run.x + run.width > splitAt
+          ? 2
+          : Number(run.x >= splitAt);
     let group = groups.find(
       (group) =>
         group.column === column &&

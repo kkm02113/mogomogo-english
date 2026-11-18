@@ -20,6 +20,14 @@ export function layoutImportFixtures(): { id: string; exam: ExamV2; profile: Lay
     const profile = defaultLayoutProfile(exam.settings, index >= 15 ? 'worksheet' : 'mock');
     profile.page.margin.left = 13 + (index % 5);
     profile.page.margin.right = 14 + (index % 4);
+    if (index === 10) {
+      profile.page.margin.left = 12;
+      profile.page.margin.right = 34;
+    }
+    if (index === 11) {
+      profile.page.margin.left = 34;
+      profile.page.margin.right = 12;
+    }
     profile.columns.divider.show = index < 10;
     if (profile.columns.divider.show) {
       profile.page.margin.top = 28 + (index % 4);

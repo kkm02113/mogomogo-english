@@ -1,7 +1,7 @@
 import { percentile } from '../calibration/statistics.ts';
 import type { LayoutProfile } from '../render/profile.ts';
 import { mm } from './geometry.ts';
-import type { PdfLine, TextPdfPage } from './text-pdf.ts';
+import { groupTextRuns, type PdfLine, type TextPdfPage } from './text-pdf.ts';
 
 export const importMedian = (values: number[]) => percentile(values, 50);
 export const groupLabel = /^\[\s*\d{1,3}\s*(?:[~～–-]|,)\s*\d{1,3}(?:\s*,\s*\d{1,3})*\s*\]/;
@@ -31,7 +31,7 @@ export function alignment(line: PdfLine, page: TextPdfPage): 'left' | 'center' |
   return middle < page.width / 2 ? 'left' : 'right';
 }
 
-export function pageEvidence(page: TextPdfPage) {
+export function pageEvidence(page: TextPdfPage, singleColumn = false) {
   const rule = page.segments
     .filter(
       (s) =>
@@ -47,15 +47,21 @@ export function pageEvidence(page: TextPdfPage) {
       Math.abs(s.x1 - page.width / 2) < page.width * 0.09 &&
       Math.abs(s.y2 - s.y1) > page.height * 0.45,
   );
+  const splitAt = rule ? (rule.x1 + rule.x2) / 2 : (divider?.x1 ?? page.width / 2);
+  const lines = singleColumn
+    ? groupTextRuns(page.runs, page.width, null)
+    : Math.abs(splitAt - page.width / 2) > 0.5
+      ? groupTextRuns(page.runs, page.width, splitAt)
+      : page.lines;
   const top = divider ? Math.min(divider.y1, divider.y2) : null;
   const bottom = divider ? page.height - Math.max(divider.y1, divider.y2) : null;
-  const footer = page.lines
+  const footer = lines
     .filter((line) => line.baseline > page.height * 0.91)
     .flatMap((line) => {
       const format = footerLabel(line.text, page.number);
       return format ? [{ line, format }] : [];
     })[0];
-  const anchors = page.lines
+  const anchors = lines
     .filter(
       (line) =>
         line.baseline > (rule?.y1 ?? page.height * 0.04) &&
@@ -68,11 +74,11 @@ export function pageEvidence(page: TextPdfPage) {
     return seen;
   }, []);
   const leftStart = Math.min(
-    ...anchors.filter((line) => line.x < page.width * 0.42).map((l) => l.x),
+    ...anchors.filter((line) => line.x < splitAt - page.width * 0.08).map((l) => l.x),
   );
   const rightStart = Math.min(
     ...anchors
-      .filter((line) => line.x > page.width * 0.44 && line.x < page.width * 0.72)
+      .filter((line) => line.x >= splitAt && line.x < splitAt + page.width * 0.22)
       .map((l) => l.x),
   );
   const columns =
@@ -85,7 +91,7 @@ export function pageEvidence(page: TextPdfPage) {
     rule?.y1 ?? top ?? (anchors[0] ? anchors[0].baseline - anchors[0].size * 0.6 : 0),
     page.height * 0.2,
   );
-  const header = page.lines
+  const header = lines
     .filter((line) => line.baseline < headerEnd && !groupLabel.test(line.text))
     .sort((a, b) => a.baseline - b.baseline);
   const fields = studentFields.filter(([, pattern]) => header.some((l) => pattern.test(l.text)));
@@ -101,7 +107,7 @@ export function pageEvidence(page: TextPdfPage) {
       ? 2 * rightStart - leftEdge - rightEdge
       : null;
   return {
-    page,
+    page: { ...page, lines },
     columns,
     extraColumns: starts.length > 2 && starts.every((x) => x < page.width * 0.82),
     leftMm: leftEdge === null ? null : mm(Math.max(0, leftEdge)),
@@ -115,7 +121,7 @@ export function pageEvidence(page: TextPdfPage) {
     anchors,
     headerLines,
     studentFields: fields.map(([field]) => field),
-    content: page.lines.filter(
+    content: lines.filter(
       (line) => line.baseline >= headerEnd && line !== footer?.line && !header.includes(line),
     ),
   };

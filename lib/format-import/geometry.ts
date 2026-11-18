@@ -56,6 +56,7 @@ export function readVectors(
   const stack: { matrix: number[]; width: number }[] = [];
   let matrix = [1, 0, 0, 1, 0, 0];
   let width = 1;
+  let largestRasterArea = 0;
   for (let index = 0; index < list.fnArray.length; index++) {
     const op = list.fnArray[index];
     const args = list.argsArray[index];
@@ -68,7 +69,10 @@ export function readVectors(
       if (saved) ({ matrix, width } = saved);
     } else if (op === ops.transform) matrix = compose(matrix, args as number[]);
     else if (op === ops.setLineWidth) width = Number(args[0]);
-    else if (op === ops.constructPath) {
+    else if (op === ops.paintImageXObject || op === ops.paintInlineImageXObject) {
+      const [a, b, c, d] = compose(viewport, matrix);
+      largestRasterArea = Math.max(largestRasterArea, Math.abs(a * d - b * c));
+    } else if (op === ops.constructPath) {
       const paint = Number(args[0]);
       const strokes = [
         ops.stroke,
@@ -132,5 +136,9 @@ export function readVectors(
       }
     }
   }
-  return { segments, rectangles: rectangles.filter((r) => r.width > 10 && r.height > 5) };
+  return {
+    segments,
+    rectangles: rectangles.filter((r) => r.width > 10 && r.height > 5),
+    largestRasterArea,
+  };
 }

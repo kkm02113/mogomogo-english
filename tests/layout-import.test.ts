@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PDFDocument, StandardFonts } from 'pdf-lib';
+import { createCanvas } from '@napi-rs/canvas';
 import { importTextPdfLayout } from '../lib/format-import/import-layout.ts';
 import { renderExamPdf } from '../lib/render/server.ts';
 import { layoutImportFixtures } from './fixtures/layout-import.ts';
@@ -107,4 +108,47 @@ test('measures and rebuilds 20 Typst fixture layouts', async () => {
       assert.deepEqual(measured.blueprint, blueprint);
     }
   }
+});
+
+test('keeps choices with the right-column question when the divider is off center', async () => {
+  const doc = await PDFDocument.create();
+  const font = await doc.embedFont(StandardFonts.TimesRoman);
+  const page = doc.addPage([600, 840]);
+  const put = (text: string, x: number, y: number) => page.drawText(text, { x, y, size: 11, font });
+  put('Synthetic two-column test', 190, 805);
+  page.drawLine({ start: { x: 35, y: 775 }, end: { x: 515, y: 775 }, thickness: 0.6 });
+  page.drawLine({ start: { x: 275, y: 760 }, end: { x: 275, y: 54 }, thickness: 0.4 });
+  put('1. Choose an idea.', 35, 744);
+  put('2.', 285, 744);
+  put('Choose the best summary.', 305, 744);
+  for (let i = 1; i <= 5; i++) put(`(${i}) An answer choice`, 285, 700 - 14 * i);
+
+  const { profile } = await importTextPdfLayout(await doc.save());
+  assert.equal(profile.columns.count, 2);
+  assert.equal(profile.choices.marker, 'paren');
+});
+
+test('a scanned body with selectable margins is distinct from a digital page', async () => {
+  const doc = await PDFDocument.create();
+  const canvas = createCanvas(120, 168);
+  canvas.getContext('2d').fillText('Synthetic raster body', 10, 60);
+  const image = await doc.embedPng(canvas.toBuffer('image/png'));
+  const scanned = doc.addPage([600, 840]);
+  scanned.drawImage(image, { x: 0, y: 0, width: 600, height: 840 });
+  scanned.drawText('Synthetic footer and page number 1', { x: 30, y: 20, size: 10 });
+  await assert.rejects(importTextPdfLayout(await doc.save()), { code: 'NO_TEXT_LAYER' });
+
+  const digital = doc.addPage([600, 840]);
+  digital.drawImage(image, { x: 10, y: 10, width: 100, height: 100 });
+  digital.drawText('A synthetic digital question body remains selectable.', {
+    x: 50,
+    y: 590,
+    size: 11,
+  });
+  await assert.rejects(importTextPdfLayout(await doc.save()), { code: 'MIXED_TEXT_LAYER' });
+
+  const textOnly = await PDFDocument.create();
+  const [copied] = await textOnly.copyPages(doc, [1]);
+  textOnly.addPage(copied);
+  assert.equal((await importTextPdfLayout(await textOnly.save())).profile.source.kind, 'text-pdf');
 });

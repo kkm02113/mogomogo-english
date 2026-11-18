@@ -6,7 +6,7 @@ import { measureDocumentLayout } from './measure-text-pdf.ts';
 import { importMedian, pageEvidence } from './layout-page-evidence.ts';
 import { footerStyle, headerStyle, typeProfileFields } from './layout-profile-settings.ts';
 import { questionEvidence } from './layout-question-evidence.ts';
-import { groupTextRuns, readTextPdf, type TextPdfDocument } from './text-pdf.ts';
+import { readTextPdf, type TextPdfDocument, type TextPdfPage } from './text-pdf.ts';
 
 const reviewThreshold = 0.7;
 export const maxTextLayoutPdfBytes = 12 * 1024 * 1024;
@@ -32,12 +32,20 @@ export class TextLayoutImportError extends Error {
 
 type ImportNotice = 'OFFICIAL_HEADER_REPLACED' | 'GEOMETRY_DEFAULTED' | 'SUITABILITY_REVIEW';
 
+function hasTextLayer(page: TextPdfPage) {
+  if (!page.runs.length) return false;
+  if ((page.largestRasterArea ?? 0) < page.width * page.height * 0.5) return true;
+  const bodyCharacters = page.runs
+    .filter(({ baseline }) => baseline >= page.height * 0.15 && baseline <= page.height * 0.9)
+    .reduce((sum, { text }) => sum + text.replace(/\s/g, '').length, 0);
+  return bodyCharacters >= 30;
+}
+
 export function profileFromTextDocument(document: TextPdfDocument, analyzedAt: string) {
   const first = document.pages[0];
-  if (!first || !document.pages.some((page) => page.runs.length))
-    throw new TextLayoutImportError('NO_TEXT_LAYER');
-  if (document.pages.some((page) => !page.runs.length))
-    throw new TextLayoutImportError('MIXED_TEXT_LAYER');
+  const textPages = document.pages.filter(hasTextLayer).length;
+  if (!first || textPages === 0) throw new TextLayoutImportError('NO_TEXT_LAYER');
+  if (textPages !== document.pages.length) throw new TextLayoutImportError('MIXED_TEXT_LAYER');
   if (document.pages.some((page) => page.rotation || page.hasNonHorizontalText))
     throw new TextLayoutImportError('UNSUPPORTED_LAYOUT');
   if (
@@ -47,7 +55,7 @@ export function profileFromTextDocument(document: TextPdfDocument, analyzedAt: s
   )
     throw new TextLayoutImportError('MIXED_PAGE_SIZE');
 
-  const measured = document.pages.map(pageEvidence);
+  const measured = document.pages.map((page) => pageEvidence(page));
   if (measured.some((page) => page.extraColumns))
     throw new TextLayoutImportError('UNSUPPORTED_LAYOUT');
   const columnEvidence = measured.some((p) => p.columns === 2)
@@ -56,12 +64,7 @@ export function profileFromTextDocument(document: TextPdfDocument, analyzedAt: s
       ? 1
       : null;
   const columns = columnEvidence ?? 2;
-  const pages =
-    columns === 1
-      ? document.pages.map((page) =>
-          pageEvidence({ ...page, lines: groupTextRuns(page.runs, page.width, false) }),
-        )
-      : measured;
+  const pages = columns === 1 ? document.pages.map((page) => pageEvidence(page, true)) : measured;
   const question = questionEvidence(pages, columns);
   const aggregate = measureDocumentLayout(document).values;
   const widthMm = mm(first.width);
