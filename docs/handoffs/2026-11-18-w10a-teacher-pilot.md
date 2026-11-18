@@ -28,3 +28,5 @@ Vercel 프로젝트는 Paused 상태다. 이 브랜치는 운영 배포, 운영 
 [PR #13](https://github.com/kkm02113/mogomogo-english/pull/13) 본문에 CI 재실행·수정 커밋 검증·병합 결과를 기록한다. Vercel은 중지 상태를 유지한다.
 
 [디자인 점검 보고서](../reports/w10a-design-audit-2026-11-18.md)에 PC·휴대폰 캡처와 듀오링고·당근·토스 공식 사례를 기준으로 한 관찰을 남겼다. 휴대폰의 검토 본문 및 PDF 노출 순서와 입력 막힘 안내가 우선 검토 대상이다.
+
+휴대폰 문항·PDF 우선 배치와 하단 버튼 안내 개선은 [W7 후속 핸드오프](2026-11-19-w7-mobile-content-first.md)에 기록한다.
