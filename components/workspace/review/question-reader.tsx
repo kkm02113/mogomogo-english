@@ -1,10 +1,69 @@
 'use client';
 import { TriangleAlert } from 'lucide-react';
+import { useId } from 'react';
 import { typeLabel, type Question } from '@/lib/exam';
-import { readingView } from '@/lib/review/reading';
+import type { ChartData, NoticeData } from '@/lib/question-types/visual-data';
+import { readingView, type ReadingRun } from '@/lib/review/reading';
+
+type VisualReading = ReturnType<typeof readingView>['visual'];
+
+function visualText(runs: ReadingRun[] | undefined, fallback: string) {
+  return (
+    runs?.map((run, index) =>
+      run.marked ? <mark key={index}>{run.text}</mark> : <span key={index}>{run.text}</span>,
+    ) ?? fallback
+  );
+}
+
+function ChartSource({ chart, reading }: { chart: ChartData; reading: VisualReading }) {
+  const titleId = useId();
+  const maximum = Math.max(...chart.rows.map((row) => row.value)) || 1;
+  return (
+    <figure className="review-visual review-chart" aria-labelledby={titleId}>
+      <figcaption id={titleId}>{visualText(reading?.title, chart.title)}</figcaption>
+      <dl>
+        {chart.rows.map(({ label, value }, index) => (
+          <div key={label}>
+            <dt>{visualText(reading?.rows[index]?.label, label)}</dt>
+            <dd>{visualText(reading?.rows[index]?.value, `${value} ${chart.unit}`)}</dd>
+            <dd className="review-chart-bar" aria-hidden="true">
+              <svg viewBox="0 0 100 8" preserveAspectRatio="none">
+                <rect width={(value / maximum) * 100} height="8" />
+              </svg>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </figure>
+  );
+}
+
+function NoticeSource({ notice, reading }: { notice: NoticeData; reading: VisualReading }) {
+  const titleId = useId();
+  return (
+    <figure className="review-visual review-notice" aria-labelledby={titleId}>
+      <figcaption id={titleId}>{visualText(reading?.title, notice.title)}</figcaption>
+      <dl>
+        {notice.items.map(({ label, value }, index) => (
+          <div key={label}>
+            <dt>{visualText(reading?.rows[index]?.label, label)}</dt>
+            <dd>{visualText(reading?.rows[index]?.value, value)}</dd>
+          </div>
+        ))}
+      </dl>
+    </figure>
+  );
+}
 
 export function QuestionReader({ question: q, index }: { question: Question; index: number }) {
   const reading = readingView(q);
+  const source = q.sourceV2?.question;
+  const visual =
+    source?.typeId === 'chart' ? (
+      <ChartSource chart={source.data.chart} reading={reading.visual} />
+    ) : source?.typeId === 'notice_mismatch' || source?.typeId === 'notice_match' ? (
+      <NoticeSource notice={source.data.notice} reading={reading.visual} />
+    ) : null;
   return (
     <section
       className="question-card review-reading"
@@ -19,34 +78,35 @@ export function QuestionReader({ question: q, index }: { question: Question; ind
       <h2 id="review-reading-heading" tabIndex={-1}>
         {q.prompt || '문제를 입력해 주세요.'}
       </h2>
-      <div className="question-passage">
-        {reading.blocks.map((block, blockIndex) => (
-          <div key={blockIndex} className="review-passage-block">
-            {block.runs.map((run, index) => {
-              const text = run.blank ? (
-                <span aria-label="빈칸">________</span>
-              ) : run.marked ? (
-                <mark>{run.text}</mark>
-              ) : (
-                run.text
-              );
-              return run.underline ? <u key={index}>{text}</u> : <span key={index}>{text}</span>;
-            })}
-          </div>
-        ))}
-      </div>
+      {visual || (
+        <div className="question-passage">
+          {reading.blocks.map((block, blockIndex) => (
+            <div key={blockIndex} className="review-passage-block">
+              {block.runs.map((run, index) => {
+                const text = run.blank ? (
+                  <span aria-label="빈칸">________</span>
+                ) : run.marked ? (
+                  <mark>{run.text}</mark>
+                ) : (
+                  run.text
+                );
+                return run.underline ? <u key={index}>{text}</u> : <span key={index}>{text}</span>;
+              })}
+            </div>
+          ))}
+        </div>
+      )}
       {!reading.found && (
         <p className="review-evidence-missing" data-status>
           <TriangleAlert size={18} />
-          근거를 지문에서 찾지 못했습니다.
+          {visual ? '근거를 자료에서 찾지 못했습니다.' : '근거를 지문에서 찾지 못했습니다.'}
         </p>
       )}
       {!!q.choices.length && (
-        <ol className="choices">
+        <ol className={source?.typeId === 'chart' ? 'choices review-chart-statements' : 'choices'}>
           {q.choices.map((choice, index) => (
             <li key={index}>
-              <span>{['①', '②', '③', '④', '⑤'][index]}</span>
-              {choice}
+              <span>{['①', '②', '③', '④', '⑤'][index]}</span> {choice}
             </li>
           ))}
         </ol>

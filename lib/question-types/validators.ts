@@ -61,8 +61,9 @@ export const order =
       issue(ctx, 'INVALID_PERMUTATIONS', ['choices']);
   };
 export const summary: Rule = (question: CommonQuestion, ctx) => {
-  const blanks = question.data?.summary.filter((segment) => segment.style === 'blank') || [];
-  const marks = question.data?.summary.filter((segment) => segment.mark) || [];
+  const summary = question.data && 'summary' in question.data ? question.data.summary : [];
+  const blanks = summary.filter((segment) => segment.style === 'blank');
+  const marks = summary.filter((segment) => segment.mark);
   if (
     blanks.length !== 2 ||
     marks.length !== 2 ||

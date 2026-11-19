@@ -51,7 +51,7 @@ export function buildMockRequest(
     const slot = mockSlots.find((item) => item.number === row.number)!;
     return {
       id: `slot-${row.number}`,
-      typeId: slot.typeId!,
+      typeId: slot.typeId,
       passageId: row.passageId,
       number: draft.numbering === 'original' ? row.number : index + 1,
       points: row.points,

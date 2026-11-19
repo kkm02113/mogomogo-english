@@ -118,12 +118,13 @@ test('order evidence offsets address given and ordered parts rather than an unus
 test('summary markers consist exclusively of the two labeled blanks', () => {
   const summary = examV2Schema.parse({ ...examFixture(), questions: [questionFixture('summary')] })
     .questions[0];
+  assert.equal(summary.typeId, 'summary');
   for (const extra of [
     { text: 'duplicate label', mark: { kind: 'letter', index: 1 } },
     { text: 'extraneous label', mark: { kind: 'letter', index: 3 } },
     { text: 'extraneous marker', mark: { kind: 'circled', index: 1 } },
   ]) {
-    const question = {
+    const question: unknown = {
       ...summary,
       data: { summary: [...summary.data!.summary, extra] },
       reviewed: true,

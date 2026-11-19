@@ -1,6 +1,7 @@
 import type { z } from 'zod';
 import type { ExamV2 } from './exam-v2.ts';
 import { questionSchema } from '../question-types/index.ts';
+import { isVisualQuestionType } from '../question-types/visual-data.ts';
 import { effectiveSegments, questionEvidenceText } from './question-body.ts';
 
 export function validateExamGraph(exam: ExamV2, ctx: z.RefinementCtx) {
@@ -40,7 +41,7 @@ export function validateExamGraph(exam: ExamV2, ctx: z.RefinementCtx) {
     if (numbers.has(number) || number > 999) fail('INVALID_QUESTION_NUMBER', [...path, 'number']);
     numbers.add(number);
     const passage = question.passageId ? passages.get(question.passageId) : undefined;
-    if (!question.segments && passage) {
+    if (!isVisualQuestionType(question.typeId) && !question.segments && passage) {
       const resolved = questionSchema.safeParse({
         ...question,
         segments: effectiveSegments(question, passage),

@@ -5,13 +5,15 @@ import { idSchema } from './annotations.ts';
 import { legacyQuestionInputSchema, type LegacyQuestionInput } from './exam-v1-schema.ts';
 import { passageSchema, type PassageV2 } from './exam-v2.ts';
 import { parseLegacySegments, renderSegments } from './legacy-segments.ts';
-import { effectiveSegments } from './question-body.ts';
+import { effectiveSegments, questionEvidenceText } from './question-body.ts';
+import { isVisualQuestionType } from '../question-types/visual-data.ts';
 
 export type QuestionView = Omit<LegacyQuestionInput, 'type'> & {
   type: LegacyQuestionInput['type'] | TypeId;
   sourceV2?: { question: QuestionV2; passage?: PassageV2 };
 };
 export function displayPassage(question: QuestionV2, passage?: PassageV2): string {
+  if (isVisualQuestionType(question.typeId)) return questionEvidenceText(question);
   if (question.typeId === 'order' || question.typeId === 'long_order') {
     return [
       question.given,
@@ -91,7 +93,8 @@ export function mergeQuestionView(
   if (view.passage !== displayPassage(original, passage)) {
     const structured =
       original.typeId !== 'legacy' &&
-      (['order', 'long_order', 'insertion', 'summary'].includes(original.typeId) ||
+      (isVisualQuestionType(original.typeId) ||
+        ['order', 'long_order', 'insertion', 'summary'].includes(original.typeId) ||
         effectiveSegments(original, passage).some((segment) => segment.style || segment.mark));
     if (structured) throw new Error('STRUCTURED_PASSAGE_EDIT_UNSUPPORTED');
     candidate.segments = parseLegacySegments(view.passage);

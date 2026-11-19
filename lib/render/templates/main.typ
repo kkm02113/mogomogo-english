@@ -93,8 +93,56 @@
     } else { tail += r.text }
   }
 }
+#let visual-text(value, width, weight: "regular") = {
+  set text(weight: weight)
+  break-long(value, width: width)
+}
+#let chart-bar(ratio, width) = {
+  // The SVG receives only a computed width. Titles and labels remain PDF text.
+  let bar = str(calc.round(1000 * ratio))
+  let svg = (
+    "<svg xmlns='http://www.w3.org/2000/svg' width='1000' height='85' viewBox='0 0 1000 85'>",
+    "<rect width='1000' height='85' fill='#eeeeee'/>",
+    "<rect width='" + bar + "' height='85' fill='#505050'/></svg>",
+  ).join("")
+  image(bytes(svg), width: width, format: "svg")
+}
+#let chart(data) = context {
+  let gap = calc.min(mm(m.boxInsetMm), column-width / 20)
+  let bar-width = column-width * .4
+  let value-width = calc.min(column-width * .28, calc.max(..data.rows.map(row => measure(text(row.displayValue)).width)))
+  let label-width = column-width - bar-width - value-width - 2 * gap
+  let maximum = calc.max(..data.rows.map(row => row.value))
+  align(center, visual-text(data.title, column-width, weight: "bold"))
+  align(center, visual-text("(" + data.unit + ")", column-width))
+  grid(
+    columns: (label-width, bar-width, value-width),
+    column-gutter: gap,
+    row-gutter: gap / 2,
+    align: (left + horizon, left + horizon, right + horizon),
+    ..data.rows.map(row => (
+      visual-text(row.label, label-width),
+      chart-bar(if maximum == 0 { 0 } else { row.value / maximum }, bar-width),
+      visual-text(row.displayValue, value-width),
+    )).flatten(),
+  )
+}
+#let notice-box(data) = {
+  let inset = mm(m.boxInsetMm)
+  let width = column-width - 2 * inset
+  block(width: 100%, inset: inset, stroke: pt(m.boxStrokePt), {
+    align(center, visual-text(data.title, width, weight: "bold"))
+    for item in data.items {
+      parbreak()
+      visual-text(item.label + ": ", width, weight: "bold")
+      visual-text(item.value, width)
+    }
+  })
+}
 #let para(item) = {
   let role = item.role
+  if role == "chart" { return chart(item.data) }
+  if role == "notice" { return notice-box(item.data) }
   if role == "stem" { set text(size: pt(p.type.stem.sizePt), weight: if p.type.stem.bold { "bold" } else { "regular" }) }
   if role == "gloss" { set text(size: pt(p.gloss.sizePt)) }
   let inset = if (role == "given" and p.boxes.givenSentence) or (role == "summary" and p.boxes.summary) or (role == "group" and p.groupHeader.boxed) { mm(m.boxInsetMm * 2) } else if role == "stem" { pt(p.type.number.sizePt * 4) } else { mm(m.bodyIndentMm) }
@@ -104,7 +152,7 @@
     let label = if p.type.number.format == "n." { num + "." } else if p.type.number.format == "n)" { num + ")" } else { "[" + num + "]" }
     let points = if item.at("points", default: none) == none or p.points.format == "none" { "" } else if p.points.format == "[n점]" { " [" + str(item.points) + "점]" } else { " (" + str(item.points) + "점)" }
     text(size: pt(p.type.number.sizePt), weight: if p.type.number.bold { "bold" } else { "regular" }, label + " ")
-    text(size: pt(p.type.stem.sizePt), weight: if p.type.stem.bold { "bold" } else { "regular" }, content + text(points))
+    text(size: pt(p.type.stem.sizePt), weight: if p.type.stem.bold { "bold" } else { "regular" }, content + if points == "" { [] } else { [ #box(text(points.trim()))] })
   } else if role == "answer" {
     line(length: 100%, stroke: pt(m.blankWidthPt)); v(mm(m.answerLineMm))
     line(length: 100%, stroke: pt(m.blankWidthPt))

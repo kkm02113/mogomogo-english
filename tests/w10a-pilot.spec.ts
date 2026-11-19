@@ -1,5 +1,7 @@
 import { mkdir, readFile } from 'node:fs/promises';
+import { DOMMatrix, ImageData, Path2D } from '@napi-rs/canvas';
 import { expect, test, type Page } from '@playwright/test';
+import { readTextPdf } from '../lib/format-import/text-pdf';
 import { trackPilotDownloads } from '../scripts/w10a/downloads';
 import { pilotOrigin, preparePilot } from '../scripts/w10a/fixture';
 import { advanceToMockConfirm } from './helpers/mock-wizard';
@@ -13,7 +15,7 @@ async function capture(page: Page, name: string) {
   await page.screenshot({ path: evidenceDir + '/' + name + '.png', animations: 'disabled' });
 }
 
-test('W10a rehearses the supported 25 questions through review and retains a real PDF', async ({
+test('W10a rehearses all 28 questions through review and retains a real PDF', async ({
   page,
   context,
 }, testInfo) => {
@@ -27,12 +29,17 @@ test('W10a rehearses the supported 25 questions through review and retains a rea
   await expect(next).toHaveAttribute('aria-describedby', 'mock-step-issues');
   await page.getByRole('button', { name: '예시 지문으로 체험', exact: true }).click();
   await advanceToMockConfirm(page);
-  await expect(page.getByText('25문항 · 57점', { exact: true })).toBeVisible();
+  await expect(page.getByText('28문항 · 63점', { exact: true })).toBeVisible();
   await capture(page, 'w10a-01-mock-confirm');
   await page.getByRole('button', { name: '예시 문항 생성', exact: true }).click();
 
-  await expect(page.getByRole('progressbar', { name: '검토 진행' })).toHaveAttribute('max', '25');
-  expect(teacher.results).toEqual([{ count: 25, partial: false, model: 'mock/draft' }]);
+  await expect(page.getByRole('progressbar', { name: '검토 진행' })).toHaveAttribute('max', '28');
+  expect(teacher.results).toEqual([{ count: 28, partial: false, model: 'mock/draft' }]);
+  expect(teacher.received[0].slots.filter(({ number }) => [25, 27, 28].includes(number))).toEqual([
+    expect.objectContaining({ number: 25, typeId: 'chart' }),
+    expect.objectContaining({ number: 27, typeId: 'notice_mismatch' }),
+    expect.objectContaining({ number: 28, typeId: 'notice_match' }),
+  ]);
   const preview = page.getByRole('button', { name: /PDF 미리보기/ });
   await expect(preview).toBeDisabled();
   await page.getByRole('button', { name: '문항 수정', exact: true }).click();
@@ -41,11 +48,12 @@ test('W10a rehearses the supported 25 questions through review and retains a rea
   await page.getByRole('button', { name: '수정 닫기', exact: true }).click();
   const warning = page.getByRole('button', { name: '문항 검토 후 경고 확인', exact: true });
   const move = page.getByLabel('문항 이동', { exact: true });
-  const ids = await move
-    .locator('option')
-    .evaluateAll((options) => options.map((option) => (option as HTMLOptionElement).value));
-  for (const id of ids) {
-    await move.selectOption(id);
+  const numbers = Array.from({ length: 28 }, (_, index) => String(18 + index));
+  const labels = numbers.map((number) => number + '번');
+  await expect(move.locator('option')).toHaveText(labels);
+  for (const label of labels) {
+    await expect(preview).toBeDisabled();
+    await move.selectOption({ label });
     await page.getByRole('checkbox', { name: '문제·정답·해설을 확인했어요' }).check();
     while (await warning.count()) await warning.first().click();
   }
@@ -60,12 +68,21 @@ test('W10a rehearses the supported 25 questions through review and retains a rea
   await capture(page, 'w10a-03-first-pdf');
   await finish();
   await context.close();
-  expect((await readFile(testInfo.outputPath('exam-01.pdf'))).subarray(0, 5).toString()).toBe(
-    '%PDF-',
-  );
+  const pdf = await readFile(testInfo.outputPath('exam-01.pdf'));
+  expect(pdf.subarray(0, 5).toString()).toBe('%PDF-');
+  Object.assign(globalThis, { DOMMatrix, ImageData, Path2D });
+  const { pages } = await readTextPdf(pdf);
+  for (const { width, height } of pages) {
+    expect(width).toBeCloseTo((210 * 72) / 25.4, 1);
+    expect(height).toBeCloseTo((297 * 72) / 25.4, 1);
+  }
+  const lines = pages.flatMap((pdfPage) => pdfPage.lines.map((line) => line.text));
+  const printedNumbers = lines.flatMap((line) => /^([0-9]{2})\.(?:\s|$)/.exec(line)?.[1] ?? []);
+  expect(printedNumbers).toEqual(numbers);
+  expect(lines.join(' ')).toContain('[합성 리허설]');
 });
 
-test('observer records first PDF time and omits comparison unless consent is active', async ({
+test('observer accepts counts through 28, records first PDF time and respects consent', async ({
   page,
   context,
 }, testInfo) => {
@@ -83,21 +100,32 @@ test('observer records first PDF time and omits comparison unless consent is act
   ]) {
     await page.getByRole('button', { name, exact: true }).click();
   }
-  await page.getByLabel('수정한 문항 수').fill('1');
-  await page.getByLabel('발견한 정답 오류 수').fill('1');
   await page.getByLabel('다음에도 사용할 의향').selectOption('미응답');
   await page.getByLabel('유료 사용 의향').selectOption('미응답');
   await page.getByRole('checkbox', { name: '구성표', exact: true }).check();
   const consent = page.getByRole('checkbox', { name: /내보내기에 동의/ });
   await consent.check();
-  await page.getByLabel('수정 전 정답 오류 수').fill('1');
+  for (const name of [
+    '수정한 문항 수',
+    '발견한 정답 오류 수',
+    '수정 전 정답 오류 수',
+    '수정 후 남은 정답 오류 수',
+  ]) {
+    const count = page.getByLabel(name, { exact: true });
+    await count.fill('29');
+    expect(await count.evaluate((field: HTMLInputElement) => field.validity.rangeOverflow)).toBe(
+      true,
+    );
+    await count.fill('28');
+    expect(await count.evaluate((field: HTMLInputElement) => field.validity.valid)).toBe(true);
+  }
   await page.getByLabel('수정 후 남은 정답 오류 수').fill('0');
   const exportResult = async () => {
     const [file] = await Promise.all([page.waitForEvent('download'), exportButton.click()]);
     return JSON.parse(await readFile((await file.path())!, 'utf8'));
   };
   expect((await exportResult()).comparison).toEqual({
-    beforeAnswerErrors: 1,
+    beforeAnswerErrors: 28,
     afterAnswerErrors: 0,
   });
   await consent.uncheck();
@@ -105,8 +133,8 @@ test('observer records first PDF time and omits comparison unless consent is act
   expect(result).toMatchObject({
     mode: 'mock',
     outcome: 'completed',
-    modifiedQuestions: 1,
-    answerErrors: 1,
+    modifiedQuestions: 28,
+    answerErrors: 28,
     blockedStages: ['blueprint'],
   });
   expect(result.firstPdfSeconds).toBe(result.stageSeconds.firstPdf);
@@ -116,7 +144,7 @@ test('observer records first PDF time and omits comparison unless consent is act
   await context.close();
   const saved = (number: string) =>
     readFile(testInfo.outputPath('observation-' + number + '.json'), 'utf8').then(JSON.parse);
-  expect((await saved('01')).comparison).toEqual({ beforeAnswerErrors: 1, afterAnswerErrors: 0 });
+  expect((await saved('01')).comparison).toEqual({ beforeAnswerErrors: 28, afterAnswerErrors: 0 });
   expect(await saved('02')).toEqual(result);
 });
 

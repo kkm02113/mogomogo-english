@@ -42,6 +42,7 @@ test('order parts and summary keep semantic underline, blank and uppercase label
   );
   const summary = examV2Schema.parse({ ...examFixture(), questions: [questionFixture('summary')] })
     .questions[0];
+  assert.equal(summary.typeId, 'summary');
   summary.data!.summary[0].style = 'underline';
   const question = toExamView(examV2Schema.parse({ ...examFixture(), questions: [summary] }))
     .questions[0];

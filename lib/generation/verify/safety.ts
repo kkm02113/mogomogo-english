@@ -1,8 +1,13 @@
 import type { PassageV2 } from '../../domain/exam-v2.ts';
+import { isVisualQuestionType } from '../../question-types/visual-data.ts';
+import { questionEvidenceText } from '../../domain/question-body.ts';
 import type { QuestionV2 } from '../../question-types/index.ts';
 const reference = /[①-⑤]|\b[1-5]\s*번|\boption\s*[1-5]\b/i;
 export function canPermute(question: QuestionV2, source?: PassageV2): boolean {
-  const body = question.segments ?? source?.segments;
+  const visual = isVisualQuestionType(question.typeId);
+  const body = visual
+    ? [{ text: questionEvidenceText(question) }]
+    : (question.segments ?? source?.segments);
   const order =
     question.typeId === 'order' ||
     question.typeId === 'long_order' ||
@@ -11,7 +16,7 @@ export function canPermute(question: QuestionV2, source?: PassageV2): boolean {
   const segments = [
     ...(body ?? []),
     ...(question.parts ?? []).flatMap((part) => part.segments),
-    ...(question.data?.summary ?? []),
+    ...(question.typeId === 'summary' ? (question.data?.summary ?? []) : []),
   ];
   // A/B/C labels name passage parts or summary blanks, never option positions.
   // Circled/slot markers and explicit numeric references still pin their choices.
@@ -19,7 +24,7 @@ export function canPermute(question: QuestionV2, source?: PassageV2): boolean {
     !!body &&
     (!question.parts || order) &&
     (!question.given || order) &&
-    (!question.data || summary) &&
+    (!question.data || summary || visual) &&
     !segments.some(
       (s) =>
         (s.mark && !(s.mark.kind === 'letter' && (order || summary))) || reference.test(s.text),

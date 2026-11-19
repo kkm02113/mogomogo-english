@@ -7,7 +7,7 @@ export function MockBlueprintScreen() {
   const { mockDraft, setMockDraft, count } = useWorkspace();
   const selected = mockDraft.rows.filter((row) => row.enabled);
   const presets: { id: MockPreset; label: string }[] = [
-    { id: 'full', label: '독해 전체 (지원 25/28)' },
+    { id: 'full', label: '독해 전체 (28문항)' },
     { id: 'hard', label: '고난도 (빈칸·순서·삽입)' },
     { id: 'custom', label: '직접 고르기' },
   ];
@@ -39,10 +39,6 @@ export function MockBlueprintScreen() {
       <p className="mock-count" role="status" data-status>
         선택 {selected.length}문항 · {selected.reduce((sum, row) => sum + row.points, 0)}점
       </p>
-      <p className="mock-help">
-        25번 도표와 27·28번 안내문은 지원 예정입니다. 현재 독해 전체는 25문항이며, 28문항 전체로
-        생성되지 않습니다.
-      </p>
       <div className="mock-blueprint-header" aria-hidden="true">
         <span>선택</span>
         <span>유형</span>
@@ -52,19 +48,13 @@ export function MockBlueprintScreen() {
       <div className="mock-blueprint-rows">
         {mockDraft.rows.map((row) => {
           const slot = mockSlots.find((item) => item.number === row.number)!;
-          const unavailable = !slot.typeId;
           return (
-            <div
-              data-blueprint-row={row.number}
-              key={row.number}
-              className={`mock-blueprint-row${unavailable ? ' is-unavailable' : ''}`}
-            >
+            <div data-blueprint-row={row.number} key={row.number} className="mock-blueprint-row">
               <label className="mock-row-number">
                 <input
                   type="checkbox"
                   aria-label={`${row.number}번 선택`}
                   checked={row.enabled}
-                  disabled={unavailable}
                   onChange={(event) =>
                     setMockDraft((draft) => ({
                       ...draft,
@@ -83,13 +73,11 @@ export function MockBlueprintScreen() {
               <div className="mock-row-type">
                 <strong>{slot.label}</strong>
                 <span>
-                  {unavailable
-                    ? '지원 예정'
-                    : slot.group
-                      ? row.number < 43
-                        ? '41~42번 지문 공유'
-                        : '43~45번 지문 공유'
-                      : '개별 지문 연결'}
+                  {slot.group
+                    ? row.number < 43
+                      ? '41~42번 지문 공유'
+                      : '43~45번 지문 공유'
+                    : '개별 지문 연결'}
                 </span>
               </div>
               <label className="mock-row-passage">
@@ -97,7 +85,7 @@ export function MockBlueprintScreen() {
                 <select
                   aria-label={`${row.number}번 지문`}
                   value={row.passageId}
-                  disabled={!row.enabled || unavailable}
+                  disabled={!row.enabled}
                   onChange={(event) =>
                     setMockDraft((draft) => updateRowPassage(draft, row.number, event.target.value))
                   }
@@ -115,7 +103,7 @@ export function MockBlueprintScreen() {
                 <select
                   aria-label={`${row.number}번 배점`}
                   value={row.points}
-                  disabled={!row.enabled || unavailable}
+                  disabled={!row.enabled}
                   onChange={(event) =>
                     setMockDraft((draft) => ({
                       ...draft,

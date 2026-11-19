@@ -20,9 +20,15 @@ export function finalize(request: GenerationRequest, results: UnitResult[]) {
   );
   for (const q of balanced.questions) {
     const source = request.passages.find((p) => p.id === q.passageId)!;
-    const { target, metrics, warnings: findings } = assessDifficulty(q, source, request.difficulty);
-    q.difficulty = { target, metrics, warnings: findings };
-    if (findings.length) warnings.push(warning(q.id, `난이도 지표 검토: ${findings.join(', ')}`));
+    if (q.typeId !== 'chart') {
+      const {
+        target,
+        metrics,
+        warnings: findings,
+      } = assessDifficulty(q, source, request.difficulty);
+      q.difficulty = { target, metrics, warnings: findings };
+      if (findings.length) warnings.push(warning(q.id, `난이도 지표 검토: ${findings.join(', ')}`));
+    }
     if (overlapIds.has(q.id)) warnings.push(warning(q.id, '다른 문항과 정답 근거가 겹칩니다.'));
     if (q.verification?.verdict === 'fail')
       q.verification = {

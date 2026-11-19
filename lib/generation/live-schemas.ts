@@ -22,6 +22,24 @@ const segments = array(
     mark: nullable(mark),
   }),
 );
+const typeData = {
+  anyOf: [
+    object({ summary: segments }),
+    object({
+      chart: object({
+        title: text,
+        unit: text,
+        rows: array(object({ label: text, value: { type: 'number' } })),
+      }),
+    }),
+    object({
+      notice: object({
+        title: text,
+        items: array(object({ label: text, value: text })),
+      }),
+    }),
+  ],
+};
 const question = object({
   stem: text,
   segments: nullable(segments),
@@ -34,7 +52,7 @@ const question = object({
   explanation: text,
   evidence: array(object({ quote: text, start: nullable(integer), end: nullable(integer) })),
   glosses: nullable(array(object({ term: text, meaning: text }))),
-  data: nullable(object({ summary: segments })),
+  data: nullable(typeData),
 });
 export const draftSchema = {
   name: 'draft_questions',

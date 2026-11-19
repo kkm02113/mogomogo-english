@@ -28,7 +28,7 @@ test('blueprint rejects invalid references, duplicates, unsupported types and in
   for (const slots of [
     [{ ...request.slots[0], passageId: 'missing' }],
     [request.slots[0], { ...request.slots[0], number: 19 }],
-    [{ ...request.slots[0], typeId: 'chart' }],
+    [{ ...request.slots[0], typeId: 'not_a_type' }],
     [{ ...request.slots[0], groupId: 'g' }],
     Array.from({ length: 61 }, (_, i) => ({ ...request.slots[0], id: `q${i}`, number: i + 1 })),
   ])
