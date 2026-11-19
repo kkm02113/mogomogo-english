@@ -1,4 +1,17 @@
+.workspace-action-dock {
+  display: grid;
+  gap: 8px;
+}
+.workspace-action-hint {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
 @media (max-width: 1023px) {
+  html:has(.workspace-action-dock) {
+    scroll-padding-bottom: calc(192px + env(safe-area-inset-bottom));
+  }
   .workspace {
     padding-bottom: 104px;
   }
@@ -15,7 +28,7 @@
     align-items: center;
     justify-content: center;
   }
-  .workspace-app:has(.workspace [data-primary])::after {
+  .workspace-app:has(.workspace [data-primary]):not(:has(.workspace-action-dock))::after {
     content: '';
     position: fixed;
     left: 0;
@@ -25,6 +38,21 @@
     background: var(--card);
     border-top: 1px solid var(--border);
     z-index: 30;
+  }
+  .workspace .workspace-action-dock {
+    position: fixed;
+    inset-inline: 0;
+    bottom: calc(var(--mobile-tabs-height) + env(safe-area-inset-bottom));
+    z-index: 35;
+    padding: 10px 16px 12px;
+    background: var(--card);
+    border-top: 1px solid var(--border);
+  }
+  .workspace .workspace-action-dock [data-primary] {
+    position: static;
+    width: 100%;
+    min-width: 0;
+    white-space: normal;
   }
   .create-grid {
     grid-template-columns: 1fr;

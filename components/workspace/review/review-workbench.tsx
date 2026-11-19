@@ -16,6 +16,7 @@ import { ReviewFilters } from './review-filters';
 import { ReviewSummary } from './review-summary';
 import { ReviewConfirmationDialog, type ReviewConfirmation } from './review-confirmation';
 import { useReviewKeyboard } from './use-review-keyboard';
+import { useMobileWorkspace } from '../use-mobile-workspace';
 
 export type ReviewWorkbenchProps = {
   exam: Exam;
@@ -46,6 +47,7 @@ export function ReviewWorkbench({
   busy,
   canOutput,
 }: ReviewWorkbenchProps) {
+  const mobile = useMobileWorkspace();
   const [confirmation, setConfirmation] = useState<ReviewConfirmation | null>(null);
   const filtered = useMemo(() => filterQuestions(exam, prefs), [exam, prefs]);
   const modifiedIds = modifiedQuestionIds(exam, prefs.modifiedIds);
@@ -73,15 +75,19 @@ export function ReviewWorkbench({
     };
   }, [current, prefs.activeId, onPrefs]);
 
-  const select = (id: string) => {
-    onPrefs({ activeId: id });
+  const focusReading = () => {
     requestAnimationFrame(() => {
-      document.getElementById('review-reading-heading')?.focus({ preventScroll: true });
+      document.getElementById('review-reading-heading')?.focus({ preventScroll: !mobile });
     });
   };
-  const changeFilters = (patch: Partial<ReviewPrefs>) => {
+  const select = (id: string) => {
+    onPrefs({ activeId: id });
+    focusReading();
+  };
+  const changeFilters = (patch: Partial<ReviewPrefs>, focusResult = false) => {
     const next = filterQuestions(exam, { ...prefs, ...patch });
     onPrefs({ ...patch, activeId: next[0]?.id || '' });
+    if (mobile && focusResult && next.length) focusReading();
   };
   const edit = (open: boolean) => {
     if (!current) return;
@@ -132,30 +138,87 @@ export function ReviewWorkbench({
           : nextId
             ? '다음 문항'
             : '검토할 문항 찾기';
+  const reason =
+    !current || busy
+      ? ''
+      : !current.reviewed && !validQuestion(current)
+        ? '빈 항목, 중복 보기 또는 문항 형식을 확인해 주세요.'
+        : current.reviewed && pendingWarnings
+          ? '이 문항의 미확인 경고를 확인한 뒤 계속할 수 있어요.'
+          : '';
   function advance() {
-    if (!current) changeFilters({ status: 'all', type: 'all', passageId: 'all' });
+    if (!current) changeFilters({ status: 'all', type: 'all', passageId: 'all' }, true);
     else if (!current.reviewed) review();
     else if (pendingWarnings) return;
     else if (canOutput) onOutput();
     else if (nextId) select(nextId);
     else
-      changeFilters({
-        status: (exam.qualityWarnings || []).some((w) => !w.acknowledgedAt)
-          ? 'warnings'
-          : 'unreviewed',
-        type: 'all',
-        passageId: 'all',
-      });
+      changeFilters(
+        {
+          status: (exam.qualityWarnings || []).some((w) => !w.acknowledgedAt)
+            ? 'warnings'
+            : 'unreviewed',
+          type: 'all',
+          passageId: 'all',
+        },
+        true,
+      );
   }
   function confirm(action: ReviewConfirmation) {
     if (action.kind === 'review') onBulkReview(action.ids);
     else if (action.kind === 'delete') onDelete(action.ids);
     else onRegenerate(action.ids);
   }
-  return (
-    <div className="review-workbench">
+  const filters = (
+    <>
       <ReviewSummary exam={exam} modifiedIds={prefs.modifiedIds} />
       <ReviewFilters exam={exam} prefs={prefs} onChange={changeFilters} />
+    </>
+  );
+  const bulk = (
+    <ReviewBulkActions
+      ids={ids}
+      selectedIds={selectedIds}
+      candidates={candidates}
+      busy={busy}
+      sample={exam.sample}
+      onPrefs={onPrefs}
+      onConfirm={requestConfirmation}
+    />
+  );
+  const itemActions = current && (
+    <div className="review-item-actions">
+      <label>
+        <input
+          type="checkbox"
+          checked={selectedIds.includes(current.id)}
+          disabled={busy}
+          onChange={(e) =>
+            onPrefs({
+              selectedIds: e.target.checked
+                ? [...new Set([...selectedIds, current.id])]
+                : selectedIds.filter((id) => id !== current.id),
+            })
+          }
+        />
+        현재 문항 선택
+      </label>
+      <Button variant="ghost" disabled={busy} onClick={() => onCopy(current)}>
+        <Copy size={17} />
+        문항 복사
+      </Button>
+      <Button variant="ghost" disabled={busy} onClick={() => requestRegeneration([current.id])}>
+        <RefreshCw size={17} />
+        예시 문항 다시 만들기
+      </Button>
+      <Button variant="ghost" disabled>
+        문제은행 준비 중
+      </Button>
+    </div>
+  );
+  return (
+    <div className="review-workbench">
+      {!mobile && filters}
       <ReviewNavigation
         exam={exam}
         current={current}
@@ -165,49 +228,10 @@ export function ReviewWorkbench({
         nextId={nextId}
         onSelect={select}
       />
-      <ReviewBulkActions
-        ids={ids}
-        selectedIds={selectedIds}
-        candidates={candidates}
-        busy={busy}
-        sample={exam.sample}
-        onPrefs={onPrefs}
-        onConfirm={requestConfirmation}
-      />
+      {!mobile && bulk}
+      {!mobile && itemActions}
       {current ? (
         <>
-          <div className="review-item-actions">
-            <label>
-              <input
-                type="checkbox"
-                checked={selectedIds.includes(current.id)}
-                disabled={busy}
-                onChange={(e) =>
-                  onPrefs({
-                    selectedIds: e.target.checked
-                      ? [...new Set([...selectedIds, current.id])]
-                      : selectedIds.filter((id) => id !== current.id),
-                  })
-                }
-              />
-              현재 문항 선택
-            </label>
-            <Button variant="ghost" disabled={busy} onClick={() => onCopy(current)}>
-              <Copy size={17} />
-              문항 복사
-            </Button>
-            <Button
-              variant="ghost"
-              disabled={busy}
-              onClick={() => requestRegeneration([current.id])}
-            >
-              <RefreshCw size={17} />
-              예시 문항 다시 만들기
-            </Button>
-            <Button variant="ghost" disabled>
-              문제은행 준비 중
-            </Button>
-          </div>
           {!ids.includes(current.id) && (
             <p className="review-help" role="status">
               현재 문항의 검토 상태가 바뀌었습니다. 경고 확인 후 다음 문항으로 이동하세요.
@@ -236,31 +260,36 @@ export function ReviewWorkbench({
           조건에 맞는 문항이 없습니다. 필터를 바꾸거나 조건을 초기화해 주세요.
         </div>
       )}
+      {mobile && itemActions}
+      {mobile && filters}
+      {mobile && bulk}
       <p className="review-shortcuts">
         J/K 이전·다음 · E 편집 · Space 검토 완료 · R 예시로 다시 만들기. 입력 중에는 단축키가
         작동하지 않습니다. 장문은 묶음 단위로 다시 만듭니다.
       </p>
       <div className="review-bottom">
-        <p>모든 문항의 검토와 경고 확인 뒤 출력할 수 있습니다.</p>
-        <Button
-          data-primary
-          disabled={
-            busy ||
-            (!!current &&
-              ((!current.reviewed && !validQuestion(current)) ||
-                (current.reviewed && pendingWarnings)))
-          }
-          onClick={advance}
-        >
-          {busy ? (
-            <>
-              <LoaderCircle className="spin" size={18} />
-              예시 문항 생성 중…
-            </>
-          ) : (
-            primary
+        <div className="workspace-action-dock">
+          {!!reason && (
+            <p className="workspace-action-hint" id="review-action-reason" role="status">
+              {reason}
+            </p>
           )}
-        </Button>
+          <Button
+            data-primary
+            disabled={busy || !!reason}
+            aria-describedby={reason ? 'review-action-reason' : undefined}
+            onClick={advance}
+          >
+            {busy ? (
+              <>
+                <LoaderCircle className="spin" size={18} />
+                예시 문항 생성 중…
+              </>
+            ) : (
+              primary
+            )}
+          </Button>
+        </div>
       </div>
       <ReviewConfirmationDialog
         action={confirmation}

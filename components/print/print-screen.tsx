@@ -65,20 +65,31 @@ function ReadyPrintScreen({ exam }: { exam: Exam }) {
           <h1>출력 미리보기</h1>
           <p>{exam.title} · 화면에 표시한 PDF를 그대로 다운로드합니다.</p>
         </div>
-        <Button
-          data-primary
-          disabled={!!printError || !pdf.current?.ready}
-          aria-busy={loading}
-          aria-describedby={loading || printError ? 'print-download-status' : undefined}
-          onClick={pdf.download}
-        >
-          {loading ? (
-            <LoaderCircle className="spin" size={18} aria-hidden="true" />
-          ) : (
-            <Download size={18} aria-hidden="true" />
+        <div className="workspace-action-dock print-download-dock">
+          {(loading || printError) && (
+            <p
+              className="workspace-action-hint"
+              id="print-download-status"
+              role={printError ? 'alert' : 'status'}
+            >
+              {printError || 'PDF 미리보기를 준비하고 있습니다.'}
+            </p>
           )}
-          PDF 다운로드
-        </Button>
+          <Button
+            data-primary
+            disabled={!!printError || !pdf.current?.ready}
+            aria-busy={loading}
+            aria-describedby={loading || printError ? 'print-download-status' : undefined}
+            onClick={pdf.download}
+          >
+            {loading ? (
+              <LoaderCircle className="spin" size={18} aria-hidden="true" />
+            ) : (
+              <Download size={18} aria-hidden="true" />
+            )}
+            PDF 다운로드
+          </Button>
+        </div>
       </header>
       <Tabs
         value={variant}
@@ -91,6 +102,31 @@ function ReadyPrintScreen({ exam }: { exam: Exam }) {
         </TabsList>
       </Tabs>
       <div className="print-layout">
+        <div className="print-pages-panel">
+          <div className="pdf-scroll" aria-busy={loading}>
+            {printError ? (
+              <div className="print-preview-unavailable">
+                {error ? (
+                  <p>인쇄 설정을 확인하면 미리보기가 다시 표시됩니다.</p>
+                ) : (
+                  <Button variant="outline" onClick={pdf.retry}>
+                    다시 시도
+                  </Button>
+                )}
+              </div>
+            ) : (
+              pdf.current?.bytes && (
+                <PdfPages
+                  key={`${pdf.key}/${pdf.zoom}`}
+                  bytes={pdf.current.bytes}
+                  zoom={pdf.zoom}
+                  onReady={() => pdf.updateReady(true)}
+                  onError={() => pdf.updateReady(false)}
+                />
+              )
+            )}
+          </div>
+        </div>
         <aside className="print-sidebar" aria-label="출력 설정">
           <PrintOptions value={options} onChange={(value) => update({ ...value, variant })} />
           <label className="preview-zoom">
@@ -116,37 +152,6 @@ function ReadyPrintScreen({ exam }: { exam: Exam }) {
             않습니다.
           </p>
         </aside>
-        <div className="print-pages-panel">
-          {printError ? (
-            <div className="preview-status" role="alert">
-              <p id="print-download-status">{printError}</p>
-              {!error && (
-                <Button variant="outline" onClick={pdf.retry}>
-                  다시 시도
-                </Button>
-              )}
-            </div>
-          ) : (
-            <>
-              {!pdf.current?.ready && (
-                <p className="preview-status" id="print-download-status" role="status">
-                  PDF 미리보기를 준비하고 있습니다.
-                </p>
-              )}
-              <div className="pdf-scroll" aria-busy={!pdf.current?.ready}>
-                {pdf.current?.bytes && (
-                  <PdfPages
-                    key={`${pdf.key}/${pdf.zoom}`}
-                    bytes={pdf.current.bytes}
-                    zoom={pdf.zoom}
-                    onReady={() => pdf.updateReady(true)}
-                    onError={() => pdf.updateReady(false)}
-                  />
-                )}
-              </div>
-            </>
-          )}
-        </div>
       </div>
     </section>
   );
