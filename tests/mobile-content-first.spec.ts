@@ -61,6 +61,29 @@ test('mobile review shows the question before filters and keeps blocked review g
   await aboveButton(finish, page.locator('#review-action-reason'));
 });
 
+test('mobile review brings the reader into view after finding a question or resetting filters', async ({
+  page,
+}) => {
+  await openSample(page);
+  const status = page.getByLabel('검토 상태', { exact: true });
+  const heading = page.locator('#review-reading-heading');
+  await status.focus();
+  await status.selectOption('warnings');
+  await expect(status).toBeFocused();
+  await expect(heading).toHaveCount(0);
+  await page.getByRole('button', { name: '조건 초기화', exact: true }).click();
+  await expect(heading).toBeFocused();
+  await expect(heading).toBeInViewport();
+
+  await page.getByLabel('문항 유형', { exact: true }).selectOption('topic');
+  await page.getByRole('button', { name: '검토 완료', exact: true }).click();
+  await page.getByRole('button', { name: '검토할 문항 찾기', exact: true }).click();
+  await expect(page.getByRole('region', { name: '문항 본문' })).toContainText('2번');
+  await expect(heading).toBeFocused();
+  await expect(heading).toBeInViewport();
+  await capture(page, '05-review-found-question');
+});
+
 test('mobile output shows the real PDF before settings and explains blocked download', async ({
   page,
 }) => {

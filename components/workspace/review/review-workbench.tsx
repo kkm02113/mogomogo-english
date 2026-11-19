@@ -75,15 +75,19 @@ export function ReviewWorkbench({
     };
   }, [current, prefs.activeId, onPrefs]);
 
-  const select = (id: string) => {
-    onPrefs({ activeId: id });
+  const focusReading = () => {
     requestAnimationFrame(() => {
       document.getElementById('review-reading-heading')?.focus({ preventScroll: !mobile });
     });
   };
-  const changeFilters = (patch: Partial<ReviewPrefs>) => {
+  const select = (id: string) => {
+    onPrefs({ activeId: id });
+    focusReading();
+  };
+  const changeFilters = (patch: Partial<ReviewPrefs>, focusResult = false) => {
     const next = filterQuestions(exam, { ...prefs, ...patch });
     onPrefs({ ...patch, activeId: next[0]?.id || '' });
+    if (mobile && focusResult && next.length) focusReading();
   };
   const edit = (open: boolean) => {
     if (!current) return;
@@ -143,19 +147,22 @@ export function ReviewWorkbench({
           ? '이 문항의 미확인 경고를 확인한 뒤 계속할 수 있어요.'
           : '';
   function advance() {
-    if (!current) changeFilters({ status: 'all', type: 'all', passageId: 'all' });
+    if (!current) changeFilters({ status: 'all', type: 'all', passageId: 'all' }, true);
     else if (!current.reviewed) review();
     else if (pendingWarnings) return;
     else if (canOutput) onOutput();
     else if (nextId) select(nextId);
     else
-      changeFilters({
-        status: (exam.qualityWarnings || []).some((w) => !w.acknowledgedAt)
-          ? 'warnings'
-          : 'unreviewed',
-        type: 'all',
-        passageId: 'all',
-      });
+      changeFilters(
+        {
+          status: (exam.qualityWarnings || []).some((w) => !w.acknowledgedAt)
+            ? 'warnings'
+            : 'unreviewed',
+          type: 'all',
+          passageId: 'all',
+        },
+        true,
+      );
   }
   function confirm(action: ReviewConfirmation) {
     if (action.kind === 'review') onBulkReview(action.ids);
