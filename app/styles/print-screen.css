@@ -15,6 +15,10 @@
 .print-heading p {
   overflow-wrap: anywhere;
 }
+.print-download-dock {
+  max-width: 340px;
+  justify-items: end;
+}
 .print-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 320px;
@@ -37,6 +41,9 @@
 .print-screen .pdf-scroll {
   height: 70dvh;
   min-height: 320px;
+}
+.print-preview-unavailable {
+  padding: 16px;
 }
 .print-screen .print-options {
   max-height: none;
@@ -76,6 +83,10 @@
   width: 100%;
 }
 @media (max-width: 1023px) {
+  .print-download-dock {
+    max-width: none;
+    justify-items: stretch;
+  }
   .print-heading {
     display: block;
   }
@@ -93,6 +104,7 @@
   }
   .print-screen .pdf-scroll {
     height: 65dvh;
+    overscroll-behavior-y: auto;
   }
   .print-screen [role='tab'] {
     padding: 8px 10px;

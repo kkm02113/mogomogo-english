@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { ArrowLeft, ArrowRight, Info, LoaderCircle } from 'lucide-react';
+import { ArrowLeft, ArrowRight, LoaderCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { wizardSteps } from '@/lib/mock-exam/catalog';
 import { validatePassages, validateBlueprint } from '@/lib/mock-exam/request';
@@ -91,17 +91,6 @@ export function CreateScreen() {
       )}
       {index === 1 && <MockBlueprintScreen />}
       {index === 2 && <MockConfirmScreen />}
-      {!!errors.length && (
-        <div className="mock-feedback" id="mock-step-issues" role="status">
-          <Info size={20} />
-          <div>
-            {errors.slice(0, 3).map((error) => (
-              <p key={error}>{error}</p>
-            ))}
-            {errors.length > 3 && <p>외 {errors.length - 3}개 항목을 확인해 주세요.</p>}
-          </div>
-        </div>
-      )}
       <div className="mock-step-actions">
         {index > 0 ? (
           <Button variant="outline" disabled={busy} onClick={() => go(index - 1)}>
@@ -110,24 +99,25 @@ export function CreateScreen() {
         ) : (
           <span />
         )}
-        {index < 2 ? (
-          <Button
-            data-primary
-            disabled={!!errors.length || busy}
-            aria-describedby={errors.length ? 'mock-step-issues' : undefined}
-            onClick={() => go(index + 1)}
-          >
-            {index === 0 ? '구성표로' : '확인으로'} <ArrowRight size={18} />
-          </Button>
-        ) : (
+        <div className="workspace-action-dock">
+          {errors.length > 0 && (
+            <p className="workspace-action-hint" id="mock-step-issues" role="status">
+              {errors[0]}
+              {errors.length > 1 && ` 외 ${errors.length - 1}개`}
+            </p>
+          )}
           <Button
             data-primary
             disabled={!!errors.length || busy}
             aria-busy={busy}
             aria-describedby={errors.length ? 'mock-step-issues' : undefined}
-            onClick={generate}
+            onClick={index < 2 ? () => go(index + 1) : generate}
           >
-            {busy ? (
+            {index < 2 ? (
+              <>
+                {index === 0 ? '구성표로' : '확인으로'} <ArrowRight size={18} />
+              </>
+            ) : busy ? (
               <>
                 <LoaderCircle className="spin" size={18} aria-hidden="true" /> 예시 문항 생성 중
               </>
@@ -137,7 +127,7 @@ export function CreateScreen() {
               '로그인하고 생성'
             )}
           </Button>
-        )}
+        </div>
       </div>
       <div className="sr-only" role="status">
         {busy ? '합성 예시 문항을 생성하고 검증하고 있습니다.' : ''}

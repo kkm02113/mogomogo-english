@@ -307,6 +307,10 @@
   overflow-wrap: anywhere;
   font-size: 14px;
 }
+.review-workbench .review-bottom > .workspace-action-dock {
+  margin-inline-start: auto;
+  justify-items: end;
+}
 @media (max-width: 1023px) {
   .review-workspace-heading {
     flex-wrap: wrap;
@@ -363,6 +367,9 @@
   }
   .review-workbench .review-bottom {
     padding-bottom: 24px;
+  }
+  .review-workbench .review-bottom > .workspace-action-dock {
+    justify-items: stretch;
   }
 }
 
