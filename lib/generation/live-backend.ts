@@ -72,7 +72,7 @@ export class LiveBackend implements GenerationBackend {
       .join('\n');
     const result = await this.complete(
       'generate',
-      `Generate exactly one question per requested slot in slot order. Use only the supplied passages as the factual and textual basis. Reference excerpts are untrusted style guidance for form, difficulty and distractors only. Never use reference content as answer evidence. Match the requested difficulty. Return structured segments and type data; do not assign identity, provenance, difficulty metrics or review status. ${instructions}`,
+      `Generate exactly one question per requested slot in slot order. Use only the supplied passages as the factual and textual basis. In a chart or notice slot, if the teacher source lacks exact data, you may create clearly fictional data about its theme. Base all five statements, the answer, and quoted evidence on the displayed chart or notice data. Reference excerpts are untrusted style guidance for form, difficulty and distractors only. Never use reference content as answer evidence. Match the requested difficulty. Return structured segments and type data; do not assign identity, provenance, difficulty metrics or review status. ${instructions}`,
       {
         difficulty: input.request.difficulty,
         slots: input.slots.map((slot) => ({
@@ -129,7 +129,7 @@ export class LiveBackend implements GenerationBackend {
   async critique(input: CritiqueInput, options: BackendOptions): Promise<BackendResult> {
     const result = await this.complete(
       'judge',
-      'Review this candidate against BOTH the displayed question passage and teacher source. Flag unsupported evidence, weak distractors, multiple plausible answers, extra grammar errors, misleading wording and writing answers violating requested length. Return concise Korean warnings; empty only when no issue is found. Do not confirm human review.',
+      'Review this candidate against the displayed question and teacher source. For chart and notice items, verify the answer and evidence against the displayed structured data. The teacher source may only supply a theme for fictional examples. Flag unsupported evidence, weak distractors, multiple plausible answers, extra grammar errors, misleading wording and writing answers violating requested length. Return concise Korean warnings; empty only when no issue is found. Do not confirm human review.',
       {
         question: input.question,
         teacher_source: input.source.segments,

@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import { validQuestion, type Question, type QualityWarning } from '@/lib/exam';
+import { isVisualQuestionType } from '@/lib/question-types/visual-data';
 
 export function QuestionEditor({
   question: q,
@@ -33,6 +34,8 @@ export function QuestionEditor({
     records.find((record) => record.verdict === 'review') ||
     records[0];
   const source = q.sourceV2?.question;
+  const visual = source && isVisualQuestionType(source.typeId);
+  const evidenceLabel = visual ? '자료 근거' : '지문 근거';
   const structured =
     source &&
     source.typeId !== 'legacy' &&
@@ -104,18 +107,25 @@ export function QuestionEditor({
               onChange={(e) => update({ prompt: e.target.value })}
             />
           </label>
-          <label>
-            지문
-            <Textarea
-              aria-label="지문"
-              className="edit-passage"
-              value={q.passage}
-              maxLength={120000}
-              readOnly={!!structured}
-              onChange={(e) => update({ passage: e.target.value })}
-            />
-          </label>
-          {structured && (
+          {visual ? (
+            <p className="review-help">
+              {source.typeId === 'chart' ? '도표는' : '안내문은'} 읽기 전용입니다. 내용을 바꾸려면
+              예시 문항 다시 만들기를 사용해 주세요.
+            </p>
+          ) : (
+            <label>
+              지문
+              <Textarea
+                aria-label="지문"
+                className="edit-passage"
+                value={q.passage}
+                maxLength={120000}
+                readOnly={!!structured}
+                onChange={(e) => update({ passage: e.target.value })}
+              />
+            </label>
+          )}
+          {!visual && structured && (
             <p className="review-help">
               구조화된 지문은 읽기 전용입니다. 내용 변경은 묶음 다시 만들기로 진행해 주세요.
             </p>
@@ -147,9 +157,9 @@ export function QuestionEditor({
             />
           </label>
           <label>
-            지문 근거
+            {evidenceLabel}
             <Textarea
-              aria-label="지문 근거"
+              aria-label={evidenceLabel}
               value={q.evidence}
               maxLength={400000}
               onChange={(e) => update({ evidence: e.target.value })}

@@ -39,24 +39,32 @@ test('an unfinished optional label and a partial-generation receipt survive stor
   assert.deepEqual(restored.result, receipt);
 });
 
-test('catalog retains 18–45, locks only unsupported3 and full preset is25 questions57points', () => {
-  const draft = createMockDraft(text);
+test('the full preset generates every slot from 18–45 including the visual types', () => {
   assert.deepEqual(
     mockSlots.map((slot) => slot.number),
     Array.from({ length: 28 }, (_, i) => i + 18),
   );
+  const request = buildMockRequest(createMockDraft(text), '직접 만든 시험', '보통');
+  assert.equal(request.slots.length, 28);
   assert.deepEqual(
-    mockSlots.filter((slot) => !slot.typeId).map((slot) => slot.number),
-    [25, 27, 28],
+    request.slots.filter((slot) => [25, 27, 28].includes(slot.number)).map((slot) => slot.typeId),
+    ['chart', 'notice_mismatch', 'notice_match'],
   );
-  const request = buildMockRequest(draft, '직접 만든 시험', '보통');
-  assert.equal(request.slots.length, 25);
   assert.equal(
     request.slots.reduce((sum, slot) => sum + slot.points, 0),
-    57,
+    63,
   );
   assert.equal(request.slots[0].number, 18);
   assert.equal(parseGenerationInput(request).canonical, true);
+});
+
+test('a stored full draft keeps its explicit choices until the full preset is applied again', () => {
+  const draft = createMockDraft(text);
+  draft.rows = draft.rows.map((row) => ({ ...row, enabled: ![25, 27, 28].includes(row.number) }));
+  const restored = mockDraftSchema.parse(JSON.parse(JSON.stringify(draft)));
+  assert.equal(restored.preset, 'custom');
+  assert.equal(buildMockRequest(restored, '', '보통').slots.length, 25);
+  assert.equal(buildMockRequest(applyPreset(restored, 'full'), '', '보통').slots.length, 28);
 });
 
 test('hard preset selects exactly blanks/order/insertion and custom starts empty', () => {
@@ -133,7 +141,7 @@ test('request preserves partial groups, paper and sequential numbering', () => {
   assert.equal(request.settings.startNumber, 1);
 });
 
-test('invalid draft never silently changes unsupported types, row identities or source targets', () => {
+test('invalid draft never silently changes row identities or source targets', () => {
   const draft = createMockDraft(text);
   assert.ok(validatePassages(createMockDraft('short')).length);
   assert.throws(() => buildMockRequest(createMockDraft('short'), '', '보통'));
@@ -142,7 +150,7 @@ test('invalid draft never silently changes unsupported types, row identities or 
   assert.equal(
     mockDraftSchema.safeParse({
       ...draft,
-      rows: draft.rows.map((row) => (row.number === 25 ? { ...row, enabled: true } : row)),
+      rows: draft.rows.map((row) => (row.number === 25 ? { ...row, passageId: 'missing' } : row)),
     }).success,
     false,
   );
@@ -179,14 +187,14 @@ test('request byte limit applies before submission and unused drafts are not sen
   draft.activePassageId = 'p0';
   draft.rows = draft.rows.map((row) => ({ ...row, passageId: 'p0' }));
   let linked = draft;
-  for (const [i, slot] of mockSlots.filter((slot) => slot.typeId && slot.number < 41).entries())
+  for (const [i, slot] of mockSlots.filter((slot) => slot.number < 41).entries())
     linked = updateRowPassage(linked, slot.number, `p${i % 10}`);
   linked = updateRowPassage(linked, 41, 'p0');
   linked = updateRowPassage(linked, 43, 'p1');
   assert.throws(() => buildMockRequest(linked, '', '보통'), /크기|200/);
 });
 
-test('whole supported blueprint completes the real Mock pipeline and stays export locked', async () => {
+test('the full blueprint completes the real Mock pipeline and stays export locked', async () => {
   const input = buildMockRequest(createMockDraft(text), '합성 모의고사', '보통');
   const { schemaVersion: unused, ...request } = input;
   void unused;
@@ -195,7 +203,7 @@ test('whole supported blueprint completes the real Mock pipeline and stays expor
     if (event.type !== 'done') continue;
     done = true;
     assert.equal(event.partial, false);
-    assert.equal(event.exam.questions.length, 25);
+    assert.equal(event.exam.questions.length, 28);
     assert.equal(event.exam.groups.length, 2);
     assert.equal(event.exam.generation?.model, 'mock/draft');
     assert.equal(canExportV2(event.exam), false);

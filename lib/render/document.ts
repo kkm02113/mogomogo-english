@@ -1,16 +1,25 @@
 import { examV2Schema, type ExamV2 } from '../domain/exam-v2.ts';
 import { effectiveSegments } from '../domain/question-body.ts';
 import type { QuestionV2 } from '../question-types/index.ts';
+import { isVisualQuestionType } from '../question-types/visual-data.ts';
 import { layoutProfileSchema, neutralPrintTextSchema, type LayoutProfile } from './profile.ts';
 import { segmentRuns, samePlainBody } from './segments.ts';
-import type { RenderBlock, RenderDocument, RenderParagraph, RenderVariant } from './types.ts';
+import type {
+  RenderBlock,
+  RenderDocument,
+  RenderParagraph,
+  RenderTextRole,
+  RenderVariant,
+} from './types.ts';
 
-const paragraph = (role: RenderParagraph['role'], text: string): RenderParagraph => ({
+const paragraph = (role: RenderTextRole, text: string): RenderParagraph => ({
   role,
   runs: [{ text }],
 });
-const ordered = (question: QuestionV2) =>
-  question.typeId === 'order' || question.typeId === 'long_order';
+const hasPassageBody = (question: QuestionV2) =>
+  question.typeId !== 'order' &&
+  question.typeId !== 'long_order' &&
+  !isVisualQuestionType(question.typeId);
 
 function questionParagraphs(
   question: QuestionV2,
@@ -28,25 +37,41 @@ function questionParagraphs(
       ...(profile.points.format !== 'none' ? { points: question.points } : {}),
     },
   ];
-  if (question.given !== undefined) paragraphs.push(paragraph('given', question.given));
-  if (!ordered(question) && !omitCommon)
-    paragraphs.push({ role: 'body', runs: segmentRuns(effectiveSegments(question, passage)) });
-  for (const part of question.parts || [])
+  if (question.typeId === 'chart') {
+    const { chart } = question.data;
     paragraphs.push({
-      role: 'part',
-      runs: [{ text: `(${part.label}) ` }, ...segmentRuns(part.segments)],
+      role: 'chart',
+      runs: [],
+      data: {
+        ...chart,
+        rows: chart.rows.map((row) => ({ ...row, displayValue: String(row.value) })),
+      },
     });
-  if (question.data?.summary)
-    paragraphs.push({ role: 'summary', runs: segmentRuns(question.data.summary, 'upper') });
-  question.choices.forEach((choice, index) => {
+  } else if (question.typeId === 'notice_mismatch' || question.typeId === 'notice_match') {
+    paragraphs.push({ role: 'notice', runs: [], data: question.data.notice });
+  } else {
+    if (question.given !== undefined) paragraphs.push(paragraph('given', question.given));
+    if (hasPassageBody(question) && !omitCommon)
+      paragraphs.push({ role: 'body', runs: segmentRuns(effectiveSegments(question, passage)) });
+    for (const part of question.parts || [])
+      paragraphs.push({
+        role: 'part',
+        runs: [{ text: `(${part.label}) ` }, ...segmentRuns(part.segments)],
+      });
+    if (question.data?.summary)
+      paragraphs.push({ role: 'summary', runs: segmentRuns(question.data.summary, 'upper') });
+  }
+  const choices = question.choices.map((choice, index) => {
     const marker =
       profile.choices.marker === 'circled'
         ? '①②③④⑤'[index]
         : profile.choices.marker === 'alpha'
           ? 'ABCDE'[index]
           : `(${index + 1})`;
-    paragraphs.push(paragraph('choice', `${marker} ${choice}`));
+    return `${marker} ${choice}`;
   });
+  if (question.typeId === 'chart') paragraphs.push(paragraph('body', choices.join(' ')));
+  else for (const choice of choices) paragraphs.push(paragraph('choice', choice));
   if (!question.choices.length) paragraphs.push(paragraph('answer', ''));
   for (const gloss of question.glosses || [])
     paragraphs.push(paragraph('gloss', `* ${gloss.term}: ${gloss.meaning}`));
@@ -99,7 +124,7 @@ export function prepareRenderDocument(
       exam.questions.some(
         (member) =>
           group.questionIds.includes(member.id) &&
-          !ordered(member) &&
+          hasPassageBody(member) &&
           samePlainBody(effectiveSegments(member, passage), passage.segments),
       );
     const continuing = group && previousGroup === group.id;
@@ -122,6 +147,7 @@ export function prepareRenderDocument(
     const omit = !!(
       common &&
       passage &&
+      hasPassageBody(question) &&
       samePlainBody(effectiveSegments(question, passage), passage.segments)
     );
     block.paragraphs.push(

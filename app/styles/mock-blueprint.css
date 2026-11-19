@@ -37,9 +37,6 @@
 .mock-row-points > span {
   display: none;
 }
-.mock-blueprint-row.is-unavailable {
-  background: var(--secondary);
-}
 .mock-blueprint-row :disabled {
   opacity: 1;
   color: var(--muted-foreground);

@@ -7,6 +7,8 @@ import type {
 } from '../contracts/generation.ts';
 import { examV2Schema, type ExamV2 } from '../domain/exam-v2.ts';
 import type { QuestionV2 } from '../question-types/index.ts';
+import { isVisualQuestionType } from '../question-types/visual-data.ts';
+import { questionEvidenceText } from '../domain/question-body.ts';
 import { projectQuestion } from '../domain/question-view.ts';
 import { checkQuestionEvidence } from './quality.ts';
 import { verifyQuestion } from './verify/index.ts';
@@ -117,7 +119,9 @@ export async function generateUnit(
                 ? 'grammar'
                 : 'topic',
         },
-        source.segments.map((s) => s.text).join(''),
+        isVisualQuestionType(question.typeId)
+          ? questionEvidenceText(question)
+          : source.segments.map((s) => s.text).join(''),
       );
       if (checks.length)
         warnings.push(warning(question.id, [...new Set(checks.map((w) => w.reason))].join(' ')));

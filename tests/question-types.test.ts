@@ -3,8 +3,11 @@ import assert from 'node:assert/strict';
 import { registry, questionSchema } from '../lib/question-types/index.ts';
 import { nativeTypeIds, questionFixture, invalidFixtures } from './fixtures/question-v2.ts';
 
-test('the registry covers the twenty unique W2 types and defers chart/notice types', () => {
-  assert.deepEqual(Object.keys(registry).sort(), [...nativeTypeIds].sort());
+test('the registry covers all W2 and W2b types', () => {
+  assert.deepEqual(
+    Object.keys(registry).sort(),
+    [...nativeTypeIds, 'chart', 'notice_match', 'notice_mismatch'].sort(),
+  );
   for (const definition of Object.values(registry)) {
     assert.ok(definition.stemTemplate.trim());
     assert.ok(definition.promptFragment.trim());
