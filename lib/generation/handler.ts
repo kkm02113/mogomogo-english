@@ -1,4 +1,3 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
 import { readBody, jsonResponse, failure, ApiError } from '../http.ts';
 import type { ReferenceHit } from '../references/types';
 import type { GenerationBackend } from '../contracts/generation.ts';
@@ -7,20 +6,20 @@ import { examV2Schema } from '../domain/exam-v2.ts';
 import { MockGenerator, PipelineGenerator, type PipelineOptions } from './pipeline.ts';
 import { parseGenerationInput } from './api-input.ts';
 
-type Dependencies = {
-  authenticate: () => Promise<{ client: SupabaseClient; userId: string }>;
+type Dependencies<Client> = {
+  authenticate: () => Promise<{ client: Client; userId: string }>;
   getSettings: () => { keyPresent?: boolean; model?: string; dailyLimit: number };
   getContext: (
-    client: SupabaseClient,
+    client: Client,
     userId: string,
     passage: string,
     types: string[],
   ) => Promise<ReferenceHit[]>;
-  reserveAttempt: (client: SupabaseClient, limit: number) => Promise<void>;
+  reserveAttempt: (client: Client, limit: number) => Promise<void>;
   backend?: GenerationBackend;
   pipelineOptions?: PipelineOptions;
 };
-export function createGenerationHandler(deps: Dependencies) {
+export function createGenerationHandler<Client>(deps: Dependencies<Client>) {
   return async function POST(httpRequest: Request) {
     try {
       const { client, userId } = await deps.authenticate();

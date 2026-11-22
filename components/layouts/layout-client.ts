@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useAccount } from '@/components/workspace/account-provider';
 import type { SavedLayout } from '@/lib/format-import/layout-workspace';
+import { listPreviewLayouts } from '@/lib/preview/browser-store';
 
 export async function layoutRequest<T>(path = '', options?: RequestInit): Promise<T> {
   const response = await fetch('/api/layout-profiles' + path, { cache: 'no-store', ...options });
@@ -22,7 +23,7 @@ export function layoutJson(method: 'POST' | 'DELETE', value: unknown, signal: Ab
 }
 
 export function useSavedLayouts(active = true) {
-  const { accountEpoch, signedIn, passageSession } = useAccount();
+  const { accountEpoch, signedIn, passageSession, preview } = useAccount();
   const [attempt, setAttempt] = useState(0);
   const key = active && signedIn ? accountEpoch.current + ':' + passageSession + ':' + attempt : '';
   const [result, setResult] = useState<{
@@ -35,7 +36,12 @@ export function useSavedLayouts(active = true) {
     const epoch = accountEpoch.current;
     const controller = new AbortController();
     const current = () => !controller.signal.aborted && epoch === accountEpoch.current;
-    void layoutRequest<{ layouts: SavedLayout[] }>('', { signal: controller.signal })
+    void Promise.resolve()
+      .then(() =>
+        preview
+          ? { layouts: listPreviewLayouts() }
+          : layoutRequest<{ layouts: SavedLayout[] }>('', { signal: controller.signal }),
+      )
       .then(({ layouts }) => {
         if (current()) setResult({ key, layouts, error: '' });
       })
@@ -48,7 +54,7 @@ export function useSavedLayouts(active = true) {
           });
       });
     return () => controller.abort();
-  }, [accountEpoch, key]);
+  }, [accountEpoch, key, preview]);
   const current = key && result?.key === key ? result : undefined;
   return {
     layouts: current?.layouts ?? [],

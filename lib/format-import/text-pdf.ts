@@ -7,6 +7,7 @@ import {
   type Rectangle,
   type Segment,
 } from './geometry.ts';
+import { loadServerPdfJs, serverPdfWasmUrl } from './pdfjs-server.ts';
 
 export type TextRun = {
   text: string;
@@ -99,9 +100,11 @@ export async function readTextPdf(
     inferFontWeight?: boolean;
   } = {},
 ): Promise<TextPdfDocument> {
-  const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
+  const pdfjs = await loadServerPdfJs();
   const task = pdfjs.getDocument({
     data: Uint8Array.from(bytes),
+    wasmUrl: serverPdfWasmUrl(),
+    useWorkerFetch: false,
     useSystemFonts: true,
     disableFontFace: true,
     verbosity: 0,

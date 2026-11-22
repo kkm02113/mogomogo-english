@@ -1,5 +1,6 @@
 import { XMLParser } from 'fast-xml-parser';
 import { ApiError } from '../http.ts';
+import { loadServerPdfJs, serverPdfWasmUrl } from '../format-import/pdfjs-server.ts';
 import { boundedZip, decodeUtf8 } from './format.ts';
 import { imageFormats, referenceMime, type ReferenceFormat } from './store.ts';
 import { transcribeImage } from './ocr.ts';
@@ -94,9 +95,11 @@ export async function extractReference(
       for (const text of extractHwpxParagraphs(decodeUtf8(entries[section])))
         paragraphs.push(...paragraphsFromText(text, null));
   } else if (format === 'pdf') {
-    const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
+    const pdfjs = await loadServerPdfJs();
     const task = pdfjs.getDocument({
       data: Uint8Array.from(bytes),
+      wasmUrl: serverPdfWasmUrl(),
+      useWorkerFetch: false,
       useSystemFonts: true,
       disableFontFace: true,
     });

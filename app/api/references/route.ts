@@ -2,9 +2,14 @@ import { z } from 'zod';
 import { requireUser } from '@/lib/auth';
 import { checkOrigin, failure, jsonResponse } from '@/lib/http';
 import { deleteReference, listReferences, searchReferenceChunks } from '@/lib/references/search';
+import { mockPreviewEnabled, requirePreviewSession } from '@/lib/preview/session';
 
 export async function GET(request: Request) {
   try {
+    if (mockPreviewEnabled()) {
+      await requirePreviewSession();
+      return jsonResponse({ documents: [], hits: [] });
+    }
     const { client } = await requireUser();
     const url = new URL(request.url);
     const query = url.searchParams.get('query');

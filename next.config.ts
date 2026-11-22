@@ -1,5 +1,12 @@
 import type { NextConfig } from 'next';
 
+const serverPdfFiles = [
+  './node_modules/pdfjs-dist/legacy/build/pdf.mjs',
+  './node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs',
+  './node_modules/pdfjs-dist/package.json',
+  './node_modules/pdfjs-dist/wasm/**',
+];
+
 const nextConfig: NextConfig = {
   agentRules: false,
   poweredByHeader: false,
@@ -26,7 +33,8 @@ const nextConfig: NextConfig = {
     '@myriaddreamin/typst-ts-web-compiler',
   ],
   outputFileTracingIncludes: {
-    '/api/layout-profiles/analyze': ['./node_modules/pdfjs-dist/wasm/**'],
+    '/api/layout-profiles/analyze': serverPdfFiles,
+    '/api/references/*/extract': serverPdfFiles,
     '/api/render': [
       './lib/render/typst-worker.mjs',
       './lib/render/templates/**/*.typ',

@@ -10,7 +10,7 @@ import { viewLabels } from './routes';
 
 export function WorkspaceShell({ children }: { children: React.ReactNode }) {
   const { view, hydrated, goLogin } = useWorkspace();
-  const { ready, connected, signedIn, email, signOut } = useAccount();
+  const { ready, connected, signedIn, email, signOut, preview } = useAccount();
   const StatusIcon = ready ? CircleCheck : Info;
   return (
     <div className="workspace-app">
@@ -26,7 +26,7 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
           <div className="app-account">
             <Link className="connection" href="/settings" data-status>
               <StatusIcon size={18} aria-hidden="true" />
-              <span>{ready ? '문항 생성 가능' : '예시 편집·출력'}</span>
+              <span>{preview ? 'Mock 테스트' : ready ? '문항 생성 가능' : '예시 편집·출력'}</span>
             </Link>
             {signedIn ? (
               <button className="account-button" onClick={signOut} title={email}>
