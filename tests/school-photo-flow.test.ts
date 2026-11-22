@@ -89,7 +89,7 @@ test('parallel English and Korean columns are ordered separately before filterin
   );
 });
 
-test('confirmed sources create grounded, unreviewed choice and written questions', () => {
+test('confirmed sources create grounded, unreviewed extractive and word-order practice', () => {
   const edited = wetland.replace('wetland', 'observatory');
   const exam = generateSchoolExam([
     { id: 'checked', text: edited, confirmed: true },
@@ -101,17 +101,17 @@ test('confirmed sources create grounded, unreviewed choice and written questions
   equal(exam.questions.length, 4);
   for (const q of exam.questions) {
     equal(q.passageId, 'checked');
-    const answer = q.choices.length ? q.choices[Number(q.answer) - 1] : String(q.answer);
-    ok(edited.includes(answer));
+    equal(q.choices.length, 0);
+    ok(edited.includes(String(q.answer)));
     const blanks = effectiveSegments(q, exam.passages[0]).filter(
       (segment) => segment.style === 'blank',
     );
-    equal(blanks.length, q.choices.length ? 0 : 1);
-    if (q.choices.length) {
-      equal(new Set(q.choices).size, 5);
-      equal(q.choices.filter((choice) => edited.includes(choice)).length, 1);
-    }
+    equal(blanks.length, 1);
   }
+  equal(
+    exam.questions.filter((q) => q.typeId === 'legacy' && q.assessment?.kind === 'short').length,
+    3,
+  );
   equal(exam.groups.length, 1);
   deepEqual(
     exam.groups[0].questionIds,
@@ -125,7 +125,7 @@ test('confirmed sources create grounded, unreviewed choice and written questions
     paragraphs.filter(({ role }) => role === 'body'),
   );
   equal(bodies.filter(({ runs }) => runs.map(({ text }) => text).join('') === edited).length, 1);
-  equal(bodies.filter(({ runs }) => runs.some(({ blank }) => blank)).length, 1);
+  equal(bodies.filter(({ runs }) => runs.some(({ blank }) => blank)).length, 4);
   equal(student.answers.length, 0);
   equal(canExportV2(exam), false);
   throws(() => generateSchoolExam([{ id: 'unconfirmed', text: library, confirmed: false }]));

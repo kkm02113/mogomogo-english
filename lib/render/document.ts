@@ -2,7 +2,7 @@ import { examV2Schema, type ExamV2 } from '../domain/exam-v2.ts';
 import { effectiveSegments } from '../domain/question-body.ts';
 import type { QuestionV2 } from '../question-types/index.ts';
 import { isVisualQuestionType } from '../question-types/visual-data.ts';
-import { schoolPhotoModel } from '../school/photo-questions.ts';
+import { isSchoolModel } from '../school/assessment-kind.ts';
 import { layoutProfileSchema, neutralPrintTextSchema, type LayoutProfile } from './profile.ts';
 import { segmentRuns, samePlainBody } from './segments.ts';
 import { schoolPassageRuns } from './school-passage.ts';
@@ -10,6 +10,7 @@ import type {
   RenderBlock,
   RenderDocument,
   RenderParagraph,
+  RenderRun,
   RenderTextRole,
   RenderVariant,
 } from './types.ts';
@@ -18,6 +19,12 @@ const paragraph = (role: RenderTextRole, text: string): RenderParagraph => ({
   role,
   runs: [{ text }],
 });
+function labeledLines(role: RenderTextRole, label: string, lines: string[]): RenderParagraph {
+  const runs: RenderRun[] = [{ text: label, bold: true }];
+  for (const line of lines) runs.push({ text: '', break: 'line' }, { text: line });
+  return { role, runs };
+}
+
 const hasPassageBody = (question: QuestionV2) =>
   question.typeId !== 'order' &&
   question.typeId !== 'long_order' &&
@@ -33,9 +40,13 @@ function questionParagraphs(
   school: boolean,
 ): RenderParagraph[] {
   const passage = exam.passages.find((item) => item.id === question.passageId);
+  const assessment = question.typeId === 'legacy' ? question.assessment : undefined;
+  const stem = assessment
+    ? `[${assessment.kind === 'short' ? '단답형' : '서술형'}] ${question.stem}`
+    : question.stem;
   const paragraphs: RenderParagraph[] = [
     {
-      ...paragraph('stem', question.stem),
+      ...paragraph('stem', stem),
       number,
       ...(profile.points.format !== 'none' ? { points: question.points } : {}),
     },
@@ -64,6 +75,14 @@ function questionParagraphs(
     if (question.data?.summary)
       paragraphs.push({ role: 'summary', runs: segmentRuns(question.data.summary, 'upper') });
   }
+  if (assessment?.conditions.length)
+    paragraphs.push(
+      labeledLines(
+        'given',
+        '조건',
+        assessment.conditions.map((condition, i) => `${i + 1}. ${condition}`),
+      ),
+    );
   const choices = question.choices.map((choice, index) => {
     const marker =
       profile.choices.marker === 'circled'
@@ -85,11 +104,23 @@ function questionParagraphs(
           : paragraph('choice', `${marker} ${choice}`),
       );
   }
-  if (!question.choices.length) paragraphs.push(paragraph('answer', ''));
+  if (!question.choices.length)
+    paragraphs.push({
+      ...paragraph('answer', ''),
+      ...(assessment ? { answerLines: assessment.kind === 'short' ? 1 : 2 } : {}),
+    });
   for (const gloss of question.glosses || [])
     paragraphs.push(paragraph('gloss', `* ${gloss.term}: ${gloss.meaning}`));
   if (variant === 'teacher') {
     paragraphs.push(paragraph('teacher', `정답: ${question.answer}`));
+    if (assessment?.rubric.length)
+      paragraphs.push(
+        labeledLines(
+          'teacher',
+          '채점 기준',
+          assessment.rubric.map(({ points, criterion }) => `[${points}점] ${criterion}`),
+        ),
+      );
     paragraphs.push(paragraph('teacher', `해설: ${question.explanation}`));
     for (const item of question.evidence)
       paragraphs.push(paragraph('teacher', `근거: ${item.quote}`));
@@ -110,7 +141,8 @@ export function prepareRenderDocument(
     throw new Error('INVALID_RENDER_VARIANT');
   const number = (index: number) =>
     exam.questions[index].number ?? exam.settings.startNumber + index;
-  const school = exam.generation?.model === schoolPhotoModel && profile.source.pages === 0;
+  const schoolExam = isSchoolModel(exam.generation?.model);
+  const school = schoolExam && profile.source.pages === 0;
   const document: RenderDocument = {
     title: exam.title,
     ...(school ? { school: true } : {}),
@@ -133,15 +165,18 @@ export function prepareRenderDocument(
   exam.questions.forEach((question, index) => {
     const group = exam.groups.find((item) => item.questionIds.includes(question.id));
     const passage = exam.passages.find((item) => item.id === group?.passageId);
+    const usesSharedBody = (member: QuestionV2) =>
+      passage &&
+      hasPassageBody(member) &&
+      ((schoolExam && !member.segments) ||
+        samePlainBody(effectiveSegments(member, passage), passage.segments));
     const common =
       group &&
       passage &&
-      exam.questions.some(
-        (member) =>
-          group.questionIds.includes(member.id) &&
-          hasPassageBody(member) &&
-          samePlainBody(effectiveSegments(member, passage), passage.segments),
-      );
+      (schoolExam ||
+        exam.questions.some(
+          (member) => group.questionIds.includes(member.id) && usesSharedBody(member),
+        ));
     const continuing = group && previousGroup === group.id;
     const block: RenderBlock = continuing
       ? document.blocks[document.blocks.length - 1]
@@ -156,19 +191,16 @@ export function prepareRenderDocument(
         numbers.length > 1 && consecutive ? `${numbers[0]}~${numbers.at(-1)}` : numbers.join(', ');
       block.paragraphs.push(paragraph('group', `[${range}] ${group.instruction}`));
       if (common && passage) {
-        const runs = school
-          ? schoolPassageRuns(passage.segments.map(({ text }) => text).join(''))
-          : segmentRuns(passage.segments);
+        const plain = passage.segments.every((segment) => !segment.mark && !segment.style);
+        const runs =
+          school && plain
+            ? schoolPassageRuns(passage.segments.map(({ text }) => text).join(''))
+            : segmentRuns(passage.segments);
         block.paragraphs.push({ role: 'body', runs });
       }
       shownGroups.add(group.id);
     }
-    const omit = !!(
-      common &&
-      passage &&
-      hasPassageBody(question) &&
-      samePlainBody(effectiveSegments(question, passage), passage.segments)
-    );
+    const omit = !!(common && usesSharedBody(question));
     block.paragraphs.push(
       ...questionParagraphs(question, number(index), exam, variant, profile, omit, school),
     );

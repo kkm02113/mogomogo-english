@@ -1,12 +1,14 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { DOMMatrix, ImageData, Path2D } from '@napi-rs/canvas';
+import { defaultExamSettings, type ExamV2 } from '../lib/domain/exam-v2.ts';
 import { readTextPdf, type TextPdfDocument } from '../lib/format-import/text-pdf.ts';
 import { defaultExamLayoutProfile } from '../lib/render/defaults.ts';
 import { prepareRenderDocument } from '../lib/render/document.ts';
 import { schoolPassageRuns } from '../lib/render/school-passage.ts';
 import { renderExamPdf } from '../lib/render/server.ts';
-import { generateSchoolExam } from '../lib/school/photo-questions.ts';
+import { schoolAssessmentModel, schoolPhotoModel } from '../lib/school/assessment-kind.ts';
+import { createSchoolAssessmentExam } from '../lib/school/assessment.ts';
 
 Object.assign(globalThis, { DOMMatrix, ImageData, Path2D });
 
@@ -21,12 +23,67 @@ test('a long single-block passage is divided at sentence boundaries without chan
   for (const run of runs.filter(({ text }) => text)) assert.ok(run.text.endsWith('.'));
 });
 
-function schoolExam(passages = [reading]) {
-  const exam = generateSchoolExam(
-    passages.map((text, index) => ({ id: 'passage-' + index, text, confirmed: true })),
-  );
-  for (const q of exam.questions) q.reviewed = true;
-  return exam;
+function schoolExam(sources = [reading], model: string = schoolPhotoModel): ExamV2 {
+  const passages = sources.map((text, index) => ({
+    id: `passage-${index}`,
+    segments: [{ text }],
+  }));
+  const groups: ExamV2['groups'] = [];
+  const questions = passages.flatMap(({ id, segments }): ExamV2['questions'] => {
+    const base = {
+      typeId: 'legacy' as const,
+      passageId: id,
+      points: 2 as const,
+      explanation: '합성 지문을 읽고 확인합니다.',
+      evidence: [{ quote: segments[0].text.split('.')[0] }],
+      reviewed: true,
+    };
+    const questionIds = [`${id}-choice`, `${id}-writing`];
+    groups.push({
+      id: `${id}-group`,
+      passageId: id,
+      questionIds,
+      instruction: '다음 글을 읽고 물음에 답하시오.',
+    });
+    return [
+      {
+        ...base,
+        id: questionIds[0],
+        legacyType: 'content',
+        stem: '가장 적절한 주제를 고르시오.',
+        choices: [
+          'Comparing results',
+          'Saving time',
+          'Starting early',
+          'Avoiding risk',
+          'Ordering samples',
+        ],
+        answer: '1',
+      },
+      {
+        ...base,
+        id: questionIds[1],
+        legacyType: 'writing',
+        stem: '본문 내용을 바탕으로 답하시오.',
+        choices: [],
+        answer: 'soil temperatures',
+      },
+    ];
+  });
+  const createdAt = new Date().toISOString();
+  return {
+    schemaVersion: 2,
+    id: crypto.randomUUID(),
+    title: '합성 내신 시험지',
+    settings: { ...defaultExamSettings, columns: 1, startNumber: 1 },
+    passages,
+    groups,
+    questions,
+    difficulty: '보통',
+    createdAt,
+    sample: false,
+    generation: { model, generatedAt: createdAt, references: [] },
+  };
 }
 
 test('an imported layout retains its own rendering settings for a school exam', () => {
@@ -38,6 +95,39 @@ test('an imported layout retains its own rendering settings for a school exam', 
   assert.equal(prepareRenderDocument(exam, 'student', profile).school, undefined);
 });
 
+test('school groups keep formatted source even when every question has a local body', async () => {
+  for (const model of [schoolPhotoModel, schoolAssessmentModel]) {
+    const exam = schoolExam([reading], model);
+    exam.passages[0].segments = [
+      { text: 'SHAREDCONTEXT ' },
+      {
+        text: 'MARKEDWORD',
+        style: 'underline',
+        mark: { kind: 'letter', index: 1, letterCase: 'upper' },
+      },
+      { text: ' closes this shared context.' },
+    ];
+    for (const question of exam.questions)
+      question.segments = [{ text: 'Local question material.' }];
+    const profile = defaultExamLayoutProfile(exam);
+    for (const sourcePages of [0, 1]) {
+      profile.source.pages = sourcePages;
+      const doc = prepareRenderDocument(exam, 'student', profile);
+      const source = doc.blocks[0].paragraphs[1];
+      assert.equal(source.role, 'body');
+      assert.deepEqual(source.runs.slice(0, 3), [
+        { text: 'SHAREDCONTEXT ' },
+        { text: '(A)' },
+        { text: 'MARKEDWORD', underline: true },
+      ]);
+      const pdf = await readTextPdf(await renderExamPdf(exam, 'student', profile));
+      const text = pdf.pages.flatMap(({ lines }) => lines.map((line) => line.text)).join(' ');
+      assert.equal(text.match(/SHAREDCONTEXT/g)?.length, 1);
+      assert.equal(text.match(/Local question material/g)?.length, 2);
+    }
+  }
+});
+
 function position(document: TextPdfDocument, marker: string) {
   for (const page of document.pages) {
     const run = page.runs.find((item) => item.text.includes(marker));
@@ -45,6 +135,99 @@ function position(document: TextPdfDocument, marker: string) {
   }
   assert.fail('Missing PDF text marker ' + marker);
 }
+
+test('student school worksheets separate response types and conditions from the teacher rubric', async () => {
+  const exam = createSchoolAssessmentExam({
+    version: 1,
+    title: '합성 내신 시험지',
+    passages: [
+      {
+        label: '지문 1',
+        text: reading,
+        questions: [
+          {
+            type: 'short',
+            stem: 'SHORTPROMPT 본문에서 측정한 항목을 영어로 쓰시오.',
+            answer: 'soil temperatures',
+            explanation: '첫 문장이 관찰한 항목을 설명합니다.',
+            evidence: ['Garden volunteers compared soil temperatures across several locations'],
+            rubric: [{ points: 2, criterion: 'SHORTRUBRIC 핵심 표현을 정확히 씀' }],
+          },
+          {
+            type: 'written',
+            stem: 'WRITTENPROMPT 학생들이 관찰을 반복한 목적을 설명하시오.',
+            answer:
+              'The students wanted to check whether their findings stayed consistent under different conditions.',
+            explanation: '마지막 문장이 반복 관찰의 목적을 설명합니다.',
+            evidence: ['verify that their findings remained consistent'],
+            wordRange: { min: 12, max: 20 },
+            requiredWords: ['check', 'consistent'],
+            rubric: [
+              { points: 2, criterion: 'WRITTENRUBRIC 관찰 목적을 설명함' },
+              { points: 1, criterion: '필수 단어와 단어 수 조건을 충족함' },
+            ],
+          },
+        ],
+      },
+    ],
+  });
+  for (const question of exam.questions) question.reviewed = true;
+  const profile = defaultExamLayoutProfile(exam);
+  assert.equal(profile.family, 'worksheet');
+  const document = prepareRenderDocument(exam, 'student', profile);
+  assert.equal(document.school, true);
+  assert.deepEqual(document.answers, []);
+
+  const student = await readTextPdf(await renderExamPdf(exam, 'student'));
+  const studentText = student.pages
+    .flatMap((page) => page.lines.map((line) => line.text))
+    .join('\n');
+  assert.match(studentText, /단답형/);
+  assert.match(studentText, /서술형/);
+  assert.equal(studentText.match(/Garden volunteers compared/g)?.length, 1);
+  assert.doesNotMatch(
+    studentText,
+    /채점 기준|SHORTRUBRIC|WRITTENRUBRIC|findings stayed consistent/,
+  );
+  const shortCondition = position(student, '2단어');
+  const shortStem = position(student, 'SHORTPROMPT');
+  const writtenStem = position(student, 'WRITTENPROMPT');
+  const writtenCondition = position(student, '필수 단어');
+  assert.equal(student.pages.length, 1);
+  assert.ok(shortCondition.baseline > shortStem.baseline);
+  assert.ok(writtenCondition.baseline > position(student, '12~20').baseline);
+  const answerLabels = student.pages[0].runs.filter((run) => run.text.trim() === '답안');
+  assert.equal(answerLabels.length, 2);
+  const responseLines = student.pages[0].segments.filter(
+    (line) => Math.abs(line.y1 - line.y2) < 0.1 && Math.abs(line.x2 - line.x1) > 50,
+  );
+  assert.equal(
+    responseLines.filter(
+      (line) => line.y1 > answerLabels[0].baseline && line.y1 < writtenStem.baseline,
+    ).length,
+    1,
+  );
+  assert.equal(responseLines.filter((line) => line.y1 > answerLabels[1].baseline).length, 2);
+
+  const teacher = await readTextPdf(await renderExamPdf(exam, 'teacher'));
+  const teacherText = teacher.pages
+    .flatMap((page) => page.lines.map((line) => line.text))
+    .join('\n');
+  assert.match(teacherText, /채점 기준/);
+  assert.match(teacherText, /SHORTRUBRIC/);
+  assert.match(teacherText, /WRITTENRUBRIC/);
+  assert.match(teacherText, /findings stayed consistent/);
+
+  profile.source.pages = 1;
+  const imported = prepareRenderDocument(exam, 'student', profile);
+  assert.equal(imported.school, undefined);
+  assert.match(
+    imported.blocks
+      .flatMap((block) => block.paragraphs.flatMap(({ runs }) => runs.map(({ text }) => text)))
+      .join(' '),
+    /연속된 영어 2단어/,
+  );
+});
 
 test('school PDFs keep inline blanks on one line and preserve source line breaks', async () => {
   const exam = schoolExam([

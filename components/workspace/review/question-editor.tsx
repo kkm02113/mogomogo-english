@@ -34,6 +34,7 @@ export function QuestionEditor({
     records.find((record) => record.verdict === 'review') ||
     records[0];
   const source = q.sourceV2?.question;
+  const rubric = source?.typeId === 'legacy' ? source.assessment?.rubric : undefined;
   const visual = source && isVisualQuestionType(source.typeId);
   const evidenceLabel = visual ? '자료 근거' : '지문 근거';
   const structured =
@@ -96,6 +97,18 @@ export function QuestionEditor({
             <span>{q.evidence || '미입력'}</span>
           </p>
         </div>
+        {rubric && (
+          <div className="answer-panel" aria-label="채점 기준">
+            <strong>채점 기준</strong>
+            <ul className="list-disc pl-6">
+              {rubric.map(({ points, criterion }, index) => (
+                <li key={index}>
+                  {points}점 · {criterion}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         <div className="question-editor review-editor-fields">
           <label>
             문제

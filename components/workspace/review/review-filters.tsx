@@ -1,6 +1,6 @@
 'use client';
 import { typeLabel, type Exam } from '@/lib/exam';
-import { passageKey } from '@/lib/review/model';
+import { passageKey, reviewTypeKey } from '@/lib/review/model';
 import type { ReviewPrefs } from '@/lib/review/state';
 
 export function ReviewFilters({
@@ -12,7 +12,7 @@ export function ReviewFilters({
   prefs: ReviewPrefs;
   onChange: (patch: Partial<ReviewPrefs>) => void;
 }) {
-  const types = [...new Set(exam.questions.map((q) => q.type))];
+  const types = [...new Set(exam.questions.map(reviewTypeKey))];
   const passages = [...new Set(exam.questions.map(passageKey))];
   return (
     <div className="review-filters">
@@ -40,7 +40,11 @@ export function ReviewFilters({
           <option value="all">모든 유형</option>
           {types.map((type) => (
             <option key={type} value={type}>
-              {typeLabel(type)}
+              {type === 'short-answer'
+                ? '단답형'
+                : type === 'written-response'
+                  ? '서술형'
+                  : typeLabel(type)}
             </option>
           ))}
         </select>

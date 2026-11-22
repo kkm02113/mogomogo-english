@@ -102,7 +102,7 @@ test('three sideways or upside-down photos can be rotated and confirmed passages
   const files = page.getByLabel('사진 선택', { exact: true });
   const rights = page.getByRole('checkbox', { name: /이 사진을 내신 대비 자료로 사용할 권한/ });
   const extract = page.getByRole('button', { name: '사진에서 지문 추출', exact: true });
-  const generate = page.getByRole('button', { name: '내신 문항 만들기', exact: true });
+  const generate = page.getByRole('button', { name: '기초 복습 예시 만들기', exact: true });
   const primaryBounds = await generate.boundingBox();
   expect(primaryBounds?.width).toBeGreaterThanOrEqual(351);
   expect(primaryBounds?.height).toBeGreaterThanOrEqual(48);
@@ -145,9 +145,7 @@ test('three sideways or upside-down photos can be rotated and confirmed passages
   await expect(field).toHaveValue(edited);
   await expect(confirmed).toBeChecked();
   await generate.click();
-  await expect(
-    page.getByRole('status').filter({ hasText: '확인한 지문으로 만든 내신 연습 문제' }),
-  ).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: '기초 복습 예시입니다' })).toBeVisible();
   await page.getByRole('button', { name: '내신 대비로', exact: true }).click();
   await expect(field).toHaveValue(edited);
   await expect(confirmed).toBeChecked();
@@ -171,7 +169,9 @@ test('three sideways or upside-down photos can be rotated and confirmed passages
   expect(file.suggestedFilename()).toMatch(/학생용\.pdf$/);
   expect(printed?.passages[0].segments[0].text).toBe(edited);
   expect(printed?.passages).toHaveLength(1);
-  expect(printed?.questions.filter((question) => !question.choices.length)).toHaveLength(1);
+  expect(
+    printed?.questions.filter((q) => q.typeId === 'legacy' && q.assessment?.kind === 'short'),
+  ).toHaveLength(2);
   expect(generation.received).toHaveLength(0);
   expect(externalCalls).toEqual([]);
 });

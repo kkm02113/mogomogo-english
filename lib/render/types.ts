@@ -28,6 +28,7 @@ export type RenderParagraph = {
   number?: number;
   points?: number;
   choiceMarker?: string;
+  answerLines?: 1 | 2;
 } & (
   | { role: RenderTextRole }
   | { role: 'chart'; data: RenderChartData }

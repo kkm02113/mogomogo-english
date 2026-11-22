@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { canExport } from '@/lib/exam';
 import { createReviewPrefs } from '@/lib/review/state';
-import { schoolPhotoModel } from '@/lib/school/photo-questions';
+import { isSchoolModel, schoolAssessmentModel } from '@/lib/school/assessment-kind';
 import { useWorkspace } from './workspace-provider';
 import { ReviewWorkbench } from './review/review-workbench';
 import { useReviewActions } from './review/use-review-actions';
@@ -31,11 +31,13 @@ export function ReviewScreen() {
   if (!exam) return null;
   const prefs = ui.review[exam.id] || defaults;
   const receipt = mockDraft.result?.examId === exam.id ? mockDraft.result : undefined;
-  const schoolPhoto = exam.generation?.model === schoolPhotoModel;
+  const schoolPhoto = isSchoolModel(exam.generation?.model);
   const notice =
     generationNotice ||
     (schoolPhoto
-      ? '확인한 지문으로 만든 내신 연습 문제입니다. 원문과 정답·채점 기준을 검토해 주세요.'
+      ? exam.generation?.model === schoolAssessmentModel
+        ? '가져온 출제안입니다. 정답의 유일성, 지문 근거와 채점 기준을 검토해 주세요.'
+        : '기초 복습 예시입니다. 원문과 대조하는 빈칸과 단어 배열을 연습합니다.'
       : receipt?.failed
         ? `${receipt.expected}문항 중 ${receipt.generated}문항만 생성했습니다. 실패 ${receipt.failed}문항은 구성표를 확인하고 다시 생성해 주세요.`
         : exam.generation?.model.startsWith('mock/')
