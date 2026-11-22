@@ -8,9 +8,13 @@ export type PrintOptionsValue = { settings: ExamV2['settings']; profile: LayoutP
 export function PrintOptions({
   value,
   onChange,
+  layoutLocked = false,
+  savedPage,
 }: {
   value: PrintOptionsValue;
   onChange: (value: PrintOptionsValue) => void;
+  layoutLocked?: boolean;
+  savedPage?: LayoutProfile['page'];
 }) {
   const { settings, profile } = value;
   const setting = (patch: Partial<typeof settings>) =>
@@ -58,7 +62,9 @@ export function PrintOptions({
         <label>
           용지
           <select
-            value={settings.paper}
+            disabled={layoutLocked}
+            aria-label="용지"
+            value={layoutLocked ? 'saved' : settings.paper}
             onChange={(event) => {
               const paper = event.target.value as 'A4' | 'B4';
               onChange({
@@ -74,13 +80,22 @@ export function PrintOptions({
               });
             }}
           >
-            <option value="A4">A4</option>
-            <option value="B4">B4 (257 × 364mm)</option>
+            {layoutLocked ? (
+              <option value="saved">
+                {savedPage ? `${savedPage.widthMm} × ${savedPage.heightMm}mm` : '저장한 양식'}
+              </option>
+            ) : (
+              <>
+                <option value="A4">A4</option>
+                <option value="B4">B4 (257 × 364mm)</option>
+              </>
+            )}
           </select>
         </label>
         <label>
           단 수
           <select
+            disabled={layoutLocked}
             value={settings.columns}
             onChange={(event) => {
               const count = Number(event.target.value) as 1 | 2;
@@ -97,6 +112,7 @@ export function PrintOptions({
         <label>
           양식
           <select
+            disabled={layoutLocked}
             value={profile.family}
             onChange={(event) => {
               const family = event.target.value as LayoutProfile['family'];
@@ -117,6 +133,7 @@ export function PrintOptions({
         <label className="print-check">
           <input
             type="checkbox"
+            disabled={layoutLocked}
             checked={settings.showPoints}
             onChange={(event) =>
               onChange({
@@ -133,6 +150,7 @@ export function PrintOptions({
         <label className="print-check">
           <input
             type="checkbox"
+            disabled={layoutLocked}
             checked={profile.studentBox.show}
             onChange={(event) =>
               layout({ studentBox: { ...profile.studentBox, show: event.target.checked } })
@@ -140,7 +158,7 @@ export function PrintOptions({
           />
           학생 정보란 표시
         </label>
-        <fieldset>
+        <fieldset disabled={layoutLocked}>
           <legend>학생 정보 항목</legend>
           {(
             [

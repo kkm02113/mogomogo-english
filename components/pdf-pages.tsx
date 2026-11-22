@@ -8,11 +8,13 @@ export function PdfPages({
   zoom,
   onReady,
   onError,
+  firstPageOnly = false,
 }: {
   bytes: Uint8Array;
   zoom: number;
   onReady: () => void;
   onError: () => void;
+  firstPageOnly?: boolean;
 }) {
   const container = useRef<HTMLDivElement>(null);
   const callbacks = useRef({ onReady, onError });
@@ -41,7 +43,7 @@ export function PdfPages({
       const first = await document.getPage(1);
       if (!active || current !== revision) return;
       const natural = first.getViewport({ scale: 1 });
-      const width = Math.max(1, host!.clientWidth - 24) * zoom;
+      const width = Math.max(1, host!.clientWidth - (firstPageOnly ? 0 : 24)) * zoom;
       const scale = width / natural.width;
       const ratio = Math.min(window.devicePixelRatio || 1, 2);
       const queue = new Map<number, HTMLDivElement>();
@@ -98,7 +100,7 @@ export function PdfPages({
         },
         { root: host!.parentElement, rootMargin: '600px 0px' },
       );
-      for (let index = 1; index <= document.numPages; index++) {
+      for (let index = 1; index <= (firstPageOnly ? 1 : document.numPages); index++) {
         const frame = window.document.createElement('div');
         frame.className = 'pdf-page';
         frame.dataset.page = String(index);
@@ -140,6 +142,6 @@ export function PdfPages({
       host.replaceChildren();
       void loading?.destroy();
     };
-  }, [bytes, zoom]);
+  }, [bytes, firstPageOnly, zoom]);
   return <div ref={container} className="pdf-pages" aria-label="PDF 페이지" />;
 }

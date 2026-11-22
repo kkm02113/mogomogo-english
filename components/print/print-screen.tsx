@@ -4,14 +4,17 @@ import { ArrowLeft, Download, LoaderCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { PdfPages } from '@/components/pdf-pages';
-import { PrintOptions } from '@/components/print-options';
-import { canExport, toExamV2, type Exam } from '@/lib/exam';
+import { PrintOptions, type PrintOptionsValue } from '@/components/print-options';
+import { canExport, toExamV2, toExamView, type Exam } from '@/lib/exam';
 import { defaultLayoutProfile } from '@/lib/render/defaults';
 import { neutralPrintTextSchema } from '@/lib/render/profile';
 import { printPrefsSchema } from '@/lib/review/state';
 import { useWorkspace } from '@/components/workspace/workspace-provider';
 import { useAccount } from '@/components/workspace/account-provider';
 import { usePrintPdf } from './use-print-pdf';
+import { SavedLayoutPicker } from './saved-layout-picker';
+import { useSavedLayouts } from '@/components/layouts/layout-client';
+import type { SavedLayout } from '@/lib/format-import/layout-workspace';
 
 export function PrintScreen({ exam }: { exam: Exam }) {
   const { setPreview } = useWorkspace();
@@ -29,29 +32,61 @@ export function PrintScreen({ exam }: { exam: Exam }) {
 }
 
 function ReadyPrintScreen({ exam }: { exam: Exam }) {
-  const { ui, setPrintPrefs, setPreview } = useWorkspace();
-  const { accountEpoch } = useAccount();
+  const { ui, setPrintPrefs, setPreview, setExam } = useWorkspace();
+  const { accountEpoch, signedIn } = useAccount();
+  const [layoutsOpen, setLayoutsOpen] = useState(false);
   const [defaults] = useState(() => {
     const { settings } = toExamV2(exam);
     return { settings, profile: defaultLayoutProfile(settings), variant: 'student' as const };
   });
   const prefs = ui.print[exam.id] || defaults;
   const { variant } = prefs;
-  const options = useMemo(
-    () => ({ settings: prefs.settings, profile: prefs.profile }),
-    [prefs.settings, prefs.profile],
-  );
+  const layoutId = prefs.settings.layoutProfileId;
+  const layouts = useSavedLayouts(layoutsOpen || !!layoutId);
+  const selected = layouts.layouts.find(({ id }) => id === layoutId);
+  const options = useMemo(() => {
+    const profile = selected?.profile;
+    if (!profile) return { settings: prefs.settings, profile: prefs.profile };
+    return {
+      settings: {
+        ...prefs.settings,
+        columns: profile.columns.count,
+        showPoints: profile.points.format !== 'none',
+      },
+      profile,
+    };
+  }, [prefs.settings, prefs.profile, selected?.profile]);
   const error = !neutralPrintTextSchema.safeParse(options.settings.academyName).success
     ? '학원명은 공식 기관 명칭 대신 직접 정한 이름을 입력해 주세요.'
     : !printPrefsSchema.safeParse(prefs).success
       ? '인쇄 설정의 빈 항목과 선택 값을 확인해 주세요.'
-      : '';
-  const pdf = usePrintPdf(exam, options, variant, () => accountEpoch.current, !error);
+      : layoutId && !selected && !layouts.loading
+        ? '저장한 양식을 불러올 수 없습니다. 양식을 다시 불러오거나 기본 양식을 선택해 주세요.'
+        : '';
+  const pdf = usePrintPdf(
+    exam,
+    options,
+    variant,
+    () => accountEpoch.current,
+    !error && (!layoutId || !!selected),
+  );
   const printError = error || pdf.current?.error;
   const loading = !printError && !pdf.current?.ready;
   function update(value: typeof prefs) {
     pdf.invalidate();
     setPrintPrefs(exam.id, value);
+  }
+  function choose(layout?: SavedLayout) {
+    const examV2 = toExamV2(exam);
+    update({ ...prefs, settings: { ...prefs.settings, layoutProfileId: layout?.id } });
+    setExam(
+      toExamView({ ...examV2, settings: { ...examV2.settings, layoutProfileId: layout?.id } }),
+    );
+  }
+  function changePrintOptions(value: PrintOptionsValue) {
+    if (!layoutId) return update({ ...value, variant });
+    const { academyName, grade, round } = value.settings;
+    update({ ...prefs, settings: { ...prefs.settings, academyName, grade, round } });
   }
   return (
     <section className="print-screen" role="region" aria-label="출력 미리보기">
@@ -128,7 +163,20 @@ function ReadyPrintScreen({ exam }: { exam: Exam }) {
           </div>
         </div>
         <aside className="print-sidebar" aria-label="출력 설정">
-          <PrintOptions value={options} onChange={(value) => update({ ...value, variant })} />
+          {(signedIn || layoutId) && (
+            <SavedLayoutPicker
+              value={layoutId}
+              setOpen={setLayoutsOpen}
+              choose={choose}
+              {...layouts}
+            />
+          )}
+          <PrintOptions
+            value={options}
+            layoutLocked={!!layoutId}
+            savedPage={selected?.profile.page}
+            onChange={changePrintOptions}
+          />
           <label className="preview-zoom">
             화면 배율
             <select
@@ -144,12 +192,8 @@ function ReadyPrintScreen({ exam }: { exam: Exam }) {
           <Button variant="outline" disabled>
             DOCX 내보내기 · 준비 중
           </Button>
-          <Button variant="outline" disabled>
-            가져온 양식 · 준비 중
-          </Button>
           <p className="review-help">
-            설정은 이 계정의 브라우저 초안에 보관합니다. 시험지 원본과 서버 저장 내용은 바뀌지
-            않습니다.
+            출력 설정은 브라우저 초안에 보관합니다. 저장한 양식 선택은 시험지 초안에 반영됩니다.
           </p>
         </aside>
       </div>

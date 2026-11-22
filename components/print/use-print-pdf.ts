@@ -43,21 +43,29 @@ export function usePrintPdf(
       lifecycle.current.active &&
       currentKey.current === key &&
       epoch === epochReader.current();
-    void requestExamPdf(
-      { ...canonical, settings: options.settings },
-      variant,
-      options.profile,
-      controller.signal,
-    )
-      .then((bytes) => {
-        if (isCurrent()) setResult({ key, epoch, bytes });
-      })
-      .catch(() => {
-        if (isCurrent() && !controller.signal.aborted)
-          setResult({ key, epoch, error: 'PDF를 만들지 못했습니다. 잠시 후 다시 시도해 주세요.' });
-      });
+    const timer = window.setTimeout(() => {
+      if (controller.signal.aborted || !isCurrent()) return;
+      void requestExamPdf(
+        { ...canonical, settings: options.settings },
+        variant,
+        options.profile,
+        controller.signal,
+      )
+        .then((bytes) => {
+          if (isCurrent()) setResult({ key, epoch, bytes });
+        })
+        .catch(() => {
+          if (isCurrent() && !controller.signal.aborted)
+            setResult({
+              key,
+              epoch,
+              error: 'PDF를 만들지 못했습니다. 잠시 후 다시 시도해 주세요.',
+            });
+        });
+    }, 180);
     return () => {
       active = false;
+      window.clearTimeout(timer);
       controller.abort();
     };
   }, [canonical, options, variant, retry, key, valid]);

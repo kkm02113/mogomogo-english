@@ -13,6 +13,7 @@ const schema = z
   .strict();
 type Dependencies = {
   authenticate: () => Promise<unknown>;
+  loadLayout?: (id: string) => Promise<LayoutProfile>;
   render: (
     exam: ExamV2,
     variant: RenderVariant,
@@ -20,13 +21,16 @@ type Dependencies = {
     signal?: AbortSignal,
   ) => Promise<Uint8Array>;
 };
-export function createRenderHandler({ authenticate, render }: Dependencies) {
+export function createRenderHandler({ authenticate, loadLayout, render }: Dependencies) {
   return async function POST(request: Request): Promise<Response> {
     try {
       const { exam, variant, profile } = schema.parse(await readBody(request, 2_000_000));
       if (!canExportV2(exam)) throw new ApiError('모든 문항의 검토와 경고 확인을 마쳐 주세요.');
-      if (!exam.sample) await authenticate();
-      const bytes = await render(exam, variant, profile, request.signal);
+      const layoutId = exam.settings.layoutProfileId;
+      if (layoutId && !loadLayout) throw new ApiError('저장한 양식을 찾을 수 없습니다.', 404);
+      if (!exam.sample && !layoutId) await authenticate();
+      const selected = layoutId ? await loadLayout!(layoutId) : profile;
+      const bytes = await render(exam, variant, selected, request.signal);
       const name = `${exam.title.replace(/[\\/:*?"<>|\u0000-\u001f\u007f]/g, '_')}.pdf`;
       return new Response(new Uint8Array(bytes), {
         headers: {

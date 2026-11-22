@@ -1,6 +1,5 @@
 import { createCanvas, loadImage, type Canvas } from '@napi-rs/canvas';
-import { createRequire } from 'node:module';
-import { dirname } from 'node:path';
+import { dirname, join } from 'node:path';
 import type { PDFPageProxy } from 'pdfjs-dist';
 import { mm } from './geometry.ts';
 
@@ -138,8 +137,10 @@ export async function* readScanRasters(bytes: Uint8Array, paper: ScanPaper) {
     }
 
     const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
-    const require = createRequire(import.meta.url);
-    const wasmUrl = dirname(require.resolve('pdfjs-dist/wasm/jbig2.wasm')) + '/';
+    // Resolve the decoder at runtime so the Next server leaves the WASM as a file.
+    const moduleApi = process.getBuiltinModule('node:module');
+    const resolvePackage = moduleApi.createRequire(join(process.cwd(), 'package.json')).resolve;
+    const wasmUrl = dirname(resolvePackage('pdfjs-dist/wasm/jbig2.wasm')) + '/';
     const task = pdfjs.getDocument({
       data: Uint8Array.from(bytes),
       maxImageSize: maxPhotoPixels,

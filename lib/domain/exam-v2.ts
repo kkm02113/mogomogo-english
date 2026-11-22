@@ -28,6 +28,7 @@ export const examSettingsSchema = z
     columns: z.union([z.literal(1), z.literal(2)]),
     startNumber: z.number().int().min(1).max(999),
     showPoints: z.boolean(),
+    layoutProfileId: z.string().uuid().optional(),
   })
   .strict();
 export const passageSchema = z

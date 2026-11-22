@@ -21,6 +21,7 @@
 @import './styles/mock-wizard.css';
 @import './styles/review-workbench.css';
 @import './styles/print-screen.css';
+@import './styles/layout-profiles.css';
 :root {
   --background: #f6f7f6;
   --foreground: #24332e;

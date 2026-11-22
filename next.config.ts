@@ -26,6 +26,7 @@ const nextConfig: NextConfig = {
     '@myriaddreamin/typst-ts-web-compiler',
   ],
   outputFileTracingIncludes: {
+    '/api/layout-profiles/analyze': ['./node_modules/pdfjs-dist/wasm/**'],
     '/api/render': [
       './lib/render/typst-worker.mjs',
       './lib/render/templates/**/*.typ',

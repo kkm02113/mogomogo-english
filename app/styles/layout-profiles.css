@@ -1,0 +1,223 @@
+.layout-screen {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+.layout-panel {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--card);
+  padding: 20px;
+}
+.layout-panel h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+.layout-panel :is(p, small) {
+  margin: 0;
+}
+.layout-panel small,
+.print-saved-layouts p {
+  font-size: 14px;
+  color: var(--muted-foreground);
+}
+.layout-upload {
+  justify-items: start;
+}
+.layout-upload input[type='file'] {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.layout-field {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  align-content: start;
+}
+.layout-field :is(input, select) {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 7px 10px;
+  font-size: 16px;
+  color: var(--foreground);
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.layout-toggle {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  min-height: 44px;
+  min-width: 0;
+}
+.layout-toggle input {
+  accent-color: var(--primary);
+}
+.layout-toggle small {
+  flex: 1 0 100%;
+}
+.layout-compare-heading,
+.layout-list li,
+.layout-list-actions {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.layout-note,
+.layout-error {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--muted);
+  overflow-wrap: anywhere;
+}
+.layout-error,
+.layout-panel .layout-low {
+  color: #922c19;
+}
+.layout-sheets {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 900px;
+}
+.layout-sheets figure {
+  margin: 0;
+  min-width: 0;
+}
+.layout-sheets figcaption {
+  padding-bottom: 8px;
+  color: var(--muted-foreground);
+  font-size: 14px;
+}
+.layout-paper {
+  position: relative;
+  overflow: hidden;
+  background: white;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.layout-paper img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.layout-paper .pdf-pages {
+  padding: 0;
+}
+.layout-preview-status {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  padding: 16px;
+  min-height: 70px;
+}
+.layout-sheets-overlay {
+  grid-template-columns: minmax(0, min(100%, 480px));
+}
+.layout-sheets-overlay figure {
+  grid-area: 1 / 1;
+}
+.layout-sheets-overlay .layout-original {
+  z-index: 1;
+  opacity: 0.45;
+  pointer-events: none;
+}
+.layout-sheets-overlay figcaption {
+  visibility: hidden;
+}
+.layout-sheets-overlay .layout-preview-status {
+  position: relative;
+  z-index: 2;
+}
+.layout-editor-fields,
+.layout-heading-fields {
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+}
+.layout-editor-fields legend,
+.layout-heading-fields legend {
+  margin-bottom: 9px;
+  font-weight: 650;
+}
+.layout-field-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  gap: 12px;
+  min-width: 0;
+}
+.layout-details {
+  padding: 12px 0;
+}
+.layout-details summary {
+  margin-bottom: 12px;
+  display: list-item;
+  cursor: pointer;
+  padding-block: 10px;
+  min-height: 44px;
+}
+.layout-heading-fields {
+  margin-top: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+}
+.layout-save {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+.layout-save .layout-field {
+  width: min(100%, 360px);
+}
+.layout-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.layout-list li {
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.print-saved-layouts .layout-field,
+.print-saved-layouts p,
+.print-saved-layouts a {
+  margin: 8px 12px;
+}
+.print-saved-layouts a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.page-primary-row .secondary-link {
+  min-height: 44px;
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+@media (max-width: 600px) {
+  .layout-panel {
+    padding: 14px;
+  }
+  .layout-sheets {
+    gap: 8px;
+  }
+  .layout-sheets-overlay {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
