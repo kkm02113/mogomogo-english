@@ -11,12 +11,13 @@ import { clearWorkspaceStorage } from './draft-storage';
 import { examPath } from './routes';
 import type { useWorkspaceDraft } from './use-workspace-draft';
 import { buildMockRequest, collectMockSources } from '@/lib/mock-exam/request';
+import { deletePreviewExam, savePreviewExam } from '@/lib/preview/browser-store';
 
 export function useExamActions(
   draft: ReturnType<typeof useWorkspaceDraft>,
   setSaved: React.Dispatch<React.SetStateAction<Exam[]>>,
 ) {
-  const { signedIn, accountEpoch } = useAccount();
+  const { signedIn, accountEpoch, preview } = useAccount();
   const router = useRouter();
   const [busyEpoch, setBusy] = useState<number | null>(null);
   const [savingEpoch, setSaving] = useState<number | null>(null);
@@ -114,11 +115,13 @@ export function useExamActions(
     const epoch = accountEpoch.current;
     setSaving(epoch);
     try {
-      await api('/api/exams', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ exam: toExamV2(exam) }),
-      });
+      if (preview) savePreviewExam(exam);
+      else
+        await api('/api/exams', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ exam: toExamV2(exam) }),
+        });
       if (epoch !== accountEpoch.current) return;
       setSaved((previous) => [exam, ...previous.filter((item) => item.id !== exam.id)]);
       toast.success('내 시험지에 저장했습니다.');
@@ -132,7 +135,8 @@ export function useExamActions(
     if (!deleting) return;
     const epoch = accountEpoch.current;
     try {
-      await api('/api/exams?id=' + encodeURIComponent(deleting.id), { method: 'DELETE' });
+      if (preview) deletePreviewExam(deleting.id);
+      else await api('/api/exams?id=' + encodeURIComponent(deleting.id), { method: 'DELETE' });
       if (epoch !== accountEpoch.current) return;
       setSaved((previous) => previous.filter((item) => item.id !== deleting.id));
       forgetExam(deleting.id);

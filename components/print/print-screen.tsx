@@ -33,7 +33,7 @@ export function PrintScreen({ exam }: { exam: Exam }) {
 
 function ReadyPrintScreen({ exam }: { exam: Exam }) {
   const { ui, setPrintPrefs, setPreview, setExam } = useWorkspace();
-  const { accountEpoch, signedIn } = useAccount();
+  const { accountEpoch, signedIn, preview } = useAccount();
   const [layoutsOpen, setLayoutsOpen] = useState(false);
   const [defaults] = useState(() => {
     const { settings } = toExamV2(exam);
@@ -50,12 +50,13 @@ function ReadyPrintScreen({ exam }: { exam: Exam }) {
     return {
       settings: {
         ...prefs.settings,
+        layoutProfileId: preview ? undefined : prefs.settings.layoutProfileId,
         columns: profile.columns.count,
         showPoints: profile.points.format !== 'none',
       },
       profile,
     };
-  }, [prefs.settings, prefs.profile, selected?.profile]);
+  }, [prefs.settings, prefs.profile, selected?.profile, preview]);
   const error = !neutralPrintTextSchema.safeParse(options.settings.academyName).success
     ? '학원명은 공식 기관 명칭 대신 직접 정한 이름을 입력해 주세요.'
     : !printPrefsSchema.safeParse(prefs).success

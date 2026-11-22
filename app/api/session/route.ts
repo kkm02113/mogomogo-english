@@ -1,9 +1,25 @@
 import { isAuthSessionMissingError } from '@supabase/supabase-js';
-import { ApiError, failure, jsonResponse } from '@/lib/http';
+import { z } from 'zod';
+import { ApiError, failure, jsonResponse, readBody } from '@/lib/http';
+import {
+  hasPreviewSession,
+  mockPreviewEnabled,
+  previewEmail,
+  setPreviewSession,
+} from '@/lib/preview/session';
 import { getServerSupabase } from '@/lib/supabase/server';
 
 export async function GET() {
   try {
+    if (mockPreviewEnabled()) {
+      const signedIn = await hasPreviewSession();
+      return jsonResponse({
+        preview: true,
+        aiReady: false,
+        signedIn,
+        email: signedIn ? previewEmail : undefined,
+      });
+    }
     const client = await getServerSupabase();
     const { data, error } = await client.auth.getUser();
     if (error && !isAuthSessionMissingError(error))
@@ -13,6 +29,20 @@ export async function GET() {
       signedIn: !!data.user,
       email: data.user?.email,
     });
+  } catch (error) {
+    return failure(error);
+  }
+}
+
+export async function POST(request: Request) {
+  if (!mockPreviewEnabled()) return failure(new ApiError('사용할 수 없는 요청입니다.', 404));
+  try {
+    const { active } = z
+      .object({ active: z.boolean() })
+      .strict()
+      .parse(await readBody(request, 64));
+    await setPreviewSession(active);
+    return jsonResponse({ signedIn: active });
   } catch (error) {
     return failure(error);
   }

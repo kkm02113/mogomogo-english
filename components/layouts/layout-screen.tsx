@@ -12,6 +12,7 @@ import {
 } from '@/lib/format-import/layout-workspace';
 import { LayoutEditor } from './layout-editor';
 import { layoutJson, layoutRequest, useSavedLayouts } from './layout-client';
+import { deletePreviewLayout, savePreviewLayout } from '@/lib/preview/browser-store';
 
 async function encodeFile(file: File) {
   return new Promise<string>((resolve, reject) => {
@@ -23,7 +24,7 @@ async function encodeFile(file: File) {
 }
 
 export function LayoutScreen() {
-  const { signedIn, loaded, accountEpoch } = useAccount();
+  const { signedIn, loaded, accountEpoch, preview } = useAccount();
   const saved = useSavedLayouts();
   const [file, setFile] = useState<File>();
   const [fileRevision, setFileRevision] = useState(0);
@@ -83,7 +84,8 @@ export function LayoutScreen() {
   function save(value: SaveLayout) {
     const epoch = accountEpoch.current;
     void run('save', async (signal) => {
-      await layoutRequest('', layoutJson('POST', value, signal));
+      if (preview) savePreviewLayout(value);
+      else await layoutRequest('', layoutJson('POST', value, signal));
       if (signal.aborted || epoch !== accountEpoch.current) return;
       setDraft(undefined);
       setFile(undefined);
@@ -97,7 +99,8 @@ export function LayoutScreen() {
   function remove(id: string) {
     const epoch = accountEpoch.current;
     void run('remove', async (signal) => {
-      await layoutRequest('', layoutJson('DELETE', { id }, signal));
+      if (preview) deletePreviewLayout(id);
+      else await layoutRequest('', layoutJson('DELETE', { id }, signal));
       if (signal.aborted || epoch !== accountEpoch.current) return;
       setConfirmDelete('');
       setMessage('양식을 삭제했습니다.');

@@ -9,7 +9,7 @@ import { SavedError } from './saved-error';
 export function SavedScreen() {
   const { loadSample, setView, openExam, saved, savedLoaded, savedError, setDeleting } =
     useWorkspace();
-  const { signedIn, connected } = useAccount();
+  const { signedIn, connected, preview } = useAccount();
   return (
     <>
       <div className="page-heading saved-heading">
@@ -25,12 +25,15 @@ export function SavedScreen() {
         </Button>
       </div>
       <div className="storage-note">
-        시험지는 로그인한 선생님의 계정에 저장됩니다. 모든 문항과 경고를 확인한 뒤 출력할 수
-        있습니다.
+        {preview
+          ? '테스트 시험지는 현재 브라우저 탭에 보관합니다.'
+          : '시험지는 로그인한 선생님의 계정에 저장됩니다.'}{' '}
+        모든 문항과 경고를 확인한 뒤 출력할 수 있습니다.
       </div>
       {!signedIn && (
         <div className="info-banner">
-          시험지를 저장하고 다른 기기에서 사용하려면 <Link href="/login">로그인</Link>해 주세요.
+          <Link href="/login">{preview ? 'Mock 테스트' : '로그인'}</Link> 후 시험지를 저장할 수
+          있습니다.
         </div>
       )}
       {!connected && (
@@ -48,7 +51,7 @@ export function SavedScreen() {
             <article className="saved-card" key={e.id}>
               <div className="saved-card-top">
                 <FileText size={26} />
-                <span>{e.sample ? '예시 편집본' : 'AI 초안'}</span>
+                <span>{e.sample ? '예시 편집본' : preview ? 'Mock 초안' : 'AI 초안'}</span>
               </div>
               <h2>{e.title}</h2>
               <p>

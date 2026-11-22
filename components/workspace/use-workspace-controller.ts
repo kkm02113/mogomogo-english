@@ -10,10 +10,11 @@ import { examPath, pathView, viewPaths, type ViewName } from './routes';
 import { useWorkspaceDraft } from './use-workspace-draft';
 import { useExamActions } from './use-exam-actions';
 import { useModePreference } from './mode-preference';
+import { listPreviewExams } from '@/lib/preview/browser-store';
 
 export function useWorkspaceController() {
   const account = useAccount();
-  const { accountEpoch, signedIn, loaded, passageSession } = account;
+  const { accountEpoch, signedIn, loaded, passageSession, preview } = account;
   const router = useRouter();
   const pathname = usePathname();
   const lastMode = useModePreference(pathname);
@@ -65,7 +66,8 @@ export function useWorkspaceController() {
       setSavedLoaded(false);
       setSavedError('');
     });
-    api('/api/exams')
+    Promise.resolve()
+      .then(() => (preview ? { exams: listPreviewExams() } : api('/api/exams')))
       .then((data) => {
         if (active && epoch === accountEpoch.current) setSaved(data.exams);
       })
@@ -79,7 +81,7 @@ export function useWorkspaceController() {
     return () => {
       active = false;
     };
-  }, [loaded, signedIn, accountEpoch, passageSession, savedAttempt]);
+  }, [loaded, signedIn, accountEpoch, passageSession, savedAttempt, preview]);
 
   useEffect(() => {
     if (!signedIn || view !== 'review' || !exam?.generation) return;

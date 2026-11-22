@@ -5,6 +5,7 @@ export async function api(url: string, options?: RequestInit) {
   let data: {
     error?: string;
     aiReady: boolean;
+    preview?: boolean;
     signedIn?: boolean;
     email?: string;
     exams: Exam[];

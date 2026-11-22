@@ -1,4 +1,5 @@
 import { ApiError } from '../http.ts';
+import { mockPreviewEnabled } from '../preview/mode.ts';
 
 export type LlmRole = 'generate' | 'verify' | 'ocr' | 'parse' | 'judge';
 export type LlmMessage = { role: string; content: unknown };
@@ -39,6 +40,8 @@ export async function requestCompletion(
   input: CompletionInput,
   options: CompletionOptions = {},
 ): Promise<CompletionResult> {
+  if (mockPreviewEnabled())
+    throw new ApiError('Mock 테스트에서는 실제 모델을 사용하지 않습니다.', 503);
   const key = options.key ?? process.env.OPENROUTER_API_KEY;
   if (!key) throw new ApiError('AI 키 연결 전입니다.', 503);
   const model =

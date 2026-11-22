@@ -3,6 +3,7 @@
 import {
   createContext,
   Fragment,
+  useCallback,
   useContext,
   useEffect,
   useRef,
@@ -14,6 +15,20 @@ import { toast } from 'sonner';
 import { getBrowserSupabase } from '@/lib/supabase/browser';
 import { api } from './api';
 import { clearWorkspaceStorage } from './draft-storage';
+import { clearPreviewData } from '@/lib/preview/browser-store';
+
+const previewSignOutEvent = 'mogo_mock_signout';
+
+function acknowledgePreviewSignOut() {
+  try {
+    const version = localStorage.getItem(previewSignOutEvent) ?? 'initial';
+    if (sessionStorage.getItem(previewSignOutEvent) === version) return false;
+    sessionStorage.setItem(previewSignOutEvent, version);
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 function useAccountController() {
   const router = useRouter();
@@ -25,6 +40,7 @@ function useAccountController() {
     connected: false,
     signedIn: false,
     email: '',
+    preview: false,
   });
   const [resetVersion, setResetVersion] = useState(0);
   const [passageSession, setPassageSession] = useState(0);
@@ -34,34 +50,82 @@ function useAccountController() {
     api('/api/session')
       .then((data) => {
         if (!active || epoch !== accountEpoch.current) return;
+        if (data.preview && acknowledgePreviewSignOut()) {
+          clearWorkspaceStorage();
+          clearPreviewData();
+        }
         setSession({
           loaded: true,
           ready: data.aiReady,
           connected: true,
           signedIn: !!data.signedIn,
           email: data.email || '',
+          preview: data.preview === true,
         });
       })
       .catch(() => {
         if (active && epoch === accountEpoch.current)
-          setSession({ loaded: true, ready: false, connected: false, signedIn: false, email: '' });
+          setSession({
+            loaded: true,
+            ready: false,
+            connected: false,
+            signedIn: false,
+            email: '',
+            preview: false,
+          });
       });
     return () => {
       active = false;
     };
   }, []);
 
+  const finishSignOut = useCallback(() => {
+    accountEpoch.current++;
+    clearWorkspaceStorage();
+    if (session.preview) clearPreviewData();
+    setSession((previous) => ({ ...previous, signedIn: false, email: '' }));
+    setResetVersion((value) => value + 1);
+    startRedirect(() => router.replace('/'));
+  }, [router, session.preview]);
+
+  useEffect(() => {
+    if (!session.preview) return;
+    const reconcileSignOut = () => {
+      if (acknowledgePreviewSignOut()) finishSignOut();
+    };
+    const onStorage = (event: StorageEvent) => {
+      if (event.storageArea === localStorage && event.key === previewSignOutEvent && event.newValue)
+        reconcileSignOut();
+    };
+    window.addEventListener('storage', onStorage);
+    window.addEventListener('pageshow', reconcileSignOut);
+    return () => {
+      window.removeEventListener('storage', onStorage);
+      window.removeEventListener('pageshow', reconcileSignOut);
+    };
+  }, [finishSignOut, session.preview]);
+
   async function signOut() {
     const epoch = ++accountEpoch.current;
     try {
-      const { error } = await getBrowserSupabase().auth.signOut();
-      if (error) throw error;
+      if (session.preview) {
+        await api('/api/session', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ active: false }),
+        });
+      } else {
+        const { error } = await getBrowserSupabase().auth.signOut();
+        if (error) throw error;
+      }
       if (epoch !== accountEpoch.current) return;
-      accountEpoch.current++;
-      clearWorkspaceStorage();
-      setSession((previous) => ({ ...previous, signedIn: false, email: '' }));
-      setResetVersion((value) => value + 1);
-      startRedirect(() => router.replace('/'));
+      finishSignOut();
+      if (session.preview) {
+        try {
+          localStorage.setItem(previewSignOutEvent, crypto.randomUUID());
+          acknowledgePreviewSignOut();
+        } catch {}
+      }
       toast.info('로그아웃했습니다.');
     } catch {
       if (epoch === accountEpoch.current) {
