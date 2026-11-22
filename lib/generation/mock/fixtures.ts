@@ -1,6 +1,8 @@
 import type { GenerationSlot } from '../../contracts/generation.ts';
 import { questionEvidenceText } from '../../domain/question-body.ts';
 import { questionSchema } from '../../question-types/index.ts';
+import { isVisualQuestionType } from '../../question-types/visual-data.ts';
+import { mockVisualQuestion } from './visual-fixtures.ts';
 
 // All text below is invented solely for this deterministic backend.
 export function syntheticQuestion(slot: GenerationSlot) {
@@ -21,6 +23,13 @@ export function syntheticQuestion(slot: GenerationSlot) {
     reviewed: false,
     provenance: { origin: 'ai-draft', model: 'mock/draft', seed: 'synthetic' },
   };
+  if (isVisualQuestionType(slot.typeId)) {
+    const { quote, ...visual } = mockVisualQuestion(slot.typeId);
+    delete question.segments;
+    const parsed = questionSchema.parse({ ...question, ...visual, evidence: [{ quote }] });
+    const start = questionEvidenceText(parsed).indexOf(quote);
+    return { ...parsed, evidence: [{ quote, start, end: start + quote.length }] };
+  }
   if (slot.typeId === 'legacy') {
     question.legacyType = slot.legacyType;
     if (slot.legacyType === 'bracket' || slot.legacyType === 'writing') {

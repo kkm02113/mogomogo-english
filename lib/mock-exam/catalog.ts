@@ -2,12 +2,12 @@ import type { TypeId } from '../question-types/index.ts';
 
 type MockSlot = {
   number: number;
-  typeId: TypeId | null;
+  typeId: TypeId;
   label: string;
   points: 2 | 3;
   group?: string;
 };
-const types: [TypeId | null, string][] = [
+const types: [TypeId, string][] = [
   ['purpose', '목적'],
   ['mood_change', '심경 변화'],
   ['claim', '주장'],
@@ -15,10 +15,10 @@ const types: [TypeId | null, string][] = [
   ['gist', '요지'],
   ['topic', '주제'],
   ['title', '제목'],
-  [null, '도표'],
+  ['chart', '도표'],
   ['content_mismatch', '내용 불일치'],
-  [null, '안내문 불일치'],
-  [null, '안내문 일치'],
+  ['notice_mismatch', '안내문 불일치'],
+  ['notice_match', '안내문 일치'],
   ['grammar', '어법'],
   ['vocab_context', '어휘'],
   ['blank', '빈칸 추론'],

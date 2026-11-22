@@ -11,11 +11,14 @@ for (const width of [390, 1366]) {
     await expect(page).toHaveURL(/step=blueprint/);
     await expect(page.getByRole('heading', { name: '문항 구성표', exact: true })).toBeVisible();
     await expect(page.locator('[data-blueprint-row]')).toHaveCount(28);
-    await expect(page.getByLabel('25번 선택')).toBeDisabled();
+    for (const number of [25, 27, 28]) {
+      await expect(page.getByLabel(`${number}번 선택`)).toBeEnabled();
+      await expect(page.getByLabel(`${number}번 선택`)).toBeChecked();
+    }
   });
 }
 
-test('the real Mock handler receives the whole supported blueprint and returns canonical25 with grouped passages', async ({
+test('the real Mock handler receives the full blueprint and returns 28 canonical questions', async ({
   page,
 }) => {
   const teacher = await mockTeacher(page);
@@ -30,13 +33,13 @@ test('the real Mock handler receives the whole supported blueprint and returns c
   await expect(page.getByLabel('시험지 제목')).toHaveValue('합성 구성표 검증');
   expect(teacher.received).toHaveLength(1);
   expect(teacher.received[0].schemaVersion).toBe(2);
-  expect(teacher.received[0].slots).toHaveLength(25);
+  expect(teacher.received[0].slots).toHaveLength(28);
   expect(teacher.received[0].slots.map((slot) => slot.number)).toEqual(
-    Array.from({ length: 25 }, (_, i) => i + 1),
+    Array.from({ length: 28 }, (_, i) => i + 1),
   );
   expect(teacher.received[0].settings.paper).toBe('B4');
-  expect(teacher.received[0].slots.reduce((sum, slot) => sum + slot.points, 0)).toBe(57);
-  expect(teacher.results[0]).toEqual({ count: 25, partial: false, model: 'mock/draft' });
+  expect(teacher.received[0].slots.reduce((sum, slot) => sum + slot.points, 0)).toBe(63);
+  expect(teacher.results[0]).toEqual({ count: 28, partial: false, model: 'mock/draft' });
   await expect(page.getByRole('button', { name: /PDF 미리보기/ })).toBeDisabled();
 });
 
@@ -58,7 +61,7 @@ test('passage edits and long-group assignments survive history, mode changes and
   await page.getByLabel('18번 배점').selectOption('3');
   await page.getByRole('button', { name: '고난도 (빈칸·순서·삽입)', exact: true }).click();
   await expect(page.getByText('선택 8문항 · 20점', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: '독해 전체 (지원 25/28)', exact: true }).click();
+  await page.getByRole('button', { name: '독해 전체 (28문항)', exact: true }).click();
   await expect(page.getByLabel('18번 배점')).toHaveValue('3');
   await page.getByRole('button', { name: '확인으로', exact: true }).click();
   await expect(page).toHaveURL(/step=confirm/);
@@ -106,10 +109,10 @@ test('partial Mock results retain a visible receipt after reload and stay review
   await expect(page.getByLabel('시험지 제목')).toBeVisible();
   expect(teacher.results[0].partial).toBe(true);
   expect(teacher.results[0].count).toBeGreaterThan(0);
-  expect(teacher.results[0].count).toBeLessThan(25);
-  await expect(page.getByText(/25문항 중 .*문항만 생성했습니다/)).toBeVisible();
+  expect(teacher.results[0].count).toBeLessThan(28);
+  await expect(page.getByText(/28문항 중 .*문항만 생성했습니다/)).toBeVisible();
   await page.reload();
-  await expect(page.getByText(/25문항 중 .*문항만 생성했습니다/)).toBeVisible();
+  await expect(page.getByText(/28문항 중 .*문항만 생성했습니다/)).toBeVisible();
   await expect(page.getByRole('button', { name: /PDF 미리보기/ })).toBeDisabled();
 });
 

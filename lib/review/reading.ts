@@ -5,11 +5,20 @@ import { displayPassage } from '../domain/question-view.ts';
 import { segmentRuns } from '../render/segments.ts';
 import type { RenderRun } from '../render/types.ts';
 import { highlightEvidence } from './model.ts';
+import { visualDataRows } from '../question-types/visual-data.ts';
 
 export type ReadingRun = RenderRun & { marked?: boolean };
 export type ReadingBlock = { runs: ReadingRun[] };
+export type VisualReading = {
+  title: ReadingRun[];
+  rows: { label: ReadingRun[]; value: ReadingRun[] }[];
+};
 
-export function readingView(question: Question): { blocks: ReadingBlock[]; found: boolean } {
+export function readingView(question: Question): {
+  blocks: ReadingBlock[];
+  visual?: VisualReading;
+  found: boolean;
+} {
   const source = question.sourceV2;
   if (
     !source ||
@@ -51,6 +60,28 @@ export function readingView(question: Question): { blocks: ReadingBlock[]; found
       ),
     }));
   }
+  if (
+    original.typeId === 'chart' ||
+    original.typeId === 'notice_mismatch' ||
+    original.typeId === 'notice_match'
+  ) {
+    const { title, rows } = visualDataRows(original.data);
+    let start = title.length + 1;
+    const visual = {
+      title: markedRun({ text: title }, 0),
+      rows: rows.map(({ label, value }) => {
+        const valueStart = start + label.length + 2;
+        const row = {
+          label: markedRun({ text: label }, start),
+          value: markedRun({ text: value }, valueStart),
+        };
+        start = valueStart + value.length + 1;
+        return row;
+      }),
+    };
+    const runs = [...visual.title, ...visual.rows.flatMap((row) => [...row.label, ...row.value])];
+    return { blocks: [], visual, found: runs.some((run) => run.marked) };
+  }
   function segmentsRuns(segments: Segment[], offset?: number, letterCase?: 'upper'): ReadingRun[] {
     let cursor = offset;
     return segments.flatMap((segment) => {
@@ -78,7 +109,7 @@ export function readingView(question: Question): { blocks: ReadingBlock[]; found
     blocks.push({ runs: [{ text: `(${part.label}) ` }, ...segmentsRuns(part.segments, offset)] });
     offset += part.segments.reduce((sum, segment) => sum + segment.text.length, 0) + 2;
   }
-  if (original.data?.summary)
+  if (original.typeId === 'summary' && original.data)
     blocks.push({ runs: segmentsRuns(original.data.summary, undefined, 'upper') });
   return { blocks, found: blocks.some((block) => block.runs.some((run) => run.marked)) };
 }

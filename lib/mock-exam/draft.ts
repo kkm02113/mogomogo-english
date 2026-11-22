@@ -56,12 +56,17 @@ export const mockDraftSchema = z
     const groups = new Map<string, string>();
     for (const row of draft.rows) {
       const slot = mockSlots.find((item) => item.number === row.number)!;
-      if ((!slot.typeId && row.enabled) || (row.passageId && !ids.has(row.passageId))) fail();
+      if (row.passageId && !ids.has(row.passageId)) fail();
       if (!slot.group) continue;
       if (groups.has(slot.group) && groups.get(slot.group) !== row.passageId) fail();
       groups.set(slot.group, row.passageId);
     }
-  });
+  })
+  .transform((draft) =>
+    draft.preset === 'full' && draft.rows.some((row) => !row.enabled)
+      ? { ...draft, preset: 'custom' as const }
+      : draft,
+  );
 export type MockDraft = z.infer<typeof mockDraftSchema>;
 export type MockPassage = z.infer<typeof mockPassageSchema>;
 export type MockPreset = MockDraft['preset'];
@@ -75,7 +80,7 @@ export function createMockDraft(text = ''): MockDraft {
     passages: [{ id: 'passage-1', label: '지문 1', text, sourceName: '', webSources: [] }],
     rows: mockSlots.map((slot) => ({
       number: slot.number,
-      enabled: !!slot.typeId,
+      enabled: true,
       passageId: 'passage-1',
       points: slot.points,
     })),
@@ -93,9 +98,8 @@ export function applyPreset(draft: MockDraft, preset: MockPreset): MockDraft {
       return {
         ...row,
         enabled:
-          !!slot.typeId &&
-          (preset === 'full' ||
-            (preset === 'hard' && ['blank', 'order', 'insertion'].includes(slot.typeId))),
+          preset === 'full' ||
+          (preset === 'hard' && ['blank', 'order', 'insertion'].includes(slot.typeId)),
       };
     }),
   };
@@ -104,7 +108,7 @@ export function updateRowPassage(draft: MockDraft, number: number, passageId: st
   if (passageId && !draft.passages.some((passage) => passage.id === passageId))
     throw new Error('연결할 지문을 확인해 주세요.');
   const target = mockSlots.find((slot) => slot.number === number);
-  if (!target?.typeId) return draft;
+  if (!target) return draft;
   return {
     ...draft,
     rows: draft.rows.map((row) => {

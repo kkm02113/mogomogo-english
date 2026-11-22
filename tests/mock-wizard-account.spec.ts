@@ -143,7 +143,7 @@ test('legacy writing drafts restore text and require an explicit new blueprint s
   await page.getByRole('button', { name: '구성표로', exact: true }).click();
   await expect(page.getByText(/이전 5문항 작성 초안/)).toBeVisible();
   await expect(page.getByRole('button', { name: '확인으로', exact: true })).toBeDisabled();
-  await page.getByRole('button', { name: '독해 전체 (지원 25/28)', exact: true }).click();
+  await page.getByRole('button', { name: '독해 전체 (28문항)', exact: true }).click();
   await expect(page.getByRole('button', { name: '확인으로', exact: true })).toBeEnabled();
 });
 

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isVisualQuestionType, type VisualQuestionData } from './visual-data.ts';
 import {
   idSchema,
   segmentsSchema,
@@ -58,7 +59,10 @@ export const questionBase = z
     reviewed: z.boolean(),
   })
   .strict();
-export type CommonQuestion = z.infer<typeof questionBase>;
+type BaseQuestion = z.infer<typeof questionBase>;
+export type CommonQuestion = Omit<BaseQuestion, 'data'> & {
+  data?: BaseQuestion['data'] | VisualQuestionData;
+};
 export type Rule = (question: CommonQuestion, ctx: z.RefinementCtx) => void;
 export const issue = (ctx: z.RefinementCtx, message: string, path: (string | number)[] = []) =>
   ctx.addIssue({ code: 'custom', message, path });
@@ -71,7 +75,10 @@ export function nativeQuestionSchema<const T extends string>(typeId: T) {
 }
 export function withRules(...rules: Rule[]): Rule {
   return (question, ctx) => {
-    if (!question.passageId && !question.segments) issue(ctx, 'MISSING_PASSAGE');
+    const visual = isVisualQuestionType(question.typeId);
+    if (visual && (question.segments || question.given || question.parts))
+      issue(ctx, 'UNEXPECTED_VISUAL_SOURCE');
+    if (!visual && !question.passageId && !question.segments) issue(ctx, 'MISSING_PASSAGE');
     if (
       question.typeId !== 'legacy' &&
       !['order', 'long_order'].includes(question.typeId) &&
@@ -84,7 +91,7 @@ export function withRules(...rules: Rule[]): Rule {
       return question.typeId === 'legacy' ? normalized : normalized.replace(/\s+/g, ' ');
     });
     if (new Set(keys).size !== keys.length) issue(ctx, 'DUPLICATE_CHOICES', ['choices']);
-    if (question.typeId !== 'summary' && question.data !== undefined)
+    if (!visual && question.typeId !== 'summary' && question.data !== undefined)
       issue(ctx, 'UNEXPECTED_TYPE_DATA', ['data']);
     for (const rule of rules) rule(question, ctx);
   };

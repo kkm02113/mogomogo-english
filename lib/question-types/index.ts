@@ -7,6 +7,8 @@ import { definition as implied_meaning } from './implied_meaning.ts';
 import { definition as gist } from './gist.ts';
 import { definition as topic } from './topic.ts';
 import { definition as title } from './title.ts';
+import { definition as chart } from './chart.ts';
+import { match as notice_match, mismatch as notice_mismatch } from './notice.ts';
 import { definition as content_mismatch } from './content_mismatch.ts';
 import { definition as grammar } from './grammar.ts';
 import { definition as vocab_context } from './vocab_context.ts';
@@ -29,7 +31,10 @@ export const registry = {
   gist,
   topic,
   title,
+  chart,
   content_mismatch,
+  notice_mismatch,
+  notice_match,
   grammar,
   vocab_context,
   blank,
@@ -52,7 +57,10 @@ export const questionSchema = z.union([
   gist.schema,
   topic.schema,
   title.schema,
+  chart.schema,
   content_mismatch.schema,
+  notice_mismatch.schema,
+  notice_match.schema,
   grammar.schema,
   vocab_context.schema,
   blank.schema,
