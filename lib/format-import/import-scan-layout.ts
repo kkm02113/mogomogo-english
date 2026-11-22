@@ -117,11 +117,7 @@ export async function importScanLayout(
   const observations: PageMeasure[] = [];
   for await (const raster of readScanRasters(bytes, paper ?? 'A4')) {
     const { widthMm, heightMm, canvas } = raster;
-    if (heightMm <= widthMm || widthMm < 100 || heightMm > 500)
-      throw new ScanLayoutError('SCAN_PAGE_SIZE');
     size ??= { widthMm, heightMm };
-    if (Math.abs(widthMm - size.widthMm) > 1 || Math.abs(heightMm - size.heightMm) > 1)
-      throw new ScanLayoutError('SCAN_PAGE_SIZE');
     pages++;
     const observed = measureScanRaster(raster);
     if (!observed) continue;

@@ -1,4 +1,6 @@
 import { createCanvas, loadImage, type Canvas } from '@napi-rs/canvas';
+import { createRequire } from 'node:module';
+import { dirname } from 'node:path';
 import type { PDFPageProxy } from 'pdfjs-dist';
 import { mm } from './geometry.ts';
 
@@ -27,18 +29,38 @@ export class ScanLayoutError extends Error {
   }
 }
 
-export type ScanRaster = { canvas: Canvas; widthMm: number; heightMm: number };
+type ScanPageSize = { widthMm: number; heightMm: number };
+export type ScanRaster = ScanPageSize & { canvas: Canvas };
 
 export function isScanPdf(bytes: Uint8Array) {
   return new TextDecoder().decode(bytes.subarray(0, 1024)).includes('%PDF-');
 }
 
-export async function rasterizeScanPage(page: PDFPageProxy, dpi = 150): Promise<ScanRaster> {
+export async function rasterizeScanPage(
+  page: PDFPageProxy,
+  dpi = 150,
+  expectedSize?: ScanPageSize,
+): Promise<ScanRaster> {
   const original = page.getViewport({ scale: 1 });
+  const widthMm = mm(original.width);
+  const heightMm = mm(original.height);
+  if (
+    !Number.isFinite(widthMm) ||
+    !Number.isFinite(heightMm) ||
+    heightMm <= widthMm ||
+    widthMm < 100 ||
+    heightMm > 500 ||
+    (expectedSize &&
+      (Math.abs(widthMm - expectedSize.widthMm) > 1 ||
+        Math.abs(heightMm - expectedSize.heightMm) > 1))
+  )
+    throw new ScanLayoutError('SCAN_PAGE_SIZE');
   const viewport = page.getViewport({
     scale: Math.min(dpi / 72, Math.sqrt(maxPagePixels / (original.width * original.height))),
   });
-  const canvas = createCanvas(Math.ceil(viewport.width), Math.ceil(viewport.height));
+  const width = Math.ceil(viewport.width);
+  const height = Math.min(Math.ceil(viewport.height), Math.floor(maxPagePixels / width));
+  const canvas = createCanvas(width, height);
   const context = canvas.getContext('2d');
   await page.render({
     canvas: null,
@@ -46,7 +68,7 @@ export async function rasterizeScanPage(page: PDFPageProxy, dpi = 150): Promise<
     viewport,
     background: '#ffffff',
   }).promise;
-  return { canvas, widthMm: mm(original.width), heightMm: mm(original.height) };
+  return { canvas, widthMm, heightMm };
 }
 
 function imageDimensions(bytes: Uint8Array): [number, number] | undefined {
@@ -116,9 +138,13 @@ export async function* readScanRasters(bytes: Uint8Array, paper: ScanPaper) {
     }
 
     const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
+    const require = createRequire(import.meta.url);
+    const wasmUrl = dirname(require.resolve('pdfjs-dist/wasm/jbig2.wasm')) + '/';
     const task = pdfjs.getDocument({
       data: Uint8Array.from(bytes),
       maxImageSize: maxPhotoPixels,
+      wasmUrl,
+      useWorkerFetch: false,
       useSystemFonts: true,
       disableFontFace: true,
       verbosity: 0,
@@ -126,10 +152,13 @@ export async function* readScanRasters(bytes: Uint8Array, paper: ScanPaper) {
     try {
       const document = await task.promise;
       if (document.numPages > maxPages) throw new ScanLayoutError('SCAN_PAGE_LIMIT');
+      let size: ScanPageSize | undefined;
       for (let number = 1; number <= document.numPages; number++) {
         const page = await document.getPage(number);
         try {
-          yield await rasterizeScanPage(page);
+          const raster = await rasterizeScanPage(page, 150, size);
+          size ??= { widthMm: raster.widthMm, heightMm: raster.heightMm };
+          yield raster;
         } finally {
           page.cleanup();
         }

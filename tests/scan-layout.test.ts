@@ -1,11 +1,17 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createCanvas } from '@napi-rs/canvas';
+import { PDFDocument } from 'pdf-lib';
 import { importScanLayout } from '../lib/format-import/import-scan-layout.ts';
 import { scanStructureWithMock } from '../lib/format-import/scan-structure.ts';
 import { renderExamPdf } from '../lib/render/server.ts';
 import { layoutImportFixtures } from './fixtures/layout-import.ts';
-import { imageOnlyPdf, rasterizeFixture, simulatedScan } from './fixtures/scan-layout.ts';
+import {
+  ccittScanPdf,
+  imageOnlyPdf,
+  rasterizeFixture,
+  simulatedScan,
+} from './fixtures/scan-layout.ts';
 
 test('deskews a synthetic photo and measures its two columns and guides', async () => {
   const width = 1240;
@@ -56,6 +62,10 @@ test('measures the 20 noisy 150-dpi Typst scans with no model or source content'
         assert.equal(edge, 'bottom', id);
         assert.equal(measurements.divider, false, id);
         assert.equal(result.profile.page.margin.bottom, 18, id);
+        assert.ok(
+          Math.abs(result.profile.page.margin.bottom - profile.page.margin.bottom) <= 3,
+          id,
+        );
         continue;
       }
       assert.ok(
@@ -111,6 +121,18 @@ test('reads an image-only PDF and accepts a structural answer only through a Moc
   assert.ok(rejected.notices.includes('PHOTO_PAPER_ASSUMED'));
   assert.ok(rejected.notices.includes('SCAN_STRUCTURE_UNAVAILABLE'));
   assert.doesNotMatch(JSON.stringify(rejected), /SENTINEL/);
+});
+
+test('decodes a CCITT scan using the bundled PDF.js decoder', async () => {
+  const result = await importScanLayout(await ccittScanPdf());
+  assert.equal(result.measurements.columns, 2);
+  assert.equal(result.measurements.divider, true);
+});
+
+test('rejects landscape PDFs at the raster step', async () => {
+  const pdf = await PDFDocument.create();
+  pdf.addPage([842, 595]);
+  await assert.rejects(rasterizeFixture(await pdf.save()), { code: 'SCAN_PAGE_SIZE' });
 });
 
 test('accepts supported photo codecs and rejects blank or out-of-range inputs', async () => {

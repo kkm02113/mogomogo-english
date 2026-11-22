@@ -1,5 +1,11 @@
 import { createCanvas, type Canvas } from '@napi-rs/canvas';
-import { PDFDocument } from 'pdf-lib';
+import {
+  concatTransformationMatrix,
+  drawObject,
+  PDFDocument,
+  popGraphicsState,
+  pushGraphicsState,
+} from 'pdf-lib';
 import { rasterizeScanPage } from '../../lib/format-import/scan-raster.ts';
 
 export async function rasterizeFixture(pdf: Uint8Array) {
@@ -43,5 +49,33 @@ export async function imageOnlyPdf(bytes: Uint8Array, widthMm: number, heightMm:
   const height = (heightMm * 72) / 25.4;
   const image = await pdf.embedPng(bytes);
   pdf.addPage([width, height]).drawImage(image, { x: 0, y: 0, width, height });
+  return pdf.save();
+}
+
+export async function ccittScanPdf() {
+  // One Group 4 TIFF strip of a synthetic 420×594 image with two columns and rules.
+  const strip = Buffer.from(
+    'JqBoGp/////////////////yDQbFP4//5DJAh////////////INEijIeQv/////44/////////////////////////////////////+QaJFGQ8hf/////xx/////////////////////////////////////8g0SKMh5C//////jj/////////////////////////////////////5BokUZDyF//////HH/////////////////////////////////////yDRIoyHkL/////+OP/////////////////////////////////////kGiRRkPIX/////8cf/////////////////////////////////////INEijIeQv/////44/////////////////////////////////////+QaJFGQ8hf/////xx///////////////////////////8f//////////gAgAg==',
+    'base64',
+  );
+  const pdf = await PDFDocument.create();
+  const page = pdf.addPage([(210 * 72) / 25.4, (297 * 72) / 25.4]);
+  const image = pdf.context.stream(strip, {
+    Type: 'XObject',
+    Subtype: 'Image',
+    Width: 420,
+    Height: 594,
+    ColorSpace: 'DeviceGray',
+    BitsPerComponent: 1,
+    Filter: 'CCITTFaxDecode',
+    DecodeParms: { K: -1, Columns: 420, Rows: 594 },
+  });
+  const name = page.node.newXObject('Scan', pdf.context.register(image));
+  page.pushOperators(
+    pushGraphicsState(),
+    concatTransformationMatrix(page.getWidth(), 0, 0, page.getHeight(), 0, 0),
+    drawObject(name),
+    popGraphicsState(),
+  );
   return pdf.save();
 }
