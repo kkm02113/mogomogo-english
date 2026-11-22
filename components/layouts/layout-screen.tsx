@@ -142,6 +142,7 @@ export function LayoutScreen() {
                 disabled={!!busy}
                 onChange={(event) => {
                   setFile(event.target.files?.[0]);
+                  setRights(false);
                   setDraft(undefined);
                   setError('');
                   setMessage('');

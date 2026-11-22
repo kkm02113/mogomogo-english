@@ -9,10 +9,12 @@ export function PrintOptions({
   value,
   onChange,
   layoutLocked = false,
+  savedPage,
 }: {
   value: PrintOptionsValue;
   onChange: (value: PrintOptionsValue) => void;
   layoutLocked?: boolean;
+  savedPage?: LayoutProfile['page'];
 }) {
   const { settings, profile } = value;
   const setting = (patch: Partial<typeof settings>) =>
@@ -62,7 +64,7 @@ export function PrintOptions({
           <select
             disabled={layoutLocked}
             aria-label="용지"
-            value={settings.paper}
+            value={layoutLocked ? 'saved' : settings.paper}
             onChange={(event) => {
               const paper = event.target.value as 'A4' | 'B4';
               onChange({
@@ -78,8 +80,16 @@ export function PrintOptions({
               });
             }}
           >
-            <option value="A4">A4</option>
-            <option value="B4">B4 (257 × 364mm)</option>
+            {layoutLocked ? (
+              <option value="saved">
+                {savedPage ? `${savedPage.widthMm} × ${savedPage.heightMm}mm` : '저장한 양식'}
+              </option>
+            ) : (
+              <>
+                <option value="A4">A4</option>
+                <option value="B4">B4 (257 × 364mm)</option>
+              </>
+            )}
           </select>
         </label>
         <label>

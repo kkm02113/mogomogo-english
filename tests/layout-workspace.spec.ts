@@ -1,5 +1,6 @@
-import { mkdir } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
 import { expect, test, type Route } from '@playwright/test';
+import { PDFDocument } from 'pdf-lib';
 import { createLayoutAnalysisHandler } from '../lib/format-import/layout-analysis';
 import { createLayoutHandlers } from '../lib/format-import/layout-handler';
 import type { SavedLayout } from '../lib/format-import/layout-workspace';
@@ -25,6 +26,24 @@ async function send(route: Route, response: Response) {
     body: Buffer.from(await response.arrayBuffer()),
   });
 }
+
+test('choosing a different original requires a new rights confirmation', async ({ page }) => {
+  await mockTeacher(page);
+  await page.route('**/api/layout-profiles', (route) => route.fulfill({ json: { layouts: [] } }));
+  await page.goto('/settings/layouts');
+  const original = page.getByLabel('PDF 또는 사진');
+  const rights = page.getByLabel('이 자료를 양식 측정에 사용할 권한이 있습니다.');
+  const analyze = page.getByRole('button', { name: '양식 분석', exact: true });
+  const pdf = await PDFDocument.create();
+  pdf.addPage();
+  const buffer = Buffer.from(await pdf.save());
+  await original.setInputFiles({ name: 'first.pdf', mimeType: 'application/pdf', buffer });
+  await rights.check();
+  await expect(analyze).toBeEnabled();
+  await original.setInputFiles({ name: 'second.pdf', mimeType: 'application/pdf', buffer });
+  await expect(rights).not.toBeChecked();
+  await expect(analyze).toBeDisabled();
+});
 
 test('teacher overlays a scan, corrects and confirms rules, then prints with the saved layout', async ({
   page,
@@ -103,6 +122,8 @@ test('teacher overlays a scan, corrects and confirms rules, then prints with the
     await page.screenshot({ path: captured + '/overlay-390.png', animations: 'disabled' });
   }
   await compare.getByLabel(/왼쪽 여백/).fill('20');
+  await compare.getByLabel(/용지 너비/).fill('216');
+  await compare.getByLabel(/용지 높이/).fill('279');
   await expect(compare.getByText(/확인 필요 · 신뢰도/).first()).toBeVisible();
   await compare.getByText('글자·표기·머리말 보정', { exact: true }).click();
   await compare.getByRole('button', { name: '2번째 줄 삭제' }).click();
@@ -145,11 +166,19 @@ test('teacher overlays a scan, corrects and confirms rules, then prints with the
   await page.getByRole('combobox', { name: '출력 양식', exact: true }).selectOption(layout.id);
   await expect.poll(() => selected).toContain(layout.id);
   await expect(download).toBeEnabled({ timeout: 30000 });
-  if (captured)
+  await expect(paper.locator('option:checked')).toHaveText('216 × 279mm');
+  if (captured) {
+    await paper.scrollIntoViewIfNeeded();
     await page.screenshot({ path: captured + '/print-selected-390.png', animations: 'disabled' });
+  }
   const event = page.waitForEvent('download');
   await download.click();
-  expect((await event).suggestedFilename()).toMatch(/학생용\.pdf$/);
+  const downloaded = await event;
+  expect(downloaded.suggestedFilename()).toMatch(/학생용\.pdf$/);
+  const pdf = await PDFDocument.load(await readFile(await downloaded.path()));
+  const size = pdf.getPage(0).getSize();
+  expect(size.width).toBeCloseTo((216 * 72) / 25.4, 2);
+  expect(size.height).toBeCloseTo((279 * 72) / 25.4, 2);
 
   await page.reload();
   await expect(download).toBeEnabled({ timeout: 30000 });
@@ -158,7 +187,7 @@ test('teacher overlays a scan, corrects and confirms rules, then prints with the
     layout.id,
   );
   await page.getByText('인쇄 설정', { exact: true }).click();
-  await expect(paper).toHaveValue('A4');
+  await expect(paper.locator('option:checked')).toHaveText('216 × 279mm');
   await expect(paper).toBeDisabled();
   await page.getByRole('combobox', { name: '출력 양식', exact: true }).selectOption('');
   await expect(paper).toHaveValue('B4');

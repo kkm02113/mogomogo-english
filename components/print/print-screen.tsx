@@ -47,14 +47,9 @@ function ReadyPrintScreen({ exam }: { exam: Exam }) {
   const options = useMemo(() => {
     const profile = selected?.profile;
     if (!profile) return { settings: prefs.settings, profile: prefs.profile };
-    const paper =
-      profile.page.widthMm === 257 && profile.page.heightMm === 364
-        ? ('B4' as const)
-        : ('A4' as const);
     return {
       settings: {
         ...prefs.settings,
-        paper,
         columns: profile.columns.count,
         showPoints: profile.points.format !== 'none',
       },
@@ -176,7 +171,12 @@ function ReadyPrintScreen({ exam }: { exam: Exam }) {
               {...layouts}
             />
           )}
-          <PrintOptions value={options} layoutLocked={!!layoutId} onChange={changePrintOptions} />
+          <PrintOptions
+            value={options}
+            layoutLocked={!!layoutId}
+            savedPage={selected?.profile.page}
+            onChange={changePrintOptions}
+          />
           <label className="preview-zoom">
             화면 배율
             <select
