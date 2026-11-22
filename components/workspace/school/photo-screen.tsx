@@ -267,7 +267,7 @@ export function SchoolPhotoScreen() {
       ) : (
         <section className="school-panel">
           <p>사진에서 지문을 추출하거나 내신 문항을 만들려면 로그인해 주세요.</p>
-          <Link className="primary-link" href="/login">
+          <Link className="primary-link" data-primary href="/login">
             로그인
           </Link>
         </section>

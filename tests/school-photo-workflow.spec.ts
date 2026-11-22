@@ -103,6 +103,9 @@ test('three sideways or upside-down photos can be rotated and confirmed passages
   const rights = page.getByRole('checkbox', { name: /이 사진을 내신 대비 자료로 사용할 권한/ });
   const extract = page.getByRole('button', { name: '사진에서 지문 추출', exact: true });
   const generate = page.getByRole('button', { name: '내신 문항 만들기', exact: true });
+  const primaryBounds = await generate.boundingBox();
+  expect(primaryBounds?.width).toBeGreaterThanOrEqual(351);
+  expect(primaryBounds?.height).toBeGreaterThanOrEqual(48);
   await files.setInputFiles([photo(90), photo(180)]);
   await expect(extract).toBeDisabled();
   await rights.check();

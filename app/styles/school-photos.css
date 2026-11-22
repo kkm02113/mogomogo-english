@@ -63,8 +63,7 @@
 
 .school-upload input,
 .school-photo-screen button,
-.school-photo-preview button,
-.school-panel .primary-link {
+.school-photo-preview button {
   min-height: 44px;
   max-width: 100%;
 }
@@ -126,7 +125,9 @@
   font-size: 14px;
 }
 
-.school-generate {
-  justify-self: end;
-  max-width: 100%;
+@media (min-width: 1024px) {
+  .school-generate {
+    justify-self: end;
+    max-width: 100%;
+  }
 }

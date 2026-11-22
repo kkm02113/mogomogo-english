@@ -30,8 +30,9 @@ export function readOcrBoxes(boxes: readonly OcrBox[]) {
   const rightEdge = Math.max(...sorted.map(({ boundingBox: box }) => box.x + box.width));
   for (const fraction of [0.5, 0.4, 0.6]) {
     const middle = leftEdge + (rightEdge - leftEdge) * fraction;
-    const left = sorted.filter(({ boundingBox: box }) => box.x + box.width <= middle);
-    const right = sorted.filter(({ boundingBox: box }) => box.x >= middle);
+    // A line can extend slightly past a guessed gutter and still belong to its column.
+    const left = sorted.filter(({ boundingBox: box }) => box.x + box.width * 0.9 <= middle);
+    const right = sorted.filter(({ boundingBox: box }) => box.x + box.width * 0.1 >= middle);
     const sameRows = left.filter(({ boundingBox: a }) =>
       right.some(({ boundingBox: b }) => a.y < b.y + b.height && b.y < a.y + a.height),
     );

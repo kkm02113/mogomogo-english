@@ -78,7 +78,7 @@ test('parallel English and Korean columns are ordered separately before filterin
     box('Researchers calibrated sensors beside the wetland\n\n', 25, 50, 410),
     box('영어 지문의 주요 정보를 찾아보세요.', 520, 83, 350),
     box('during winter. The devices recorded vibrations', 25, 81, 408),
-    box('beneath the surface every morning.', 25, 112, 350),
+    box('beneath the surface every morning.', 25, 112, 450),
   ]);
   deepEqual(extractPhotoPassages({ text, confidence: 90 }), [
     'Researchers calibrated sensors beside the wetland during winter. The devices recorded vibrations beneath the surface every morning.',
