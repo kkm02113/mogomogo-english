@@ -103,6 +103,10 @@ export function SettingsScreen() {
         </div>
       </dl>
       <div className="page-primary-row">
+        <Link className="secondary-link" href="/settings/layouts">
+          시험지 양식 가져오기
+          <ArrowRight size={18} aria-hidden="true" />
+        </Link>
         <Link className="primary-link" data-primary href="/">
           홈으로
           <ArrowRight size={18} />

@@ -38,7 +38,7 @@ export function pathView(pathname: string): ViewName {
   if (pathname === '/') return 'home';
   if (pathname.startsWith('/school')) return 'school';
   if (pathname === '/more') return 'more';
-  if (pathname === '/settings') return 'settings';
+  if (pathname === '/settings' || pathname.startsWith('/settings/')) return 'settings';
   if (pathname === '/exams') return 'saved';
   if (pathname.startsWith('/exams/')) return 'review';
   if (pathname === '/references') return 'references';
