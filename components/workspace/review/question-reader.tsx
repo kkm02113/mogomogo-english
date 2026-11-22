@@ -4,6 +4,7 @@ import { useId } from 'react';
 import { typeLabel, type Question } from '@/lib/exam';
 import type { ChartData, NoticeData } from '@/lib/question-types/visual-data';
 import { readingView, type ReadingRun } from '@/lib/review/reading';
+import { schoolPhotoModel } from '@/lib/school/photo-questions';
 
 type VisualReading = ReturnType<typeof readingView>['visual'];
 
@@ -58,6 +59,8 @@ function NoticeSource({ notice, reading }: { notice: NoticeData; reading: Visual
 export function QuestionReader({ question: q, index }: { question: Question; index: number }) {
   const reading = readingView(q);
   const source = q.sourceV2?.question;
+  const schoolPhoto = source?.provenance?.model === schoolPhotoModel;
+  const schoolWriting = schoolPhoto && q.choices.length === 0;
   const visual =
     source?.typeId === 'chart' ? (
       <ChartSource chart={source.data.chart} reading={reading.visual} />
@@ -73,7 +76,7 @@ export function QuestionReader({ question: q, index }: { question: Question; ind
     >
       <header>
         <strong className="question-number">{q.number ?? index + 1}번</strong>
-        <span className="type-tag">{typeLabel(q.type)}</span>
+        <span className="type-tag">{schoolWriting ? '서술형 · 단어 배열' : typeLabel(q.type)}</span>
       </header>
       <h2 id="review-reading-heading" tabIndex={-1}>
         {q.prompt || '문제를 입력해 주세요.'}
@@ -99,7 +102,11 @@ export function QuestionReader({ question: q, index }: { question: Question; ind
       {!reading.found && (
         <p className="review-evidence-missing" data-status>
           <TriangleAlert size={18} />
-          {visual ? '근거를 자료에서 찾지 못했습니다.' : '근거를 지문에서 찾지 못했습니다.'}
+          {schoolWriting
+            ? '빈칸을 채운 원문 문장은 정답·해설·근거 영역에서 확인할 수 있습니다.'
+            : visual
+              ? '근거를 자료에서 찾지 못했습니다.'
+              : '근거를 지문에서 찾지 못했습니다.'}
         </p>
       )}
       {!!q.choices.length && (

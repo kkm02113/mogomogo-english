@@ -8,6 +8,7 @@ import { verificationRecords } from '@/lib/review/verification';
 import { modifiedQuestionIds } from '@/lib/review/warnings';
 import type { ReviewPrefs } from '@/lib/review/state';
 import { eligibleReviewIds, filterQuestions, nextQuestionId } from '@/lib/review/model';
+import { schoolPhotoModel } from '@/lib/school/photo-questions';
 import { QuestionReader } from './question-reader';
 import { QuestionEditor } from './question-editor';
 import { ReviewNavigation } from './review-navigation';
@@ -48,6 +49,7 @@ export function ReviewWorkbench({
   canOutput,
 }: ReviewWorkbenchProps) {
   const mobile = useMobileWorkspace();
+  const canRegenerate = exam.generation?.model !== schoolPhotoModel;
   const [confirmation, setConfirmation] = useState<ReviewConfirmation | null>(null);
   const filtered = useMemo(() => filterQuestions(exam, prefs), [exam, prefs]);
   const modifiedIds = modifiedQuestionIds(exam, prefs.modifiedIds);
@@ -104,11 +106,13 @@ export function ReviewWorkbench({
       onUpdate(current.id, { reviewed: true });
   };
   function requestRegeneration(ids: string[]) {
+    if (!canRegenerate) return;
     const targets = regenerationIds(exam, ids);
     if (targets.length > 1) setConfirmation({ kind: 'regenerate', ids: targets });
     else onRegenerate(targets);
   }
   function requestConfirmation(action: ReviewConfirmation) {
+    if (action.kind === 'regenerate' && !canRegenerate) return;
     setConfirmation(
       action.kind === 'regenerate' ? { ...action, ids: regenerationIds(exam, action.ids) } : action,
     );
@@ -182,6 +186,7 @@ export function ReviewWorkbench({
       candidates={candidates}
       busy={busy}
       sample={exam.sample}
+      canRegenerate={canRegenerate}
       onPrefs={onPrefs}
       onConfirm={requestConfirmation}
     />
@@ -207,10 +212,12 @@ export function ReviewWorkbench({
         <Copy size={17} />
         문항 복사
       </Button>
-      <Button variant="ghost" disabled={busy} onClick={() => requestRegeneration([current.id])}>
-        <RefreshCw size={17} />
-        예시 문항 다시 만들기
-      </Button>
+      {canRegenerate && (
+        <Button variant="ghost" disabled={busy} onClick={() => requestRegeneration([current.id])}>
+          <RefreshCw size={17} />
+          예시 문항 다시 만들기
+        </Button>
+      )}
       <Button variant="ghost" disabled>
         문제은행 준비 중
       </Button>
@@ -264,8 +271,9 @@ export function ReviewWorkbench({
       {mobile && filters}
       {mobile && bulk}
       <p className="review-shortcuts">
-        J/K 이전·다음 · E 편집 · Space 검토 완료 · R 예시로 다시 만들기. 입력 중에는 단축키가
-        작동하지 않습니다. 장문은 묶음 단위로 다시 만듭니다.
+        J/K 이전·다음 · E 편집 · Space 검토 완료{canRegenerate ? ' · R 예시로 다시 만들기' : ''}.{' '}
+        입력 중에는 단축키가 작동하지 않습니다.
+        {canRegenerate && ' 장문은 묶음 단위로 다시 만듭니다.'}
       </p>
       <div className="review-bottom">
         <div className="workspace-action-dock">

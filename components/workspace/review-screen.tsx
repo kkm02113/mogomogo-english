@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { canExport } from '@/lib/exam';
 import { createReviewPrefs } from '@/lib/review/state';
+import { schoolPhotoModel } from '@/lib/school/photo-questions';
 import { useWorkspace } from './workspace-provider';
 import { ReviewWorkbench } from './review/review-workbench';
 import { useReviewActions } from './review/use-review-actions';
@@ -30,13 +31,16 @@ export function ReviewScreen() {
   if (!exam) return null;
   const prefs = ui.review[exam.id] || defaults;
   const receipt = mockDraft.result?.examId === exam.id ? mockDraft.result : undefined;
+  const schoolPhoto = exam.generation?.model === schoolPhotoModel;
   const notice =
     generationNotice ||
-    (receipt?.failed
-      ? `${receipt.expected}문항 중 ${receipt.generated}문항만 생성했습니다. 실패 ${receipt.failed}문항은 구성표를 확인하고 다시 생성해 주세요.`
-      : exam.generation?.model.startsWith('mock/')
-        ? '합성 예시 문항입니다. 입력 지문의 실제 출제 결과가 아닙니다.'
-        : '');
+    (schoolPhoto
+      ? '확인한 지문으로 만든 내신 연습 문제입니다. 원문과 정답·채점 기준을 검토해 주세요.'
+      : receipt?.failed
+        ? `${receipt.expected}문항 중 ${receipt.generated}문항만 생성했습니다. 실패 ${receipt.failed}문항은 구성표를 확인하고 다시 생성해 주세요.`
+        : exam.generation?.model.startsWith('mock/')
+          ? '합성 예시 문항입니다. 입력 지문의 실제 출제 결과가 아닙니다.'
+          : '');
   const savedAt = storageStatus.savedAt
     ? new Intl.DateTimeFormat('ko-KR', {
         hour: '2-digit',
@@ -52,9 +56,9 @@ export function ReviewScreen() {
         : '이 브라우저에 저장 중…';
   return (
     <>
-      <button className="back-link" onClick={() => setView('create')}>
+      <button className="back-link" onClick={() => setView(schoolPhoto ? 'school' : 'create')}>
         <ArrowLeft size={17} />
-        문제 만들기로
+        {schoolPhoto ? '내신 대비로' : '문제 만들기로'}
       </button>
       <h1 className="sr-only">문항 검토</h1>
       <div className="review-heading review-workspace-heading">

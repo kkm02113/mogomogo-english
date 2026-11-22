@@ -1,2 +1,3 @@
-import { SchoolScreen } from '@/components/workspace/auxiliary-screen';
-export default SchoolScreen;
+import { SchoolPhotoScreen } from '@/components/workspace/school/photo-screen';
+
+export default SchoolPhotoScreen;
