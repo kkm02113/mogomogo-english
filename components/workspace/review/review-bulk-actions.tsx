@@ -10,6 +10,7 @@ export function ReviewBulkActions({
   candidates,
   busy,
   sample,
+  canRegenerate = true,
   onPrefs,
   onConfirm,
 }: {
@@ -18,6 +19,7 @@ export function ReviewBulkActions({
   candidates: string[];
   busy: boolean;
   sample?: boolean;
+  canRegenerate?: boolean;
   onPrefs: (patch: Partial<ReviewPrefs>) => void;
   onConfirm: (value: ReviewConfirmation) => void;
 }) {
@@ -53,14 +55,16 @@ export function ReviewBulkActions({
           <Trash2 size={18} />
           선택 삭제
         </Button>
-        <Button
-          variant="outline"
-          disabled={!selectedIds.length || busy}
-          onClick={() => onConfirm({ kind: 'regenerate', ids: selectedIds })}
-        >
-          <RefreshCw size={18} />
-          선택 다시 만들기
-        </Button>
+        {canRegenerate && (
+          <Button
+            variant="outline"
+            disabled={!selectedIds.length || busy}
+            onClick={() => onConfirm({ kind: 'regenerate', ids: selectedIds })}
+          >
+            <RefreshCw size={18} />
+            선택 다시 만들기
+          </Button>
+        )}
       </div>
       <p className="review-help">
         경고·검증 실패가 없는 올바른 문항만 일괄 검토합니다. 선택 작업은 필터 밖의 선택 문항도

@@ -1,0 +1,132 @@
+.school-photo-screen {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.school-panel,
+.school-passage,
+.school-photo {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+}
+
+.school-panel h2 {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.school-photo-list,
+.school-passage-list {
+  display: grid;
+  gap: 12px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.school-photo-list {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr));
+}
+
+.school-photo {
+  overflow-wrap: anywhere;
+}
+
+.school-photo figure {
+  display: grid;
+  height: 152px;
+  margin: 0;
+  place-items: center;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--muted);
+}
+
+.school-photo img {
+  width: 140px;
+  height: 140px;
+  object-fit: contain;
+}
+
+.school-upload {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.school-upload input,
+.school-photo-screen button,
+.school-photo-preview button,
+.school-panel .primary-link {
+  min-height: 44px;
+  max-width: 100%;
+}
+
+.school-photo-preview {
+  overflow-wrap: anywhere;
+}
+
+.school-preview-image {
+  min-width: 0;
+  max-height: 58dvh;
+  overflow: auto;
+}
+
+.school-preview-image img {
+  width: 640px;
+  max-width: none;
+}
+
+.school-upload input {
+  width: 100%;
+  font: inherit;
+}
+
+.school-passage textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 16px;
+  resize: vertical;
+}
+
+.school-passage label {
+  overflow-wrap: anywhere;
+}
+
+.school-actions,
+.school-check {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.school-check {
+  min-height: 44px;
+}
+
+.school-check input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--primary);
+}
+
+.school-detail {
+  color: var(--muted-foreground);
+  font-size: 14px;
+}
+
+.school-generate {
+  justify-self: end;
+  max-width: 100%;
+}

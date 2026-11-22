@@ -10,6 +10,7 @@ import { examPath, pathView, viewPaths, type ViewName } from './routes';
 import { useWorkspaceDraft } from './use-workspace-draft';
 import { useExamActions } from './use-exam-actions';
 import { useModePreference } from './mode-preference';
+import { useSchoolPhotos } from './school/use-school-photos';
 
 export function useWorkspaceController() {
   const account = useAccount();
@@ -19,6 +20,7 @@ export function useWorkspaceController() {
   const lastMode = useModePreference(pathname);
   const view = pathView(pathname);
   const draft = useWorkspaceDraft();
+  const schoolPhotos = useSchoolPhotos();
   const { exam, setExam, setWebSources } = draft;
   const [saved, setSaved] = useState<Exam[]>([]);
   const [savedLoaded, setSavedLoaded] = useState(false);
@@ -137,6 +139,7 @@ export function useWorkspaceController() {
     exam?.questions.filter((question) => question.reviewed && validQuestion(question)).length || 0;
   return {
     ...draft,
+    schoolPhotos,
     openExam,
     ...actions,
     view,

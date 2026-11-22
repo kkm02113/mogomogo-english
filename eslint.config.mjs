@@ -17,6 +17,7 @@ const eslintConfig = defineConfig([
     'outputs/**',
     '.superpowers/**',
     'private/**',
+    'public/school-ocr/**',
   ]),
   {
     files: ['components/ui/**/*.{ts,tsx}', 'hooks/use-mobile.ts'],
