@@ -14,6 +14,8 @@ const paths = [
 ];
 const required = [
   'lib/render/typst-worker.mjs',
+  'lib/render/templates/main.typ',
+  'lib/render/templates/school-layout.typ',
   'public/fonts/NanumGothic-Regular.ttf',
   'public/fonts/NanumGothic-Bold.ttf',
   'public/fonts/NanumMyeongjo-Regular.ttf',
@@ -30,10 +32,6 @@ const relativePaths = paths.map((path) => relative(root, path).replaceAll('\\', 
 for (const file of required) {
   if (!relativePaths.includes(file)) throw new Error(`Render trace is missing ${file}`);
 }
-if (
-  !relativePaths.some((path) => path.startsWith('lib/render/templates/') && path.endsWith('.typ'))
-)
-  throw new Error('Render trace has no trusted template.');
 const uniqueFiles = new Map();
 for (const path of paths) {
   const actual = await realpath(path);

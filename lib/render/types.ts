@@ -6,6 +6,7 @@ export type RenderRun = {
   underline?: boolean;
   blank?: boolean;
   bold?: boolean;
+  break?: 'line' | 'paragraph';
 };
 type RenderChartData = Omit<ChartData, 'rows'> & {
   rows: (ChartData['rows'][number] & { displayValue: string })[];
@@ -26,6 +27,7 @@ export type RenderParagraph = {
   runs: RenderRun[];
   number?: number;
   points?: number;
+  choiceMarker?: string;
 } & (
   | { role: RenderTextRole }
   | { role: 'chart'; data: RenderChartData }
@@ -34,6 +36,7 @@ export type RenderParagraph = {
 export type RenderBlock = { id: string; group: boolean; paragraphs: RenderParagraph[] };
 export type RenderDocument = {
   title: string;
+  school?: true;
   headerValues: {
     academyName: string;
     grade: string;

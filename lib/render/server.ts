@@ -1,7 +1,7 @@
 import { Worker } from 'node:worker_threads';
 import { join } from 'node:path';
 import { examV2Schema, canExportV2 } from '../domain/exam-v2.ts';
-import { defaultLayoutProfile } from './defaults.ts';
+import { defaultExamLayoutProfile } from './defaults.ts';
 import { layoutProfileSchema, type LayoutProfile } from './profile.ts';
 import { prepareRenderDocument } from './document.ts';
 import type { RenderVariant } from './types.ts';
@@ -15,9 +15,7 @@ export async function renderExamPdf(
 ): Promise<Uint8Array> {
   const exam = examV2Schema.parse(input);
   if (!canExportV2(exam)) throw new Error('REVIEW_REQUIRED');
-  const selected = profile
-    ? layoutProfileSchema.parse(profile)
-    : defaultLayoutProfile(exam.settings);
+  const selected = profile ? layoutProfileSchema.parse(profile) : defaultExamLayoutProfile(exam);
   const document = prepareRenderDocument(exam, variant, selected);
   if (signal?.aborted) throw new Error('RENDER_ABORTED');
   if (active >= 2) throw new Error('RENDER_BUSY');

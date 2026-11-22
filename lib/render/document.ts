@@ -2,8 +2,10 @@ import { examV2Schema, type ExamV2 } from '../domain/exam-v2.ts';
 import { effectiveSegments } from '../domain/question-body.ts';
 import type { QuestionV2 } from '../question-types/index.ts';
 import { isVisualQuestionType } from '../question-types/visual-data.ts';
+import { schoolPhotoModel } from '../school/photo-questions.ts';
 import { layoutProfileSchema, neutralPrintTextSchema, type LayoutProfile } from './profile.ts';
 import { segmentRuns, samePlainBody } from './segments.ts';
+import { schoolPassageRuns } from './school-passage.ts';
 import type {
   RenderBlock,
   RenderDocument,
@@ -28,6 +30,7 @@ function questionParagraphs(
   variant: RenderVariant,
   profile: LayoutProfile,
   omitCommon: boolean,
+  school: boolean,
 ): RenderParagraph[] {
   const passage = exam.passages.find((item) => item.id === question.passageId);
   const paragraphs: RenderParagraph[] = [
@@ -68,10 +71,20 @@ function questionParagraphs(
         : profile.choices.marker === 'alpha'
           ? 'ABCDE'[index]
           : `(${index + 1})`;
-    return `${marker} ${choice}`;
+    return { marker, choice };
   });
-  if (question.typeId === 'chart') paragraphs.push(paragraph('body', choices.join(' ')));
-  else for (const choice of choices) paragraphs.push(paragraph('choice', choice));
+  if (question.typeId === 'chart') {
+    paragraphs.push(
+      paragraph('body', choices.map(({ marker, choice }) => `${marker} ${choice}`).join(' ')),
+    );
+  } else {
+    for (const { marker, choice } of choices)
+      paragraphs.push(
+        school
+          ? { ...paragraph('choice', choice), choiceMarker: marker }
+          : paragraph('choice', `${marker} ${choice}`),
+      );
+  }
   if (!question.choices.length) paragraphs.push(paragraph('answer', ''));
   for (const gloss of question.glosses || [])
     paragraphs.push(paragraph('gloss', `* ${gloss.term}: ${gloss.meaning}`));
@@ -97,8 +110,10 @@ export function prepareRenderDocument(
     throw new Error('INVALID_RENDER_VARIANT');
   const number = (index: number) =>
     exam.questions[index].number ?? exam.settings.startNumber + index;
+  const school = exam.generation?.model === schoolPhotoModel && profile.source.pages === 0;
   const document: RenderDocument = {
     title: exam.title,
+    ...(school ? { school: true } : {}),
     headerValues: {
       academyName: exam.settings.academyName,
       grade: String(exam.settings.grade),
@@ -140,8 +155,12 @@ export function prepareRenderDocument(
       const range =
         numbers.length > 1 && consecutive ? `${numbers[0]}~${numbers.at(-1)}` : numbers.join(', ');
       block.paragraphs.push(paragraph('group', `[${range}] ${group.instruction}`));
-      if (common && passage)
-        block.paragraphs.push({ role: 'body', runs: segmentRuns(passage.segments) });
+      if (common && passage) {
+        const runs = school
+          ? schoolPassageRuns(passage.segments.map(({ text }) => text).join(''))
+          : segmentRuns(passage.segments);
+        block.paragraphs.push({ role: 'body', runs });
+      }
       shownGroups.add(group.id);
     }
     const omit = !!(
@@ -151,7 +170,7 @@ export function prepareRenderDocument(
       samePlainBody(effectiveSegments(question, passage), passage.segments)
     );
     block.paragraphs.push(
-      ...questionParagraphs(question, number(index), exam, variant, profile, omit),
+      ...questionParagraphs(question, number(index), exam, variant, profile, omit, school),
     );
     previousGroup = group?.id;
   });

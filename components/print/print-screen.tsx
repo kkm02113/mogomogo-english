@@ -6,7 +6,7 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { PdfPages } from '@/components/pdf-pages';
 import { PrintOptions, type PrintOptionsValue } from '@/components/print-options';
 import { canExport, toExamV2, toExamView, type Exam } from '@/lib/exam';
-import { defaultLayoutProfile } from '@/lib/render/defaults';
+import { defaultExamLayoutProfile } from '@/lib/render/defaults';
 import { neutralPrintTextSchema } from '@/lib/render/profile';
 import { printPrefsSchema } from '@/lib/review/state';
 import { useWorkspace } from '@/components/workspace/workspace-provider';
@@ -36,8 +36,12 @@ function ReadyPrintScreen({ exam }: { exam: Exam }) {
   const { accountEpoch, signedIn } = useAccount();
   const [layoutsOpen, setLayoutsOpen] = useState(false);
   const [defaults] = useState(() => {
-    const { settings } = toExamV2(exam);
-    return { settings, profile: defaultLayoutProfile(settings), variant: 'student' as const };
+    const canonical = toExamV2(exam);
+    return {
+      settings: canonical.settings,
+      profile: defaultExamLayoutProfile(canonical),
+      variant: 'student' as const,
+    };
   });
   const prefs = ui.print[exam.id] || defaults;
   const { variant } = prefs;
