@@ -1,7 +1,9 @@
+#import "school-layout.typ": school-flow
 #let input = json("/input.json")
 #let d = input.document
 #let p = input.profile
 #let m = p.metrics
+#let school = d.at("school", default: false)
 #let continuing = state("continuing-block", false)
 #let mm(v) = v * 1mm
 #let pt(v) = v * 1pt
@@ -74,6 +76,12 @@
 #let rich(runs, width) = context {
   let tail = ""
   for r in runs {
+    let cut = r.at("break", default: none)
+    if cut != none {
+      if cut == "line" { linebreak() } else { parbreak() }
+      tail = ""
+      continue
+    }
     let prefix = r.text.match(regex("^\\S+"))
     if tail != "" and prefix != none and measure(text(tail + prefix.text)).width > width {
       linebreak()
@@ -84,7 +92,9 @@
     let s = safe-text
     if r.at("bold", default: false) { s = strong(s) }
     if r.at("underline", default: false) { s = underline(stroke: pt(m.underlineWidthPt), s) }
-    if r.at("blank", default: false) { s = line(length: mm(m.blankLengthMm), stroke: pt(m.blankWidthPt)) }
+    if r.at("blank", default: false) {
+      s = if school { box(width: calc.min(mm(m.blankLengthMm), width), line(length: 100%, stroke: pt(m.blankWidthPt))) } else { line(length: mm(m.blankLengthMm), stroke: pt(m.blankWidthPt)) }
+    }
     s
     if r.at("blank", default: false) { tail = "" }
     else if r.text.contains(regex("\\s")) {
@@ -139,27 +149,35 @@
     }
   })
 }
-#let para(item) = {
+#let para(item, width: column-width) = {
   let role = item.role
   if role == "chart" { return chart(item.data) }
   if role == "notice" { return notice-box(item.data) }
   if role == "stem" { set text(size: pt(p.type.stem.sizePt), weight: if p.type.stem.bold { "bold" } else { "regular" }) }
   if role == "gloss" { set text(size: pt(p.gloss.sizePt)) }
-  let inset = if (role == "given" and p.boxes.givenSentence) or (role == "summary" and p.boxes.summary) or (role == "group" and p.groupHeader.boxed) { mm(m.boxInsetMm * 2) } else if role == "stem" { pt(p.type.number.sizePt * 4) } else { mm(m.bodyIndentMm) }
-  let content = rich(item.runs, column-width - inset)
+  let boxed = (role == "given" and p.boxes.givenSentence) or (role == "summary" and p.boxes.summary) or (role == "group" and p.groupHeader.boxed)
+  let indent = if school { calc.min(mm(m.bodyIndentMm), width / 4) } else { mm(m.bodyIndentMm) }
+  let inset = if boxed { mm(m.boxInsetMm * 2) } else if role == "stem" { pt(p.type.number.sizePt * 4) } else { indent }
+  let content = rich(item.runs, calc.max(width - inset, 1pt))
   if role == "stem" {
     let num = str(item.number)
     let label = if p.type.number.format == "n." { num + "." } else if p.type.number.format == "n)" { num + ")" } else { "[" + num + "]" }
     let points = if item.at("points", default: none) == none or p.points.format == "none" { "" } else if p.points.format == "[n점]" { " [" + str(item.points) + "점]" } else { " (" + str(item.points) + "점)" }
     text(size: pt(p.type.number.sizePt), weight: if p.type.number.bold { "bold" } else { "regular" }, label + " ")
     text(size: pt(p.type.stem.sizePt), weight: if p.type.stem.bold { "bold" } else { "regular" }, content + if points == "" { [] } else { [ #box(text(points.trim()))] })
+  } else if school and role == "choice" {
+    context {
+      let hanger = calc.min(width / 3, calc.max(indent, measure(text(item.choiceMarker)).width + mm(m.choiceGapMm)))
+      par(hanging-indent: hanger, box(width: hanger, item.choiceMarker) + rich(item.runs, width - hanger))
+    }
   } else if role == "answer" {
+    if school { block(above: mm(m.choiceGapMm), below: mm(m.choiceGapMm), strong("답안")) }
     line(length: 100%, stroke: pt(m.blankWidthPt)); v(mm(m.answerLineMm))
     line(length: 100%, stroke: pt(m.blankWidthPt))
-  } else if (role == "given" and p.boxes.givenSentence) or (role == "summary" and p.boxes.summary) or (role == "group" and p.groupHeader.boxed) {
+  } else if boxed {
     block(width: 100%, inset: mm(m.boxInsetMm), stroke: pt(m.boxStrokePt), content)
   } else if role == "gloss" { align(al(p.gloss.align), text(size: pt(p.gloss.sizePt), content)) }
-  else if role == "body" { set par(first-line-indent: (amount: mm(m.bodyIndentMm), all: true)); content }
+  else if role == "body" { set par(first-line-indent: (amount: indent, all: true)); content }
   else { content }
 }
 #if input.variant == "answer-key" {
@@ -182,6 +200,10 @@
       i += 1
     }
   }
+  }
+} else if school {
+  for b in d.blocks {
+    school-flow(b.paragraphs, para, column-width, mm(p.page.heightMm - p.page.margin.top - p.page.margin.bottom), mm(p.question.gapMm), calc.min(mm(m.boxInsetMm * 2), column-width / 10), pt(m.boxStrokePt), continuing)
   }
 } else {
     for b in d.blocks {
