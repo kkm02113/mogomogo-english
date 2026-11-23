@@ -7,6 +7,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import { validQuestion, type Question, type QualityWarning } from '@/lib/exam';
 import { isVisualQuestionType } from '@/lib/question-types/visual-data';
+import { schoolAssessmentModel } from '@/lib/school/assessment-kind';
 
 export function QuestionEditor({
   question: q,
@@ -36,6 +37,7 @@ export function QuestionEditor({
   const source = q.sourceV2?.question;
   const rubric = source?.typeId === 'legacy' ? source.assessment?.rubric : undefined;
   const visual = source && isVisualQuestionType(source.typeId);
+  const importedAssessment = source?.provenance?.model === schoolAssessmentModel;
   const evidenceLabel = visual ? '자료 근거' : '지문 근거';
   const structured =
     source &&
@@ -133,12 +135,18 @@ export function QuestionEditor({
                 className="edit-passage"
                 value={q.passage}
                 maxLength={120000}
-                readOnly={!!structured}
+                readOnly={importedAssessment || !!structured}
                 onChange={(e) => update({ passage: e.target.value })}
               />
             </label>
           )}
-          {!visual && structured && (
+          {importedAssessment && (
+            <p className="review-help">
+              가져온 지문은 문항들이 함께 사용합니다. 지문을 고치려면 초안 파일을 수정해 다시
+              가져오세요.
+            </p>
+          )}
+          {!importedAssessment && !visual && structured && (
             <p className="review-help">
               구조화된 지문은 읽기 전용입니다. 내용 변경은 묶음 다시 만들기로 진행해 주세요.
             </p>
@@ -189,7 +197,9 @@ export function QuestionEditor({
         </label>
         {!validQuestion(q) && (
           <p role="alert" className="error-text">
-            빈 항목·중복 보기·정답 번호와 문항 형식을 확인해 주세요.
+            {importedAssessment
+              ? '문항 형식과 답안 조건을 확인하고, 지문에 있는 근거를 입력해 주세요.'
+              : '빈 항목·중복 보기·정답 번호와 문항 형식을 확인해 주세요.'}
           </p>
         )}
       </fieldset>

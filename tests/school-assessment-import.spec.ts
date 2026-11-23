@@ -80,5 +80,10 @@ test('a source-checked assessment opens with separate short and written review r
   ).toBeVisible();
   await expect(page.getByLabel('답안 조건')).toContainText('8~15단어');
   await expect(page.getByLabel('채점 기준')).toContainText('영작 조건');
+  await page.getByRole('button', { name: '문항 수정', exact: true }).click();
+  await expect(page.getByLabel('지문', { exact: true })).toHaveAttribute('readonly', '');
+  await expect(page.getByLabel('예시 답안')).toBeEditable();
+  await page.getByLabel('예시 답안').fill('No.');
+  await expect(page.getByRole('button', { name: '검토 완료', exact: true })).toBeDisabled();
   expect(generation.received).toHaveLength(0);
 });
