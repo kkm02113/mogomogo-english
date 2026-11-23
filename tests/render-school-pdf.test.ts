@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { DOMMatrix, ImageData, Path2D } from '@napi-rs/canvas';
 import { defaultExamSettings, type ExamV2 } from '../lib/domain/exam-v2.ts';
+import { parseLegacySegments } from '../lib/domain/legacy-segments.ts';
 import { readTextPdf, type TextPdfDocument } from '../lib/format-import/text-pdf.ts';
 import { defaultExamLayoutProfile, defaultLayoutProfile } from '../lib/render/defaults.ts';
 import { prepareRenderDocument } from '../lib/render/document.ts';
@@ -26,7 +27,7 @@ test('a long single-block passage is divided at sentence boundaries without chan
 function schoolExam(sources = [reading], model: string = schoolPhotoModel): ExamV2 {
   const passages = sources.map((text, index) => ({
     id: `passage-${index}`,
-    segments: [{ text }],
+    segments: parseLegacySegments(text),
   }));
   const groups: ExamV2['groups'] = [];
   const questions = passages.flatMap(({ id, segments }): ExamV2['questions'] => {
@@ -330,7 +331,7 @@ test('an annotated school passage is printed once before its questions', async (
   assert.ok(Math.abs(marked.baseline - source.baseline) < 0.5);
   const runs = document.pages.flatMap((page) => page.runs);
   assert.equal(runs.filter((run) => run.text.includes('SOURCEOPEN')).length, 1);
-  const firstStem = position(document, '윗글에 나온');
+  const firstStem = position(document, '가장 적절한 주제를');
   assert.ok(
     source.page < firstStem.page ||
       (source.page === firstStem.page && source.baseline < firstStem.baseline),
