@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { canExportV2 } from '../lib/domain/exam-v2.ts';
+import { canExport, toExamV2, toExamView, validQuestion, type Exam } from '../lib/exam.ts';
+import { editQuestion } from '../lib/review/mutations.ts';
 import { createSchoolAssessmentExam, parseSchoolAssessment } from '../lib/school/assessment.ts';
 
 const evidence = 'Students tested different materials to reduce noise in the workshop.';
@@ -120,4 +122,86 @@ test('validation rejects invented evidence, a non-extractive short answer and mi
   invalidRubric.passages[0].questions[1].rubric[0].points = 2;
   assert.throws(() => parseSchoolAssessment(JSON.stringify(invalidRubric)), /배점/);
   assert.throws(() => parseSchoolAssessment('x'.repeat(262_145)), /256KB/);
+});
+
+test('a marked source and evidence that includes the mark retain their original text', () => {
+  const bundle = input();
+  const passage = bundle.passages[0];
+  passage.text = '(A) ' + passage.text;
+  passage.questions[0].evidence = ['(A) ' + evidence];
+  const exam = toExamView(
+    createSchoolAssessmentExam(parseSchoolAssessment(JSON.stringify(bundle))),
+  );
+  assert.equal(exam.questions[0].passage, passage.text);
+  assert.equal(exam.questions[0].evidence, '(A) ' + evidence);
+  assert.equal(validQuestion(exam.questions[0]), true);
+});
+
+test('a short answer cannot skip a number inside the quoted phrase', () => {
+  const bundle = input();
+  const passage = bundle.passages[0];
+  const altered = evidence.replace('reduce noise', 'reduce 20 noise');
+  passage.text = passage.text.replace(evidence, altered);
+  for (const question of passage.questions) question.evidence[0] = altered;
+  assert.throws(() => parseSchoolAssessment(JSON.stringify(bundle)), /연속/);
+});
+
+function assessedDraft() {
+  return toExamView(createSchoolAssessmentExam(parseSchoolAssessment(JSON.stringify(input()))));
+}
+
+function finishReview(exam: Exam) {
+  return {
+    ...exam,
+    questions: exam.questions.map((question) => ({ ...question, reviewed: true })),
+    qualityWarnings: exam.qualityWarnings?.map((warning) => ({
+      ...warning,
+      acknowledgedAt: '2026-11-22T12:00:00.000Z',
+    })),
+  };
+}
+
+test('imported shared source cannot be replaced on one question during review', () => {
+  const exam = assessedDraft();
+  const [short] = exam.questions;
+  const edited = editQuestion(exam, short.id, { passage: 'New introduction. ' + short.passage });
+  assert.equal(validQuestion(edited.questions[0]), false);
+  assert.equal(canExport(finishReview(edited)), false);
+});
+
+test('edited sample answers must still meet the original printed conditions', () => {
+  const exam = assessedDraft();
+  const [short, written] = exam.questions;
+  for (const [question, answer] of [
+    [short, 'noise'],
+    [short, 'unrelated text'],
+    [written, 'No.'],
+    [written, written.answer.replace('chose', 'selected')],
+  ] as const) {
+    const edited = editQuestion(exam, question.id, { answer });
+    assert.equal(validQuestion(edited.questions.find(({ id }) => id === question.id)!), false);
+    assert.equal(canExport(finishReview(edited)), false);
+  }
+  const corrected = editQuestion(exam, written.id, {
+    answer: 'The students tested different materials to reduce noise and chose the quieter option.',
+  });
+  assert.equal(canExport(finishReview(corrected)), true);
+  const canonical = toExamV2(finishReview(corrected));
+  canonical.questions[1].answer = 'No.';
+  assert.equal(canExportV2(canonical), false);
+});
+
+test('edited evidence is re-anchored to the original passage', () => {
+  const exam = assessedDraft();
+  const [short] = exam.questions;
+  const invented = editQuestion(exam, short.id, { evidence: 'This never appeared in the source.' });
+  assert.equal(validQuestion(invented.questions[0]), false);
+  assert.equal(canExport(finishReview(invented)), false);
+
+  const corrected = editQuestion(exam, short.id, { evidence: 'to reduce noise in the workshop.' });
+  const canonical = toExamV2(finishReview(corrected));
+  assert.equal(canonical.questions[0].evidence[0].start, 36);
+  assert.equal(canExportV2(canonical), true);
+  canonical.questions[0].evidence = [{ quote: 'We reduce noise when the workshop is empty.' }];
+  assert.equal(canExportV2(canonical), false);
 });

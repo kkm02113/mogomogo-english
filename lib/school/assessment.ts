@@ -1,9 +1,17 @@
 import { z } from 'zod';
-import { assessmentRubricSchema } from '../domain/assessment.ts';
+import { segmentsSchema } from '../domain/annotations.ts';
+import { assessmentRubricSchema, schoolWritingConstraintsSchema } from '../domain/assessment.ts';
 import { defaultExamSettings, examV2Schema, type ExamV2 } from '../domain/exam-v2.ts';
+import { parseLegacySegments } from '../domain/legacy-segments.ts';
 import type { QuestionV2 } from '../question-types/index.ts';
 import { schoolAssessmentModel } from './assessment-kind.ts';
-import { latinWordPattern, maxPassageChars, maxPhotoPassages } from './photo-ocr.ts';
+import {
+  assessmentWords,
+  groundAssessmentEvidence,
+  shortAssessmentAnswerError,
+  writtenAssessmentAnswerError,
+} from './assessment-validation.ts';
+import { maxPassageChars, maxPhotoPassages } from './photo-ocr.ts';
 
 export const maxSchoolAssessmentBytes = 256 * 1024;
 export const maxSchoolAssessmentQuestionsPerPassage = 20;
@@ -32,21 +40,7 @@ const itemSchema = z.discriminatedUnion('type', [
     .extend({
       type: z.literal('written'),
       answer: z.string().trim().min(1).max(500),
-      wordRange: z
-        .object({
-          min: z.number().int().min(6).max(60),
-          max: z.number().int().min(6).max(60),
-        })
-        .strict(),
-      requiredWords: z
-        .array(
-          z
-            .string()
-            .trim()
-            .regex(/^[a-zA-Z]+$/)
-            .max(30),
-        )
-        .max(6),
+      ...schoolWritingConstraintsSchema.shape,
       rubric: assessmentRubricSchema,
     })
     .strict(),
@@ -60,7 +54,12 @@ const bundleSchema = z
         z
           .object({
             label: z.string().trim().min(1).max(100),
-            text: z.string().trim().min(1).max(maxPassageChars),
+            text: z
+              .string()
+              .trim()
+              .min(1)
+              .max(maxPassageChars)
+              .refine((text) => segmentsSchema.safeParse(parseLegacySegments(text)).success),
             questions: z.array(itemSchema).min(1).max(maxSchoolAssessmentQuestionsPerPassage),
           })
           .strict(),
@@ -72,8 +71,6 @@ const bundleSchema = z
 
 type Item = z.infer<typeof itemSchema>;
 export type SchoolAssessmentBundle = z.infer<typeof bundleSchema>;
-const sentences = new Intl.Segmenter('en', { granularity: 'sentence' });
-const words = (text: string): string[] => text.toLowerCase().match(latinWordPattern) ?? [];
 const comparable = (text: string) =>
   text
     .normalize('NFC')
@@ -92,32 +89,9 @@ function validateItem(item: Item, source: string) {
   const points = item.type === 'short' ? 2 : 3;
   if (item.rubric.reduce((total, row) => total + row.points, 0) !== points)
     return '채점 기준의 배점 합계가 문항 배점과 일치해야 합니다.';
-  const answer = words(item.answer);
-  if (item.type === 'short') {
-    if (
-      !/^[\p{Script=Latin}\p{M}\s'’\-.,;:!?]+$/u.test(item.answer) ||
-      answer.length < 1 ||
-      answer.length > 5 ||
-      !item.evidence.some((quote) =>
-        ` ${words(quote).join(' ')} `.includes(` ${answer.join(' ')} `),
-      )
-    )
-      return '단답형 답은 근거에 연속해서 나오는 영어 어구 1~5단어여야 합니다.';
-    return;
-  }
-  if (
-    !/^[\p{Script=Latin}\p{M}\p{P}\p{N}\p{S}\p{Zs}]+$/u.test(item.answer) ||
-    answer.length < item.wordRange.min ||
-    answer.length > item.wordRange.max ||
-    [...sentences.segment(item.answer)].length !== 1
-  )
-    return '서술형 예시 답안은 제시한 단어 수 범위의 영어 한 문장이어야 합니다.';
-  if (
-    new Set(item.requiredWords.map((word) => word.toLowerCase())).size !==
-      item.requiredWords.length ||
-    item.requiredWords.some((word) => !answer.includes(word.toLowerCase()))
-  )
-    return '서술형 예시 답안에 중복 없이 지정한 필수 단어가 모두 들어 있어야 합니다.';
+  return item.type === 'short'
+    ? shortAssessmentAnswerError(item.answer, item.evidence)
+    : writtenAssessmentAnswerError(item.answer, item);
 }
 
 function validateBundle(value: unknown) {
@@ -172,7 +146,7 @@ export function parseSchoolAssessment(raw: string): SchoolAssessmentBundle {
 
 function responseConditions(item: Exclude<Item, { type: 'choice' }>) {
   if (item.type === 'short')
-    return [`연속된 영어 ${words(item.answer).length}단어를 윗글에서 찾아 쓰시오.`];
+    return [`연속된 영어 ${assessmentWords(item.answer).length}단어를 윗글에서 찾아 쓰시오.`];
   const conditions = [`영어 한 문장, ${item.wordRange.min}~${item.wordRange.max}단어로 쓰시오.`];
   if (item.requiredWords.length)
     conditions.push(`필수 단어 ${item.requiredWords.join(', ')}를 모두 사용하시오.`);
@@ -186,7 +160,8 @@ export function createSchoolAssessmentExam(input: SchoolAssessmentBundle): ExamV
   const questions: QuestionV2[] = [];
   for (const { text, questions: items } of bundle.passages) {
     const passageId = crypto.randomUUID();
-    passages.push({ id: passageId, segments: [{ text }], provenance: { origin: 'teacher' } });
+    const segments = parseLegacySegments(text);
+    passages.push({ id: passageId, segments, provenance: { origin: 'teacher' } });
     const unit = items.map(
       (item): QuestionV2 => ({
         id: crypto.randomUUID(),
@@ -198,17 +173,22 @@ export function createSchoolAssessmentExam(input: SchoolAssessmentBundle): ExamV
         choices: item.type === 'choice' ? item.choices : [],
         answer: String(item.answer),
         explanation: item.explanation,
-        evidence: item.evidence.map((quote) => {
-          const start = text.indexOf(quote);
-          return { quote, start, end: start + quote.length };
-        }),
+        evidence: groundAssessmentEvidence(segments, item.evidence)!,
         provenance: { origin: 'teacher', model: schoolAssessmentModel },
         reviewed: false,
         ...(item.type === 'choice'
           ? {}
           : {
               assessment: {
-                kind: item.type,
+                ...(item.type === 'short'
+                  ? { kind: 'short', wordCount: assessmentWords(item.answer).length }
+                  : {
+                      kind: 'written',
+                      writingConstraints: {
+                        wordRange: item.wordRange,
+                        requiredWords: item.requiredWords,
+                      },
+                    }),
                 conditions: responseConditions(item),
                 rubric: item.rubric,
               },

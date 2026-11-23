@@ -142,7 +142,7 @@ export function prepareRenderDocument(
   const number = (index: number) =>
     exam.questions[index].number ?? exam.settings.startNumber + index;
   const schoolExam = isSchoolModel(exam.generation?.model);
-  const school = schoolExam && profile.source.pages === 0;
+  const school = schoolExam && profile.family === 'worksheet' && profile.source.pages === 0;
   const document: RenderDocument = {
     title: exam.title,
     ...(school ? { school: true } : {}),
