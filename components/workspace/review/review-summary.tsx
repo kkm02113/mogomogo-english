@@ -24,7 +24,7 @@ export function ReviewSummary({ exam, modifiedIds }: { exam: Exam; modifiedIds: 
             {['①', '②', '③', '④', '⑤'][index]} {count}
           </span>
         ))}
-        {!!stats.writing && <span>서술형 {stats.writing}</span>}
+        {!!stats.writing && <span>서답형 {stats.writing}</span>}
       </div>
     </section>
   );

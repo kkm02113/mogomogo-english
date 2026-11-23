@@ -2,9 +2,10 @@ import { z } from 'zod';
 import { defaultExamSettings, examV2Schema, type ExamV2 } from '../domain/exam-v2.ts';
 import { parseLegacySegments } from '../domain/legacy-segments.ts';
 import type { QuestionV2 } from '../question-types/index.ts';
+import { schoolPhotoModel } from './assessment-kind.ts';
 import { latinWordPattern, maxPassageChars, maxPhotoPassages } from './photo-ocr.ts';
 
-export const schoolPhotoModel = 'rules/school-photo';
+export { schoolPhotoModel } from './assessment-kind.ts';
 const sentenceReader = new Intl.Segmenter('en', { granularity: 'sentence' });
 const draftSchema = z
   .object({
@@ -29,13 +30,8 @@ function questionPlan(text: string) {
   const sentences = [...sentenceReader.segment(normalized)]
     .map(({ segment }) => segment.trim())
     .filter((sentence) => sentence.length <= 600 && wordsIn(sentence).length >= 5);
-  const pool = new Map<string, string>();
-  for (const word of wordsIn(text))
-    if (word.text.length >= 4) pool.set(word.text.toLowerCase(), word.text);
-  if (pool.size < 5) return null;
-
   let writing: { sentence: string; start: number; end: number; scrambled: string[] } | undefined;
-  const choices: { sentence: string; wrong: string[] }[] = [];
+  const short: { sentence: string; start: number; end: number }[] = [];
   const usedTargets = new Set<string>();
   for (const sentence of sentences) {
     const words = wordsIn(sentence);
@@ -52,31 +48,22 @@ function questionPlan(text: string) {
       }
       if (writing) continue;
     }
-    if (choices.length === 3) continue;
+    if (short.length === 3) continue;
     const target = words
       .filter((word) => word.start > 0 && word.text.length >= 4)
       .sort((a, b) => b.text.length - a.text.length)
       .find((word) => !usedTargets.has(word.text.toLowerCase()));
     if (!target) continue;
-    const key = target.text.toLowerCase();
-    const wrong = [...pool.entries()]
-      .filter(([value]) => value !== key)
-      .sort(([a], [b]) => Math.abs(a.length - key.length) - Math.abs(b.length - key.length))
-      .map(([, value]) => (/^[A-Z]/.test(target.text) ? value : value.toLowerCase()))
-      .map((word) => sentence.slice(0, target.start) + word + sentence.slice(target.end))
-      .filter((alternative) => !normalized.includes(alternative))
-      .slice(0, 4);
-    if (wrong.length !== 4) continue;
-    usedTargets.add(key);
-    choices.push({ sentence, wrong });
+    usedTargets.add(target.text.toLowerCase());
+    short.push({ sentence, start: target.start, end: target.end });
   }
-  return writing && choices.length ? { writing, choices } : null;
+  return writing && short.length ? { writing, short } : null;
 }
 
 export function schoolQuestionCount(text: string) {
   if (text.length > maxPassageChars) return 0;
   const plan = questionPlan(text);
-  return plan ? plan.choices.length + 1 : 0;
+  return plan ? plan.short.length + 1 : 0;
 }
 
 function blankSentence(sentence: string, start: number, end: number) {
@@ -102,25 +89,27 @@ export function generateSchoolExam(input: SchoolPassage[]): ExamV2 {
 
   for (const { id, text } of confirmed) {
     const plan = questionPlan(text);
-    if (!plan)
-      throw new Error('객관식과 서술형을 만들 수 있도록 지문에 온전한 영어 문장을 추가해 주세요.');
+    if (!plan) throw new Error('복습 문항에 사용할 온전한 영어 문장을 추가해 주세요.');
     passages.push({ id, segments: parseLegacySegments(text), provenance: { origin: 'teacher' } });
     const firstQuestion = questions.length;
-    for (const { sentence, wrong } of plan.choices) {
-      const answerIndex = questions.length % 5;
-      const choices = [...wrong];
-      choices.splice(answerIndex, 0, sentence);
+    for (const { sentence, start, end } of plan.short) {
       questions.push({
         id: crypto.randomUUID(),
         passageId: id,
         typeId: 'legacy',
-        legacyType: 'content',
+        legacyType: 'writing',
         points: 2,
-        stem: '윗글에 나온 원문과 같은 문장을 고르시오.',
-        choices,
-        answer: String(answerIndex + 1),
-        explanation: '정답 선택지는 윗글의 문장과 같습니다. 다른 선택지는 한 낱말이 바뀌었습니다.',
+        stem: '아래 문장의 빈칸에 들어갈 단어를 윗글에서 찾아 쓰시오.',
+        segments: blankSentence(sentence, start, end),
+        choices: [],
+        answer: sentence.slice(start, end),
+        explanation: '윗글의 해당 문장과 대조해 빈칸에 들어갈 단어를 확인한다.',
         evidence: [{ quote: sentence }],
+        assessment: {
+          kind: 'short',
+          conditions: ['영어 한 단어로 쓰시오.'],
+          rubric: [{ points: 2, criterion: '원문과 같은 단어를 쓰면 2점.' }],
+        },
         provenance,
         reviewed: false,
       });
@@ -154,7 +143,7 @@ export function generateSchoolExam(input: SchoolPassage[]): ExamV2 {
   return examV2Schema.parse({
     schemaVersion: 2,
     id: crypto.randomUUID(),
-    title: '고등 영어 내신 연습',
+    title: '고등 영어 기초 복습',
     settings: { ...defaultExamSettings, columns: 1, startNumber: 1 },
     passages,
     groups,

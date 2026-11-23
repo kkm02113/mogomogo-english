@@ -7,6 +7,8 @@ import { passageSchema, type PassageV2 } from './exam-v2.ts';
 import { parseLegacySegments, renderSegments } from './legacy-segments.ts';
 import { effectiveSegments, questionEvidenceText } from './question-body.ts';
 import { isVisualQuestionType } from '../question-types/visual-data.ts';
+import { schoolAssessmentModel } from '../school/assessment-kind.ts';
+import { groundAssessmentEvidence } from '../school/assessment-validation.ts';
 
 export type QuestionView = Omit<LegacyQuestionInput, 'type'> & {
   type: LegacyQuestionInput['type'] | TypeId;
@@ -87,10 +89,29 @@ export function mergeQuestionView(
     reviewed: view.reviewed,
     points: view.points ?? original.points,
   };
-  if (view.evidence !== original.evidence.map((item) => item.quote).join('\n'))
-    candidate.evidence = [{ quote: view.evidence }];
+  const importedAssessment = original.provenance?.model === schoolAssessmentModel;
+  if (view.evidence !== original.evidence.map((item) => item.quote).join('\n')) {
+    if (importedAssessment) {
+      const segments = effectiveSegments(original, passage);
+      const evidence = view.evidence.trim();
+      const grounded =
+        groundAssessmentEvidence(segments, [evidence]) ??
+        groundAssessmentEvidence(
+          segments,
+          evidence
+            .split(/\n+/)
+            .map((quote) => quote.trim())
+            .filter(Boolean),
+        );
+      if (!grounded) throw new Error('INVALID_SCHOOL_ASSESSMENT_EVIDENCE');
+      candidate.evidence = grounded;
+    } else {
+      candidate.evidence = [{ quote: view.evidence }];
+    }
+  }
   if (view.number !== undefined && view.number !== number) candidate.number = view.number;
   if (view.passage !== displayPassage(original, passage)) {
+    if (importedAssessment) throw new Error('SHARED_SCHOOL_PASSAGE_EDIT_UNSUPPORTED');
     const structured =
       original.typeId !== 'legacy' &&
       (isVisualQuestionType(original.typeId) ||

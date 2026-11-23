@@ -171,9 +171,11 @@
       par(hanging-indent: hanger, box(width: hanger, item.choiceMarker) + rich(item.runs, width - hanger))
     }
   } else if role == "answer" {
-    if school { block(above: mm(m.choiceGapMm), below: mm(m.choiceGapMm), strong("답안")) }
-    line(length: 100%, stroke: pt(m.blankWidthPt)); v(mm(m.answerLineMm))
-    line(length: 100%, stroke: pt(m.blankWidthPt))
+    let answer-lines = item.at("answerLines", default: none)
+    if school or answer-lines != none { block(above: mm(m.choiceGapMm), below: mm(m.choiceGapMm), strong("답안")) }
+    if answer-lines != 1 { line(length: 100%, stroke: pt(m.blankWidthPt)) }
+    v(mm(m.answerLineMm))
+    line(length: if answer-lines == 1 { calc.min(mm(m.blankLengthMm * 2), width) } else { 100% }, stroke: pt(m.blankWidthPt))
   } else if boxed {
     block(width: 100%, inset: mm(m.boxInsetMm), stroke: pt(m.boxStrokePt), content)
   } else if role == "gloss" { align(al(p.gloss.align), text(size: pt(p.gloss.sizePt), content)) }

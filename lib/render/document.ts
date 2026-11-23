@@ -2,7 +2,7 @@ import { examV2Schema, type ExamV2 } from '../domain/exam-v2.ts';
 import { effectiveSegments } from '../domain/question-body.ts';
 import type { QuestionV2 } from '../question-types/index.ts';
 import { isVisualQuestionType } from '../question-types/visual-data.ts';
-import { schoolPhotoModel } from '../school/photo-questions.ts';
+import { isSchoolModel } from '../school/assessment-kind.ts';
 import { layoutProfileSchema, neutralPrintTextSchema, type LayoutProfile } from './profile.ts';
 import { segmentRuns, samePlainBody } from './segments.ts';
 import { schoolPassageRuns } from './school-passage.ts';
@@ -10,6 +10,7 @@ import type {
   RenderBlock,
   RenderDocument,
   RenderParagraph,
+  RenderRun,
   RenderTextRole,
   RenderVariant,
 } from './types.ts';
@@ -18,6 +19,12 @@ const paragraph = (role: RenderTextRole, text: string): RenderParagraph => ({
   role,
   runs: [{ text }],
 });
+function labeledLines(role: RenderTextRole, label: string, lines: string[]): RenderParagraph {
+  const runs: RenderRun[] = [{ text: label, bold: true }];
+  for (const line of lines) runs.push({ text: '', break: 'line' }, { text: line });
+  return { role, runs };
+}
+
 const hasPassageBody = (question: QuestionV2) =>
   question.typeId !== 'order' &&
   question.typeId !== 'long_order' &&
@@ -33,9 +40,13 @@ function questionParagraphs(
   school: boolean,
 ): RenderParagraph[] {
   const passage = exam.passages.find((item) => item.id === question.passageId);
+  const assessment = question.typeId === 'legacy' ? question.assessment : undefined;
+  const stem = assessment
+    ? `[${assessment.kind === 'short' ? '단답형' : '서술형'}] ${question.stem}`
+    : question.stem;
   const paragraphs: RenderParagraph[] = [
     {
-      ...paragraph('stem', question.stem),
+      ...paragraph('stem', stem),
       number,
       ...(profile.points.format !== 'none' ? { points: question.points } : {}),
     },
@@ -64,6 +75,14 @@ function questionParagraphs(
     if (question.data?.summary)
       paragraphs.push({ role: 'summary', runs: segmentRuns(question.data.summary, 'upper') });
   }
+  if (assessment?.conditions.length)
+    paragraphs.push(
+      labeledLines(
+        'given',
+        '조건',
+        assessment.conditions.map((condition, i) => `${i + 1}. ${condition}`),
+      ),
+    );
   const choices = question.choices.map((choice, index) => {
     const marker =
       profile.choices.marker === 'circled'
@@ -85,11 +104,23 @@ function questionParagraphs(
           : paragraph('choice', `${marker} ${choice}`),
       );
   }
-  if (!question.choices.length) paragraphs.push(paragraph('answer', ''));
+  if (!question.choices.length)
+    paragraphs.push({
+      ...paragraph('answer', ''),
+      ...(assessment ? { answerLines: assessment.kind === 'short' ? 1 : 2 } : {}),
+    });
   for (const gloss of question.glosses || [])
     paragraphs.push(paragraph('gloss', `* ${gloss.term}: ${gloss.meaning}`));
   if (variant === 'teacher') {
     paragraphs.push(paragraph('teacher', `정답: ${question.answer}`));
+    if (assessment?.rubric.length)
+      paragraphs.push(
+        labeledLines(
+          'teacher',
+          '채점 기준',
+          assessment.rubric.map(({ points, criterion }) => `[${points}점] ${criterion}`),
+        ),
+      );
     paragraphs.push(paragraph('teacher', `해설: ${question.explanation}`));
     for (const item of question.evidence)
       paragraphs.push(paragraph('teacher', `근거: ${item.quote}`));
@@ -110,7 +141,7 @@ export function prepareRenderDocument(
     throw new Error('INVALID_RENDER_VARIANT');
   const number = (index: number) =>
     exam.questions[index].number ?? exam.settings.startNumber + index;
-  const schoolExam = exam.generation?.model === schoolPhotoModel;
+  const schoolExam = isSchoolModel(exam.generation?.model);
   const school = schoolExam && profile.family === 'worksheet' && profile.source.pages === 0;
   const document: RenderDocument = {
     title: exam.title,

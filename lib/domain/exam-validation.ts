@@ -2,6 +2,8 @@ import type { z } from 'zod';
 import type { ExamV2 } from './exam-v2.ts';
 import { questionSchema } from '../question-types/index.ts';
 import { isVisualQuestionType } from '../question-types/visual-data.ts';
+import { schoolAssessmentModel } from '../school/assessment-kind.ts';
+import { groundAssessmentEvidence } from '../school/assessment-validation.ts';
 import { effectiveSegments, questionEvidenceText } from './question-body.ts';
 
 export function validateExamGraph(exam: ExamV2, ctx: z.RefinementCtx) {
@@ -51,6 +53,14 @@ export function validateExamGraph(exam: ExamV2, ctx: z.RefinementCtx) {
           ctx.addIssue({ ...issue, path: [...path, ...issue.path] });
     }
     const text = questionEvidenceText(question, passage);
+    if (
+      question.provenance?.model === schoolAssessmentModel &&
+      !groundAssessmentEvidence(
+        effectiveSegments(question, passage),
+        question.evidence.map(({ quote }) => quote),
+      )
+    )
+      fail('INVALID_SCHOOL_ASSESSMENT_EVIDENCE', [...path, 'evidence']);
     question.evidence.forEach((evidence, evidenceIndex) => {
       if (
         evidence.start !== undefined &&

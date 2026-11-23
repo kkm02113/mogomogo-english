@@ -8,7 +8,7 @@ import { verificationRecords } from '@/lib/review/verification';
 import { modifiedQuestionIds } from '@/lib/review/warnings';
 import type { ReviewPrefs } from '@/lib/review/state';
 import { eligibleReviewIds, filterQuestions, nextQuestionId } from '@/lib/review/model';
-import { schoolPhotoModel } from '@/lib/school/photo-questions';
+import { isSchoolModel } from '@/lib/school/assessment-kind';
 import { QuestionReader } from './question-reader';
 import { QuestionEditor } from './question-editor';
 import { ReviewNavigation } from './review-navigation';
@@ -49,7 +49,7 @@ export function ReviewWorkbench({
   canOutput,
 }: ReviewWorkbenchProps) {
   const mobile = useMobileWorkspace();
-  const canRegenerate = exam.generation?.model !== schoolPhotoModel;
+  const canRegenerate = !isSchoolModel(exam.generation?.model);
   const [confirmation, setConfirmation] = useState<ReviewConfirmation | null>(null);
   const filtered = useMemo(() => filterQuestions(exam, prefs), [exam, prefs]);
   const modifiedIds = modifiedQuestionIds(exam, prefs.modifiedIds);

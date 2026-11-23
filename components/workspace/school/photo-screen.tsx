@@ -21,6 +21,7 @@ import {
 import { generateSchoolExam, schoolQuestionCount } from '@/lib/school/photo-questions';
 import { useAccount } from '../account-provider';
 import { useWorkspace } from '../workspace-provider';
+import { SchoolAssessmentImport } from './assessment-import';
 import type { PassageDraft, PhotoSource } from './use-school-photos';
 
 function PhotoPreview({ photo }: { photo: PhotoSource }) {
@@ -74,7 +75,7 @@ function PassageCard({
       <p className="school-detail">
         {englishWordCount(draft.text)}단어 ·{' '}
         {count
-          ? `객관식 ${count - 1}문항, 서술형 1문항`
+          ? `기초 단답형 ${count - 1}문항, 단어 배열 1문항`
           : '온전한 영어 문장을 두 개 이상 확인해 주세요.'}
       </p>
       <div className="school-actions">
@@ -115,6 +116,7 @@ function SchoolPhotoForm() {
 
   return (
     <>
+      <SchoolAssessmentImport disabled={busy} onOpen={(exam) => openExam(toExamView(exam))} />
       <section className="school-panel" aria-labelledby="school-photos">
         <h2 id="school-photos">시험지 사진</h2>
         <label className="school-upload">
@@ -204,7 +206,7 @@ function SchoolPhotoForm() {
 
       <section className="school-panel" aria-labelledby="school-passages">
         <h2 id="school-passages">출제할 지문 확인</h2>
-        <p>원본과 대조해 영어 본문을 고치고 출제에 사용할 지문을 확인하세요.</p>
+        <p>원본과 대조해 영어 본문을 고치고 확인하면 기초 복습 예시를 만들 수 있습니다.</p>
         {!!flow.drafts.length && (
           <ol className="school-passage-list">
             {flow.drafts.map((draft) => (
@@ -245,7 +247,7 @@ function SchoolPhotoForm() {
           aria-describedby="school-generate-status"
           onClick={generate}
         >
-          내신 문항 만들기
+          기초 복습 예시 만들기
         </Button>
       </div>
     </>
@@ -258,9 +260,7 @@ export function SchoolPhotoScreen() {
     <div className="school-photo-screen">
       <div className="page-heading">
         <h1>내신 대비</h1>
-        <p>
-          시험지 사진에서 영어 지문을 읽고, 확인한 본문으로 객관식과 서술형 연습 문제를 만드세요.
-        </p>
+        <p>시험지 사진을 읽거나 문항 초안을 가져와 지문·정답·채점 기준을 검토하세요.</p>
       </div>
       {signedIn ? (
         <SchoolPhotoForm />

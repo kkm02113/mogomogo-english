@@ -1,15 +1,12 @@
 import type { ExamV2 } from '../domain/exam-v2.ts';
-import { schoolPhotoModel } from '../school/photo-questions.ts';
+import { isSchoolModel } from '../school/assessment-kind.ts';
 import { layoutProfileSchema, type LayoutProfile } from './profile.ts';
 
 export function defaultExamLayoutProfile({
   settings,
   generation,
 }: Pick<ExamV2, 'settings' | 'generation'>) {
-  return defaultLayoutProfile(
-    settings,
-    generation?.model === schoolPhotoModel ? 'worksheet' : 'mock',
-  );
+  return defaultLayoutProfile(settings, isSchoolModel(generation?.model) ? 'worksheet' : 'mock');
 }
 
 export function defaultLayoutProfile(

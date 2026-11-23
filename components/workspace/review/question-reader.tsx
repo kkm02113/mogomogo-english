@@ -4,7 +4,7 @@ import { useId } from 'react';
 import { typeLabel, type Question } from '@/lib/exam';
 import type { ChartData, NoticeData } from '@/lib/question-types/visual-data';
 import { readingView, type ReadingRun } from '@/lib/review/reading';
-import { schoolPhotoModel } from '@/lib/school/photo-questions';
+import { schoolPhotoModel } from '@/lib/school/assessment-kind';
 
 type VisualReading = ReturnType<typeof readingView>['visual'];
 
@@ -61,6 +61,7 @@ export function QuestionReader({ question: q, index }: { question: Question; ind
   const source = q.sourceV2?.question;
   const schoolPhoto = source?.provenance?.model === schoolPhotoModel;
   const schoolWriting = schoolPhoto && q.choices.length === 0;
+  const assessment = source?.typeId === 'legacy' ? source.assessment : undefined;
   const visual =
     source?.typeId === 'chart' ? (
       <ChartSource chart={source.data.chart} reading={reading.visual} />
@@ -76,11 +77,26 @@ export function QuestionReader({ question: q, index }: { question: Question; ind
     >
       <header>
         <strong className="question-number">{q.number ?? index + 1}번</strong>
-        <span className="type-tag">{schoolWriting ? '서술형 · 단어 배열' : typeLabel(q.type)}</span>
+        <span className="type-tag">
+          {assessment?.kind === 'short'
+            ? '단답형'
+            : assessment?.kind === 'written'
+              ? '서술형'
+              : schoolWriting
+                ? '단어 배열'
+                : typeLabel(q.type)}
+        </span>
       </header>
       <h2 id="review-reading-heading" tabIndex={-1}>
         {q.prompt || '문제를 입력해 주세요.'}
       </h2>
+      {assessment && (
+        <ul className="list-disc pl-6" aria-label="답안 조건">
+          {assessment.conditions.map((condition) => (
+            <li key={condition}>{condition}</li>
+          ))}
+        </ul>
+      )}
       {visual || (
         <div className="question-passage">
           {reading.blocks.map((block, blockIndex) => (

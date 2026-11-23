@@ -7,6 +7,13 @@ export const passageKey = (question: Question) =>
   question.sourceV2?.question.passageId || question.id;
 export { verificationNeedsReview as needsVerification } from './verification.ts';
 
+export function reviewTypeKey(question: Question) {
+  const source = question.sourceV2?.question;
+  if (source?.typeId === 'legacy' && source.assessment)
+    return source.assessment.kind === 'short' ? 'short-answer' : 'written-response';
+  return question.type;
+}
+
 export function filterQuestions(exam: Exam, prefs: ReviewPrefs): Question[] {
   const warned = new Set(
     (exam.qualityWarnings || []).filter((w) => !w.acknowledgedAt).map((w) => w.questionId),
@@ -14,7 +21,7 @@ export function filterQuestions(exam: Exam, prefs: ReviewPrefs): Question[] {
   const modified = new Set(modifiedQuestionIds(exam, prefs.modifiedIds));
   return exam.questions.filter(
     (q) =>
-      (prefs.type === 'all' || q.type === prefs.type) &&
+      (prefs.type === 'all' || reviewTypeKey(q) === prefs.type) &&
       (prefs.passageId === 'all' || passageKey(q) === prefs.passageId) &&
       (prefs.status === 'all' ||
         (prefs.status === 'unreviewed' && (!q.reviewed || !validQuestion(q))) ||
