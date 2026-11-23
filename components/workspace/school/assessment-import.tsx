@@ -6,6 +6,8 @@ import type { ExamV2 } from '@/lib/domain/exam-v2';
 import {
   createSchoolAssessmentExam,
   maxSchoolAssessmentBytes,
+  maxSchoolAssessmentQuestions,
+  maxSchoolAssessmentQuestionsPerPassage,
   parseSchoolAssessment,
   type SchoolAssessmentBundle,
 } from '@/lib/school/assessment';
@@ -108,7 +110,8 @@ export function SchoolAssessmentImport({
         />
       </label>
       <p id={`${id}-file-help`} className="school-detail">
-        JSON 파일 · 최대 256 KiB
+        JSON 파일 · 최대 256 KiB · 지문당 {maxSchoolAssessmentQuestionsPerPassage}문항 · 시험지당{' '}
+        {maxSchoolAssessmentQuestions}문항
       </p>
       {current?.status === 'reading' && <p role="status">문항 파일을 읽는 중입니다.</p>}
       {current?.status === 'error' && <p role="alert">{current.message}</p>}
@@ -124,7 +127,7 @@ export function SchoolAssessmentImport({
             {bundle.passages.map((passage, index) => (
               <details key={index} className="min-w-0 rounded-md border px-3">
                 <summary className="min-h-11 cursor-pointer py-2.5 [overflow-wrap:anywhere]">
-                  지문 {index + 1} · {passage.label}
+                  지문 {index + 1} · {passage.label} · {passage.questions.length}문항
                 </summary>
                 <p lang="en" className="pb-3 whitespace-pre-wrap [overflow-wrap:anywhere]">
                   {passage.text}
