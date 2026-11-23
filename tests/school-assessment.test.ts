@@ -42,6 +42,49 @@ function input() {
   };
 }
 
+function fullInput(counts = [20, 20, 20]) {
+  const sample = input();
+  return {
+    ...sample,
+    passages: counts.map((count, index) => ({
+      ...sample.passages[0],
+      label: `지문 ${index + 1}`,
+      questions: Array.from({ length: count }, (_, questionIndex) => {
+        const question = sample.passages[0].questions[questionIndex % 2];
+        return { ...question, stem: `${questionIndex + 1}. ${question.stem}` };
+      }),
+    })),
+  };
+}
+
+test('three passages of twenty questions open as a single ordered, unreviewed draft', () => {
+  const input = fullInput();
+  const bundle = parseSchoolAssessment(JSON.stringify(input));
+  const exam = createSchoolAssessmentExam(bundle);
+  assert.equal(exam.questions.length, 60);
+  assert.deepEqual(
+    exam.questions.map(({ stem }) => stem),
+    input.passages.flatMap(({ questions }) => questions.map(({ stem }) => stem)),
+  );
+  for (const [index, group] of exam.groups.entries()) {
+    assert.equal(group.passageId, exam.passages[index].id);
+    assert.deepEqual(
+      group.questionIds,
+      exam.questions.slice(index * 20, (index + 1) * 20).map(({ id }) => id),
+    );
+  }
+  assert.ok(exam.questions.every(({ reviewed }) => !reviewed));
+  assert.equal(canExportV2(exam), false);
+});
+
+test('individual passage and total assessment limits report which count to reduce', () => {
+  assert.throws(() => parseSchoolAssessment(JSON.stringify(fullInput([20, 21]))), /지문 2.*20문항/);
+  assert.throws(
+    () => parseSchoolAssessment(JSON.stringify(fullInput([20, 20, 20, 1]))),
+    /시험지 한 부에 60문항/,
+  );
+});
+
 test('an authored package preserves the whole source and opens as unreviewed typed items', () => {
   const source = input();
   const bundle = parseSchoolAssessment(JSON.stringify(source));

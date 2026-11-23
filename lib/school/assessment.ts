@@ -6,6 +6,8 @@ import { schoolAssessmentModel } from './assessment-kind.ts';
 import { latinWordPattern, maxPassageChars, maxPhotoPassages } from './photo-ocr.ts';
 
 export const maxSchoolAssessmentBytes = 256 * 1024;
+export const maxSchoolAssessmentQuestionsPerPassage = 20;
+export const maxSchoolAssessmentQuestions = 60;
 const itemBase = z.object({
   stem: z.string().trim().min(1).max(1200),
   explanation: z.string().trim().min(1).max(1200),
@@ -59,7 +61,7 @@ const bundleSchema = z
           .object({
             label: z.string().trim().min(1).max(100),
             text: z.string().trim().min(1).max(maxPassageChars),
-            questions: z.array(itemSchema).min(1).max(8),
+            questions: z.array(itemSchema).min(1).max(maxSchoolAssessmentQuestionsPerPassage),
           })
           .strict(),
       )
@@ -120,10 +122,29 @@ function validateItem(item: Item, source: string) {
 
 function validateBundle(value: unknown) {
   const parsed = bundleSchema.safeParse(value);
-  if (!parsed.success) throw new Error('지원하는 출제안 JSON 형식인지 확인해 주세요.');
+  if (!parsed.success) {
+    const overLimit = parsed.error.issues.find(
+      ({ code, path }) =>
+        code === 'too_big' &&
+        path.length === 3 &&
+        path[0] === 'passages' &&
+        typeof path[1] === 'number' &&
+        path[2] === 'questions',
+    );
+    if (overLimit)
+      throw new Error(
+        `지문 ${Number(overLimit.path[1]) + 1}의 문항을 ${maxSchoolAssessmentQuestionsPerPassage}문항 이하로 줄여 주세요.`,
+      );
+    throw new Error('지원하는 출제안 JSON 형식인지 확인해 주세요.');
+  }
   const bundle = parsed.data;
-  if (bundle.passages.reduce((total, passage) => total + passage.questions.length, 0) > 60)
-    throw new Error('출제안은 시험지 한 부에 60문항까지 받을 수 있습니다.');
+  if (
+    bundle.passages.reduce((total, passage) => total + passage.questions.length, 0) >
+    maxSchoolAssessmentQuestions
+  )
+    throw new Error(
+      `출제안은 시험지 한 부에 ${maxSchoolAssessmentQuestions}문항까지 받을 수 있습니다.`,
+    );
   for (const [index, { text, questions }] of bundle.passages.entries()) {
     const stems = new Set<string>();
     for (const [questionIndex, question] of questions.entries()) {
